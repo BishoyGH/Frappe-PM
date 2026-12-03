@@ -856,3 +856,46 @@ class TestStatusDistribution(FrappeTestCase):
             self.assertTrue(frappe.db.exists("Number Card", row.card), row.card)
         for row in dash.charts:
             self.assertTrue(frappe.db.exists("Dashboard Chart", row.chart), row.chart)
+
+
+class TestBudgetAndUtilization(FrappeTestCase):
+    def test_budget_variance_health(self):
+        from frappe_pm.frappe_pm.report.pm_budget_variance.pm_budget_variance import execute
+
+        p = make_project(project_name="Budget Report Project")
+        frappe.get_doc(
+            {
+                "doctype": "PM Project Budget",
+                "project": p.name,
+                "lines": [
+                    {"category": "Labor", "planned_amount": 1000, "actual_amount": 950},
+                    {"category": "Travel", "planned_amount": 500, "actual_amount": 200},
+                ],
+            }
+        ).insert()
+        _c, rows, _m, chart = execute({"project": p.name})
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0]["planned"], rows[0]["actual"], rows[0]["variance"]), (1500, 1150, 350))
+        self.assertEqual(rows[0]["used_pct"], 76.7)
+        self.assertEqual(rows[0]["health"], "On track")
+        self.assertEqual(len(chart["data"]["datasets"]), 2)
+
+    def test_timesheet_utilization(self):
+        from frappe_pm.api import log_time
+        from frappe_pm.frappe_pm.report.pm_timesheet_utilization.pm_timesheet_utilization import execute
+
+        frappe.db.set_single_value("PM Settings", "allow_overlapping_time", 1)
+        if not frappe.db.exists("PM Resource Profile", {"user": "Administrator"}):
+            frappe.get_doc(
+                {"doctype": "PM Resource Profile", "user": "Administrator", "weekly_capacity_hours": 40}
+            ).insert()
+        frappe.db.set_value("PM Resource Profile", {"user": "Administrator"}, "weekly_capacity_hours", 40)
+        p = make_project(project_name="Utilization Project")
+        log_time(p.name, 4, billable=1)
+        log_time(p.name, 2, billable=0)
+        _c, rows, _m, _ch = execute({"from_date": add_days(nowdate(), -1), "to_date": add_days(nowdate(), 5)})
+        row = next(r for r in rows if r["user"] == "Administrator")
+        self.assertEqual(row["capacity"], 40)
+        self.assertGreaterEqual(row["hours"], 6)
+        self.assertGreaterEqual(row["billable_hours"], 4)
+        self.assertIsNotNone(row["utilization"])
