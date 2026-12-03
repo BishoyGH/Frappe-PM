@@ -49,3 +49,5 @@ In Review,En revue
 Blocked,Bloqué
 Completed,Terminé
 Cancelled,Annulé
+Budget alert on {0}: spend reached {1}% of the plan,Alerte budget sur {0} : les dépenses ont atteint {1} % du plan
+Budget exceeded on {0}: spend is over the planned budget,Budget dépassé sur {0} : les dépenses dépassent le budget prévu

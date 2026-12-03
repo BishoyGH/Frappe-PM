@@ -28,6 +28,7 @@ def after_install():
     create_default_boards()
     create_task_workflow()
     create_timesheet_workflow()
+    create_budget_workflow()
     create_project_health_dashboard()
     frappe.db.commit()
 
@@ -215,6 +216,52 @@ def create_timesheet_workflow():
             "update `tabPM Timesheet` set workflow_state=%s where docstatus=%s and ifnull(workflow_state,'')=''",
             (state, docstatus),
         )
+
+
+# Budget approval workflow (feature 164). Budgets stay editable documents; the workflow drives ``status``.
+BUDGET_WORKFLOW = "PM Budget Approval"
+BUDGET_STATES = (
+    ("Draft", "Inverse", TM),
+    ("Pending Approval", "Warning", PM),
+    ("Approved", "Success", PM),
+    ("Rejected", "Danger", TM),
+)
+BUDGET_TRANSITIONS = (
+    ("Draft", "Submit for Approval", "Pending Approval", TM),
+    ("Pending Approval", "Withdraw", "Draft", TM),
+    ("Pending Approval", "Approve", "Approved", PM),
+    ("Pending Approval", "Reject", "Rejected", PM),
+    ("Rejected", "Revise", "Draft", TM),
+    ("Approved", "Reopen", "Draft", PM),
+)
+
+
+def create_budget_workflow():
+    """Idempotently create the PM Project Budget approval workflow (no self-approval)."""
+    if frappe.db.exists("Workflow", BUDGET_WORKFLOW):
+        return
+    _ensure_workflow_masters([(s, st) for s, st, _r in BUDGET_STATES], {t[1] for t in BUDGET_TRANSITIONS})
+    frappe.get_doc(
+        {
+            "doctype": "Workflow",
+            "workflow_name": BUDGET_WORKFLOW,
+            "document_type": "PM Project Budget",
+            "workflow_state_field": "status",
+            "is_active": 1,
+            "send_email_alert": 0,
+            "states": [{"state": s, "doc_status": "0", "allow_edit": role} for s, _st, role in BUDGET_STATES],
+            "transitions": [
+                {
+                    "state": a,
+                    "action": act,
+                    "next_state": b,
+                    "allowed": role,
+                    "allow_self_approval": 0 if act in SELF_APPROVAL_BLOCKED else 1,
+                }
+                for a, act, b, role in BUDGET_TRANSITIONS
+            ],
+        }
+    ).insert(ignore_permissions=True)
 
 
 HEALTH_DASHBOARD = "PM Project Health"

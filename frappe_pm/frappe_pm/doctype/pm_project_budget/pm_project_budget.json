@@ -12,7 +12,8 @@
   "total_planned",
   "total_actual",
   "variance",
-  "alert_threshold_percent"
+  "alert_threshold_percent",
+  "last_alert_level"
  ],
  "fields": [
   {
@@ -35,7 +36,7 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "Draft\nPending Approval\nApproved",
+   "options": "Draft\nPending Approval\nApproved\nRejected",
    "default": "Draft",
    "in_list_view": 1,
    "in_standard_filter": 1
@@ -71,6 +72,13 @@
    "fieldtype": "Percent",
    "label": "Alert Threshold %",
    "default": "90"
+  },
+  {
+   "fieldname": "last_alert_level",
+   "fieldtype": "Int",
+   "label": "Last Alert Level %",
+   "read_only": 1,
+   "hidden": 1
   }
  ],
  "index_web_pages_for_search": 0,

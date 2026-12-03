@@ -105,9 +105,35 @@ async function login(page, usr, pwd) {
   await shot("18-notification-preferences", "/app/pm-notification-preference/Administrator");
   await shot("21-task-status-distribution", "/app/query-report/PM Task Status Distribution");
   await shot("22-project-health-dashboard", "/app/dashboard-view/PM Project Health");
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForSelector(".number-widget-box, .number-card-widget", { timeout: 15000 }).catch(() => console.log("no number cards"));
+  await page.waitForTimeout(1500);
+  const cardTop = await page.evaluate(() => {
+    // the page head is sticky: reset every scrolled container so the first card row sits below it
+    document.querySelectorAll("*").forEach((el) => { if (el.scrollTop) el.scrollTop = 0; });
+    window.scrollTo(0, 0);
+    const c = document.querySelector(".number-widget-box, .number-card-widget");
+    const st = document.createElement("style");
+    // a sticky head overlays the first content row in full-page captures, so let it scroll with the page
+    st.textContent = ".page-head{position:static!important}";
+    document.head.appendChild(st);
+    const h = document.querySelector(".page-head");
+    return { card: c && c.getBoundingClientRect().top, head: h && h.getBoundingClientRect().bottom };
+  });
+  console.log("dashboard card/head", JSON.stringify(cardTop));
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${out}/22-project-health-dashboard.png` });
+  const budget = await page.evaluate(async () => {
+    const r = await fetch('/api/resource/PM Project Budget?limit=1');
+    const d = (await r.json()).data;
+    return d.length ? d[0].name : null;
+  });
+  if (budget) {
+    await shot("25-budget-approval", `/app/pm-project-budget/${budget}`);
+    await page.addStyleTag({ content: ".page-head{position:static!important}" });
+    await page.evaluate(() => { document.querySelectorAll("*").forEach((el) => { if (el.scrollTop) el.scrollTop = 0; }); window.scrollTo(0, 0); });
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${out}/25-budget-approval.png` });
+  }
   await shot("23-budget-variance", "/app/query-report/PM Budget Variance");
   await shot("24-timesheet-utilization", "/app/query-report/PM Timesheet Utilization");
   await shot("07-sprint-velocity", "/app/query-report/PM Sprint Velocity");
