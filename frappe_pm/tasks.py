@@ -1,8 +1,8 @@
 """Scheduled jobs."""
 
-import frappe
 import json
 
+import frappe
 from frappe.utils import add_days, get_link_to_form, nowdate
 
 
