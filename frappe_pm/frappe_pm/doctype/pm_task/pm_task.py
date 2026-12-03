@@ -11,6 +11,13 @@ CLOSED = ("Completed", "Cancelled")
 class PMTask(NestedSet):
     nsm_parent_field = "parent_pm_task"
 
+    def validate_workflow(self):
+        # new tasks may start in any status (imports, templates, automation); the workflow
+        # governs changes to existing tasks
+        if self.is_new():
+            return
+        super().validate_workflow()
+
     def validate(self):
         self.validate_dates()
         self.validate_parent()
