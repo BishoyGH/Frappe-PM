@@ -21,6 +21,7 @@ STD = {
     "Item",
     "Cost Center",
     "DocType",
+    "Workflow State",
 }
 errs = []
 for name, d in docs.items():
