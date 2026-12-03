@@ -46,6 +46,22 @@ async function login(page, usr, pwd) {
   });
   await shot("06-task-form", `/app/pm-task/${task}`);
   await shot("07-sprint-velocity", "/app/query-report/PM Sprint Velocity");
+  try {
+    await page.goto(`${base}/app/query-report/PM Sprint Burndown`);
+    await page.waitForFunction(
+      () => window.frappe && frappe.query_report && frappe.query_report.filters && frappe.query_report.filters.length,
+      null,
+      { timeout: 30000 }
+    );
+    await page.evaluate(async (name) => {
+      await frappe.query_report.set_filter_value("sprint", name);
+      await frappe.query_report.refresh();
+    }, sprint);
+    await page.waitForTimeout(3000);
+    await page.screenshot({ path: `${out}/10-sprint-burndown.png` });
+  } catch (e) {
+    console.log("burndown screenshot failed:", String(e).slice(0, 300));
+  }
 
   const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, locale: "en-US" });
   const portal = await ctx2.newPage();

@@ -248,6 +248,14 @@
   },
   {
    "type": "Link",
+   "label": "PM Sprint Burndown",
+   "link_to": "PM Sprint Burndown",
+   "link_type": "Report",
+   "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
    "label": "PM Sprint Report",
    "link_to": "PM Sprint Report",
    "link_type": "Report",
