@@ -240,12 +240,19 @@ SPECS += [
         "project",
         [
             PROJ,
-            ("status", "Status", "Select", "Draft\nPending Approval\nApproved", "default=Draft,list,filter"),
+            (
+                "status",
+                "Status",
+                "Select",
+                "Draft\nPending Approval\nApproved\nRejected",
+                "default=Draft,list,filter",
+            ),
             ("lines", "Budget Lines", "Table", "PM Budget Line"),
             ("total_planned", "Total Planned", "Currency", None, "ro,list"),
             ("total_actual", "Total Actual", "Currency", None, "ro,list"),
             ("variance", "Variance", "Currency", None, "ro"),
             ("alert_threshold_percent", "Alert Threshold %", "Percent", None, "default=90"),
+            ("last_alert_level", "Last Alert Level %", "Int", None, "ro,hidden"),
         ],
     ),
     named(

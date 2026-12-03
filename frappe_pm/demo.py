@@ -125,10 +125,10 @@ def seed():
         {
             "doctype": "PM Project Budget",
             "project": project.name,
-            "status": "Approved",
+            "status": "Pending Approval",
             "alert_threshold_percent": 90,
             "lines": [
-                {"category": "Labor", "planned_amount": 12000, "actual_amount": 9800},
+                {"category": "Labor", "planned_amount": 12000, "actual_amount": 11500},
                 {"category": "Software", "planned_amount": 2500, "actual_amount": 2700},
                 {"category": "Travel", "planned_amount": 1500, "actual_amount": 400},
             ],

@@ -899,3 +899,45 @@ class TestBudgetAndUtilization(FrappeTestCase):
         self.assertGreaterEqual(row["hours"], 6)
         self.assertGreaterEqual(row["billable_hours"], 4)
         self.assertIsNotNone(row["utilization"])
+
+
+class TestBudgetAlertsAndApproval(FrappeTestCase):
+    def _budget(self, actual, status="Draft", threshold=90):
+        p = make_project(project_name=f"Alert Project {actual} {status}")
+        return frappe.get_doc(
+            {
+                "doctype": "PM Project Budget",
+                "project": p.name,
+                "status": status,
+                "alert_threshold_percent": threshold,
+                "lines": [{"category": "Labor", "planned_amount": 1000, "actual_amount": actual}],
+            }
+        ).insert()
+
+    def _alerts(self, budget):
+        return frappe.get_all(
+            "Notification Log",
+            filters={"document_type": "PM Project Budget", "document_name": budget.name},
+            pluck="subject",
+        )
+
+    def test_alert_levels_fire_once(self):
+        b = self._budget(500)
+        self.assertEqual(self._alerts(b), [])
+        b.lines[0].actual_amount = 920
+        b.save()
+        self.assertEqual(len(self._alerts(b)), 1)
+        b.save()
+        self.assertEqual(len(self._alerts(b)), 1, "same level must not alert twice")
+        b.lines[0].actual_amount = 1100
+        b.save()
+        alerts = self._alerts(b)
+        self.assertEqual(len(alerts), 2)
+        self.assertTrue(any("exceeded" in a for a in alerts))
+
+    def test_budget_workflow_exists_and_blocks_self_approval(self):
+        wf = frappe.get_doc("Workflow", "PM Budget Approval")
+        self.assertEqual(wf.document_type, "PM Project Budget")
+        approve = [t for t in wf.transitions if t.action == "Approve"][0]
+        self.assertEqual(approve.next_state, "Approved")
+        self.assertEqual(approve.allow_self_approval, 0)
