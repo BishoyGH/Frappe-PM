@@ -566,7 +566,7 @@ class TestWatchers(FrappeTestCase):
                     "email": self.WATCHER,
                     "first_name": "Watcher",
                     "send_welcome_email": 0,
-                    "roles": [{"role": "Project Manager"}],
+                    "roles": [{"role": "Project Manager"}, {"role": "Team Member"}],
                 }
             ).insert(ignore_permissions=True)
         frappe.db.delete("Notification Log", {"for_user": self.WATCHER})

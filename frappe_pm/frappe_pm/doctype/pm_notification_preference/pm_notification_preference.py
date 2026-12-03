@@ -1,5 +1,5 @@
 from frappe.model.document import Document
 
 
-class PmNotificationPreference(Document):
+class PMNotificationPreference(Document):
     pass
