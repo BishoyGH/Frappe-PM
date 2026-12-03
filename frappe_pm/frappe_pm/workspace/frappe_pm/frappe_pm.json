@@ -9,7 +9,7 @@
    "chart_name": "PM Tasks By Priority"
   }
  ],
- "content": "[{\"id\": \"h1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Frappe PM</span>\", \"col\": 12}}, {\"id\": \"n0\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"PM Active Projects\", \"col\": 3}}, {\"id\": \"n1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"PM Open Tasks\", \"col\": 3}}, {\"id\": \"n2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"PM Overdue Tasks Count\", \"col\": 3}}, {\"id\": \"n3\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"PM Red Projects\", \"col\": 3}}, {\"id\": \"c0\", \"type\": \"chart\", \"data\": {\"chart_name\": \"PM Tasks By Status\", \"col\": 6}}, {\"id\": \"c1\", \"type\": \"chart\", \"data\": {\"chart_name\": \"PM Tasks By Priority\", \"col\": 6}}, {\"id\": \"s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Projects\", \"col\": 3}}, {\"id\": \"s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Tasks\", \"col\": 3}}, {\"id\": \"s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Sprints\", \"col\": 3}}, {\"id\": \"s3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Timesheets\", \"col\": 3}}]",
+ "content": "[{\"id\": \"h1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Frappe PM</span>\", \"col\": 12}}, {\"id\": \"n0\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"PM Active Projects\", \"col\": 3}}, {\"id\": \"n1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"PM Open Tasks\", \"col\": 3}}, {\"id\": \"n2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"PM Overdue Tasks Count\", \"col\": 3}}, {\"id\": \"n3\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"PM Red Projects\", \"col\": 3}}, {\"id\": \"c0\", \"type\": \"chart\", \"data\": {\"chart_name\": \"PM Tasks By Status\", \"col\": 6}}, {\"id\": \"c1\", \"type\": \"chart\", \"data\": {\"chart_name\": \"PM Tasks By Priority\", \"col\": 6}}, {\"id\": \"s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Projects\", \"col\": 3}}, {\"id\": \"s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Tasks\", \"col\": 3}}, {\"id\": \"s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Sprints\", \"col\": 3}}, {\"id\": \"s3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Timesheets\", \"col\": 3}}, {\"id\": \"s4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Sprint Planning\", \"col\": 3}}]",
  "doctype": "Workspace",
  "for_user": "",
  "hide_custom": 0,
@@ -63,6 +63,12 @@
    "link_to": "PM Timesheet",
    "type": "DocType",
    "doc_view": "List"
+  },
+  {
+   "label": "Sprint Planning",
+   "link_to": "pm-sprint-planning",
+   "type": "Page",
+   "color": "Green"
   }
  ],
  "title": "Frappe PM",

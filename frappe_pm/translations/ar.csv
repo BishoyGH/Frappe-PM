@@ -54,3 +54,21 @@ Budget exceeded on {0}: spend is over the planned budget,تم تجاوز الم�
 Access Control,التحكم في الوصول
 Restrict Users to Their Own Projects,قصر المستخدمين على مشاريعهم
 Members and viewers only see projects they belong to and everything in them,يرى الأعضاء والمشاهدون فقط المشاريع التي ينتمون إليها وكل ما فيها
+Sprint Planning,التخطيط للسبرنت
+New Sprint,سبرنت جديد
+Planning,التخطيط
+Sprint Board,لوحة السبرنت
+Select a project to plan its sprints,اختر مشروعًا لتخطيط سبرنتاته
+Story points,نقاط القصة
+This project has no planned or active sprint yet. Create one to start planning.,لا يوجد سبرنت مخطط أو نشط لهذا المشروع بعد. أنشئ واحدًا للبدء.
+pts,نقاط
+Over capacity,فوق السعة
+Sprint,سبرنت
+Drag tasks here,اسحب المهام إلى هنا
+No sprint selected,لم يتم اختيار سبرنت
+Select a sprint to see its board,اختر سبرنت لعرض لوحته
+Goal,الهدف
+Sprint {0} is not open for planning,السبرنت {0} غير مفتوح للتخطيط
+Sprint {0} belongs to another project,السبرنت {0} ينتمي إلى مشروع آخر
+Cannot plan into a completed sprint,لا يمكن التخطيط في سبرنت مكتمل
+Task {0} does not belong to project {1},المهمة {0} لا تنتمي إلى المشروع {1}
