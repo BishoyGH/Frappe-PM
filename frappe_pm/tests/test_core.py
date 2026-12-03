@@ -256,3 +256,27 @@ class TestDefaultBoard(FrappeTestCase):
         board = frappe.get_doc("Kanban Board", "PM Task Board")
         self.assertEqual(board.field_name, "status")
         self.assertIn("In Progress", [c.column_name for c in board.columns])
+
+
+class TestBurndown(FrappeTestCase):
+    def test_burndown_rows(self):
+        from frappe_pm.frappe_pm.report.pm_sprint_burndown.pm_sprint_burndown import execute
+
+        p = make_project(project_name="Burndown Project")
+        s = frappe.get_doc(
+            {
+                "doctype": "PM Sprint",
+                "sprint_name": "B1",
+                "project": p.name,
+                "start_date": nowdate(),
+                "end_date": add_days(nowdate(), 4),
+            }
+        ).insert()
+        make_task(p.name, subject="Done", sprint=s.name, status="Completed", story_points=3)
+        make_task(p.name, subject="Todo", sprint=s.name, story_points=2)
+        _cols, rows, _msg, chart = execute({"sprint": s.name})
+        self.assertEqual(len(rows), 5)
+        self.assertEqual(rows[0]["ideal"], 5)
+        self.assertEqual(rows[-1]["ideal"], 0)
+        self.assertEqual(rows[0]["remaining"], 2)
+        self.assertEqual(len(chart["data"]["datasets"]), 2)

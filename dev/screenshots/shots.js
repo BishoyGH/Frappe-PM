@@ -46,6 +46,7 @@ async function login(page, usr, pwd) {
   });
   await shot("06-task-form", `/app/pm-task/${task}`);
   await shot("07-sprint-velocity", "/app/query-report/PM Sprint Velocity");
+  await shot("10-sprint-burndown", `/app/query-report/PM Sprint Burndown?sprint=${encodeURIComponent(sprint)}`);
 
   const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, locale: "en-US" });
   const portal = await ctx2.newPage();
