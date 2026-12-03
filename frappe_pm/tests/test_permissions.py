@@ -121,4 +121,5 @@ class TestFieldAndClientPermissions(FrappeTestCase):
         frappe.set_user(CLIENT)
         for dt, name in (("PM Project", p.name), ("PM Task", t.name)):
             self.assertFalse(frappe.has_permission(dt, "read", name))
-            self.assertEqual(frappe.get_list(dt), [])
+            with self.assertRaises(frappe.PermissionError):
+                frappe.get_list(dt)
