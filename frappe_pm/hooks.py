@@ -25,6 +25,10 @@ fixtures = [
 
 doctype_js = {}
 
+portal_menu_items = [
+    {"title": "My Projects", "route": "/pm-projects", "reference_doctype": "", "role": "PM Client"},
+]
+
 permission_query_conditions = {
     "PM Project": "frappe_pm.permissions.project_query",
     "PM Task": "frappe_pm.permissions.task_query",

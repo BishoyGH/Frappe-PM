@@ -1,0 +1,57 @@
+{% extends "templates/web.html" %}
+{% block page_content %}
+<div class="container my-4">
+  {% if project %}
+    <a href="/pm-projects" class="text-muted">&larr; {{ _("All projects") }}</a>
+    <h2 class="mt-2">{{ project.project_name }}</h2>
+    <p>
+      <span class="indicator-pill {{ 'green' if project.status == 'Completed' else 'blue' }}">{{ _(project.status) }}</span>
+      <span class="text-muted ml-2">{{ project.percent_complete|int }}% {{ _("complete") }}</span>
+    </p>
+    <div class="progress mb-4"><div class="progress-bar" style="width: {{ project.percent_complete|int }}%"></div></div>
+    <h5>{{ _("Milestones") }}</h5>
+    <div class="table-responsive mb-4"><table class="table">
+      <thead><tr><th>{{ _("Milestone") }}</th><th>{{ _("Status") }}</th><th>{{ _("Due") }}</th></tr></thead>
+      {% for m in project.milestones %}
+      <tr><td>{{ m.milestone_name }}</td><td>{{ _(m.status) }}</td><td>{{ frappe.format_date(m.due_date) if m.due_date else "" }}</td></tr>
+      {% else %}<tr><td colspan="3" class="text-muted">{{ _("No milestones yet") }}</td></tr>{% endfor %}
+    </table></div>
+    <h5>{{ _("Tasks") }}</h5>
+    <div class="table-responsive mb-4"><table class="table">
+      <thead><tr><th>{{ _("Task") }}</th><th>{{ _("Status") }}</th><th>{{ _("Due") }}</th></tr></thead>
+      {% for t in project.tasks %}
+      <tr><td>{{ t.subject }}</td><td>{{ _(t.status) }}</td><td>{{ frappe.format_date(t.due_date) if t.due_date else "" }}</td></tr>
+      {% else %}<tr><td colspan="3" class="text-muted">{{ _("No tasks yet") }}</td></tr>{% endfor %}
+    </table></div>
+    <h5>{{ _("Submit a request") }}</h5>
+    <form id="pm-request" class="mb-5" style="max-width: 560px">
+      <div class="form-group"><label>{{ _("Title") }}</label><input class="form-control" name="title" required></div>
+      <div class="form-group"><label>{{ _("Details") }}</label><textarea class="form-control" name="description" rows="4"></textarea></div>
+      <button class="btn btn-primary btn-sm" type="submit">{{ _("Send request") }}</button>
+      <span id="pm-request-msg" class="ml-2 text-muted"></span>
+    </form>
+    <script>
+      document.getElementById("pm-request").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var f = e.target;
+        frappe.call({
+          method: "frappe_pm.portal.submit_request",
+          args: { project: {{ project.name|tojson }}, title: f.title.value, description: f.description.value },
+          callback: function (r) {
+            document.getElementById("pm-request-msg").textContent = "{{ _('Request sent') }}: " + r.message;
+            f.reset();
+          },
+        });
+      });
+    </script>
+  {% else %}
+    <h2>{{ _("My Projects") }}</h2>
+    <div class="table-responsive"><table class="table">
+      <thead><tr><th>{{ _("Project") }}</th><th>{{ _("Status") }}</th><th>{{ _("Progress") }}</th></tr></thead>
+      {% for p in projects %}
+      <tr><td><a href="/pm-projects?name={{ p.name|urlencode }}">{{ p.project_name }}</a></td><td>{{ _(p.status) }}</td><td>{{ p.percent_complete|int }}%</td></tr>
+      {% else %}<tr><td colspan="3" class="text-muted">{{ _("You have no projects yet") }}</td></tr>{% endfor %}
+    </table></div>
+  {% endif %}
+</div>
+{% endblock %}
