@@ -941,3 +941,55 @@ class TestBudgetAlertsAndApproval(FrappeTestCase):
         approve = [t for t in wf.transitions if t.action == "Approve"][0]
         self.assertEqual(approve.next_state, "Approved")
         self.assertEqual(approve.allow_self_approval, 0)
+
+
+class TestReliability(FrappeTestCase):
+    def test_report_limit_default_and_override(self):
+        from frappe_pm.utils import DEFAULT_REPORT_LIMIT, report_limit
+
+        self.assertEqual(report_limit(), DEFAULT_REPORT_LIMIT)
+        for value, expected in ((50, 50), ("20", 20), (0, DEFAULT_REPORT_LIMIT), ("x", DEFAULT_REPORT_LIMIT)):
+            frappe.conf.pm_report_row_limit = value
+            try:
+                self.assertEqual(report_limit(), expected)
+            finally:
+                del frappe.conf["pm_report_row_limit"]
+
+    def test_report_respects_limit(self):
+        from frappe_pm.frappe_pm.report.pm_overdue_tasks.pm_overdue_tasks import execute
+
+        p = make_project()
+        for _i in range(3):
+            make_task(p.name, due_date=add_days(nowdate(), -2))
+        frappe.conf.pm_report_row_limit = 2
+        try:
+            _cols, rows = execute({"project": p.name})
+        finally:
+            del frappe.conf["pm_report_row_limit"]
+        self.assertEqual(len(rows), 2)
+
+    def test_composite_indexes_exist(self):
+        indexes = {r[2] for r in frappe.db.sql("show index from `tabPM Task`")}
+        self.assertTrue(any(i.startswith("project_status") for i in indexes), indexes)
+        self.assertTrue(any(i.startswith("status_due_date") for i in indexes), indexes)
+
+    def test_daily_enqueues_heavy_jobs(self):
+        from unittest.mock import patch
+
+        from frappe_pm import tasks
+
+        with patch.object(tasks.frappe, "enqueue") as enqueue:
+            tasks.daily()
+        queued = [c.args[0] for c in enqueue.call_args_list]
+        self.assertIn("frappe_pm.tasks.send_due_alerts_job", queued)
+        self.assertIn("frappe_pm.tasks.refresh_project_health_job", queued)
+
+    def test_failed_step_is_logged_not_raised(self):
+        from frappe_pm.tasks import run_safely
+
+        def boom():
+            raise RuntimeError("nope")
+
+        before = frappe.db.count("Error Log")
+        self.assertIsNone(run_safely(boom))
+        self.assertEqual(frappe.db.count("Error Log"), before + 1)

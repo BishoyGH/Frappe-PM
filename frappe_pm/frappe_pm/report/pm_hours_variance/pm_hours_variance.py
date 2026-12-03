@@ -2,6 +2,8 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
+from frappe_pm.utils import report_limit
+
 
 def execute(filters=None):
     filters = filters or {}
@@ -13,6 +15,7 @@ def execute(filters=None):
         cond,
         ["name", "subject", "project", "status", "estimated_hours", "actual_hours"],
         order_by="project, name",
+        limit_page_length=report_limit(),
     )
     rows = []
     for t in tasks:

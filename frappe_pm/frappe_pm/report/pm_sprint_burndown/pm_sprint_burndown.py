@@ -2,6 +2,8 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, date_diff, flt, getdate, nowdate
 
+from frappe_pm.utils import report_limit
+
 
 def execute(filters=None):
     filters = filters or {}
@@ -13,6 +15,7 @@ def execute(filters=None):
         "PM Task",
         {"sprint": sprint.name, "status": ["!=", "Cancelled"]},
         ["story_points", "status", "completed_on"],
+        limit_page_length=report_limit(),
     )
     total = sum(flt(t.story_points) for t in tasks)
     days = max(date_diff(end, start), 1)

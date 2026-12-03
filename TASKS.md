@@ -6,8 +6,8 @@ Source of truth for what is built. Feature numbers match [FEATURES.md](FEATURES.
 
 | Scope | Done | Partial | Open | Total | Progress |
 |---|---|---|---|---|---|
-| **All** | 173 | 36 | 173 | 382 | 50% |
-| MVP | 128 | 11 | 9 | 148 | 90% |
+| **All** | 177 | 35 | 170 | 382 | 51% |
+| MVP | 132 | 10 | 6 | 148 | 93% |
 | P2 | 37 | 20 | 61 | 118 | 40% |
 | P3 | 8 | 5 | 103 | 116 | 9% |
 
@@ -478,15 +478,15 @@ _0 done, 0 partial, 6 open of 6_
 
 ## 22. Performance and reliability
 
-_3 done, 2 partial, 5 open of 10_
+_7 done, 1 partial, 2 open of 10_
 
-- [~] **357** Indexed fields for common filters `MVP` (#6) - few indexes set
-- [ ] **358** Background jobs for heavy rollups (queue) `MVP`
+- [x] **357** Indexed fields for common filters `MVP` (#6, this PR)
+- [x] **358** Background jobs for heavy rollups (queue) `MVP` (this PR)
 - [ ] **359** Redis caching of dashboard counts `P2`
 - [x] **360** Pagination and lazy loading in boards `MVP` (#6 (native))
-- [ ] **361** Query optimization with report-level limits `MVP`
+- [x] **361** Query optimization with report-level limits `MVP` (this PR)
 - [x] **362** Idempotent patches/migrations `MVP` (#17)
-- [ ] **363** Error logging with Frappe Error Log `MVP`
+- [x] **363** Error logging with Frappe Error Log `MVP` (this PR)
 - [x] **364** Graceful handling of concurrent edits (timestamp check) `MVP` (#6 (native))
 - [ ] **365** Load-tested at 100k tasks target `P3`
 - [~] **366** Rollup recomputation scheduled safeguard `P2` (#19) - daily health refresh; no rollup safeguard job

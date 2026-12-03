@@ -151,3 +151,10 @@ def set_status(task, status):
     doc.status = status
     doc.save()
     return doc.status
+
+
+def on_doctype_update():
+    """Composite indexes for the most common task filters (boards, lists, overdue job)."""
+    frappe.db.add_index("PM Task", ["project", "status"])
+    frappe.db.add_index("PM Task", ["status", "due_date"])
+    frappe.db.add_index("PM Task", ["sprint", "status"])

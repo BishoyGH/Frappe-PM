@@ -2,6 +2,8 @@ import frappe
 from frappe import _
 from frappe.utils import date_diff, nowdate
 
+from frappe_pm.utils import report_limit
+
 
 def execute(filters=None):
     filters = filters or {}
@@ -13,6 +15,7 @@ def execute(filters=None):
         filters=cond,
         fields=["name", "subject", "project", "status", "priority", "due_date", "_assign"],
         order_by="due_date asc",
+        limit_page_length=report_limit(),
     )
     for r in rows:
         r["days_overdue"] = date_diff(nowdate(), r.due_date)

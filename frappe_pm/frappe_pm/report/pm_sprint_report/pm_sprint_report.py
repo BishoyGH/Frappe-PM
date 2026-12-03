@@ -1,6 +1,8 @@
 import frappe
 from frappe import _
 
+from frappe_pm.utils import report_limit
+
 
 def execute(filters=None):
     filters = filters or {}
@@ -10,8 +12,12 @@ def execute(filters=None):
         {**cond, "status": ["!=", "Cancelled"]},
         ["name", "subject", "sprint", "status", "story_points", "creation"],
         order_by="sprint, status",
+        limit_page_length=report_limit(),
     )
-    sprint_start = {s.name: s.start_date for s in frappe.get_all("PM Sprint", fields=["name", "start_date"])}
+    sprint_start = {
+        s.name: s.start_date
+        for s in frappe.get_all("PM Sprint", fields=["name", "start_date"], limit_page_length=report_limit())
+    }
     for r in rows:
         r["outcome"] = _("Completed") if r.status == "Completed" else _("Incomplete")
         start = sprint_start.get(r.sprint)

@@ -34,3 +34,16 @@ def approve_timesheet(name):
     doc = frappe.get_doc("PM Timesheet", name)
     doc = apply_workflow(doc, "Submit for Approval")
     return apply_workflow(doc, "Approve")
+
+
+DEFAULT_REPORT_LIMIT = 5000
+
+
+def report_limit():
+    """Max rows a report reads. Override with ``pm_report_row_limit`` in site_config.json."""
+    limit = frappe.conf.get("pm_report_row_limit")
+    try:
+        limit = int(limit)
+    except (TypeError, ValueError):
+        return DEFAULT_REPORT_LIMIT
+    return limit if limit > 0 else DEFAULT_REPORT_LIMIT
