@@ -1048,7 +1048,11 @@ class TestVisibleMvp(FrappeTestCase):
         texts = [e["text"] for e in feed]
         self.assertIn("created task", texts)
         self.assertIn("commented on", texts)
-        self.assertTrue(any("status" in x for x in texts))
+        # Version rows are not written during unit tests, so check the formatter directly
+        from frappe_pm.api import _version_text
+
+        v = frappe._dict(data='{"changed": [["status", "Open", "In Progress"]]}')
+        self.assertEqual(_version_text(v), "changed status from Open to In Progress on")
         self.assertEqual(feed, sorted(feed, key=lambda e: e["when"], reverse=True))
         self.assertTrue(all(e["user"] for e in feed))
 
