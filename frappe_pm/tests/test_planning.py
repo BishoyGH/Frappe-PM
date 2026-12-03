@@ -51,7 +51,9 @@ class TestPlanning(FrappeTestCase):
     def test_reorder_persists(self):
         a, b, c = (make_task(self.p.name, subject=x, status="Backlog") for x in "abc")
         planning.reorder(self.p.name, None, [c.name, a.name, b.name])
-        self.assertEqual([x.name for x in planning.get_planning(self.p.name)["backlog"]], [c.name, a.name, b.name])
+        self.assertEqual(
+            [x.name for x in planning.get_planning(self.p.name)["backlog"]], [c.name, a.name, b.name]
+        )
 
     def test_move_with_position(self):
         a, b = (make_task(self.p.name, subject=x, status="Backlog") for x in "ab")

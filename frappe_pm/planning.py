@@ -18,7 +18,11 @@ def _tasks(project, sprint=None):
     flt = {"project": project, "status": ["not in", list(CLOSED)]}
     flt["sprint"] = sprint if sprint else ["is", "not set"]
     return frappe.get_list(
-        "PM Task", filters=flt, fields=TASK_FIELDS, order_by="backlog_rank asc, creation asc", limit_page_length=500
+        "PM Task",
+        filters=flt,
+        fields=TASK_FIELDS,
+        order_by="backlog_rank asc, creation asc",
+        limit_page_length=500,
     )
 
 
