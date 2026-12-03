@@ -24,6 +24,14 @@ bench --site your.site run-tests --app frappe_pm
 
 CI (GitHub Actions) runs lint, DocType sync/validation, pure-Python unit tests and a site test matrix on Frappe v15 and v16, in parallel, with pip/yarn/bench caching and cancel-in-progress concurrency.
 
+## Documentation
+
+- [Permission matrix](docs/permissions.md)
+- [REST API](docs/api.md)
+- [Contributing](CONTRIBUTING.md)
+
+Seed translations (Arabic, Spanish, French, German) for the Desk scripts and client portal are in `frappe_pm/translations/`; native review is welcome.
+
 ## License
 
 MIT

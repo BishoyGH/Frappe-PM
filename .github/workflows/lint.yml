@@ -21,6 +21,7 @@ jobs:
           cache-dependency-path: pyproject.toml
       - run: pip install ruff
       - run: ruff check .
+      - run: ruff format --check .
   doctypes:
     name: DocType JSON and generator in sync
     runs-on: ubuntu-latest
@@ -33,3 +34,6 @@ jobs:
       - run: python dev/dtgen.py
       - run: git diff --exit-code -- frappe_pm
       - run: python dev/validate_doctypes.py
+      - run: python dev/check_translations.py
+      - run: python dev/gen_docs.py
+      - run: git diff --exit-code -- docs
