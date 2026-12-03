@@ -2,7 +2,7 @@
 
 Project management for the Frappe framework: projects, tasks, agile sprints and boards, time tracking, resources, budgets, reporting, portal and API.
 
-The full planned scope (382 features, tiered MVP/P2/P3) is tracked in [FEATURES.md](FEATURES.md).
+The full planned scope (382 features, tiered MVP/P2/P3) is in [FEATURES.md](FEATURES.md); build status per feature is in [TASKS.md](TASKS.md).
 
 ## Install
 
