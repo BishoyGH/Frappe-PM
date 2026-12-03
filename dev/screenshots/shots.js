@@ -46,7 +46,14 @@ async function login(page, usr, pwd) {
   });
   await shot("06-task-form", `/app/pm-task/${task}`);
   await shot("07-sprint-velocity", "/app/query-report/PM Sprint Velocity");
-  await shot("10-sprint-burndown", `/app/query-report/PM Sprint Burndown?sprint=${encodeURIComponent(sprint)}`);
+  await page.goto(`${base}/app/query-report/PM Sprint Burndown`);
+  await page.waitForSelector(".query-report", { timeout: 20000 }).catch(() => console.log("no .query-report"));
+  await page.evaluate(async (name) => {
+    await frappe.query_report.set_filter_value("sprint", name);
+    await frappe.query_report.refresh();
+  }, sprint);
+  await page.waitForTimeout(3000);
+  await page.screenshot({ path: `${out}/10-sprint-burndown.png` });
 
   const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, locale: "en-US" });
   const portal = await ctx2.newPage();
