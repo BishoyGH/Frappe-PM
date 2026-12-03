@@ -42,8 +42,20 @@ def execute(filters=None):
             }
         )
     columns = [
-        {"label": _("Budget"), "fieldname": "budget", "fieldtype": "Link", "options": "PM Project Budget", "width": 130},
-        {"label": _("Project"), "fieldname": "project", "fieldtype": "Link", "options": "PM Project", "width": 170},
+        {
+            "label": _("Budget"),
+            "fieldname": "budget",
+            "fieldtype": "Link",
+            "options": "PM Project Budget",
+            "width": 130,
+        },
+        {
+            "label": _("Project"),
+            "fieldname": "project",
+            "fieldtype": "Link",
+            "options": "PM Project",
+            "width": 170,
+        },
         {"label": _("Status"), "fieldname": "status", "fieldtype": "Data", "width": 130},
         {"label": _("Planned"), "fieldname": "planned", "fieldtype": "Currency", "width": 120},
         {"label": _("Actual"), "fieldname": "actual", "fieldtype": "Currency", "width": 120},

@@ -889,9 +889,7 @@ class TestBudgetAndUtilization(FrappeTestCase):
             frappe.get_doc(
                 {"doctype": "PM Resource Profile", "user": "Administrator", "weekly_capacity_hours": 40}
             ).insert()
-        frappe.db.set_value(
-            "PM Resource Profile", {"user": "Administrator"}, "weekly_capacity_hours", 40
-        )
+        frappe.db.set_value("PM Resource Profile", {"user": "Administrator"}, "weekly_capacity_hours", 40)
         p = make_project(project_name="Utilization Project")
         log_time(p.name, 4, billable=1)
         log_time(p.name, 2, billable=0)
