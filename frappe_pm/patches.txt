@@ -4,3 +4,5 @@ frappe_pm.patches.block_timesheet_self_approval
 frappe_pm.patches.add_project_health_dashboard
 frappe_pm.patches.add_budget_workflow
 frappe_pm.patches.add_assignment_rule_preset
+frappe_pm.patches.add_change_request_workflow
+frappe_pm.patches.add_default_templates

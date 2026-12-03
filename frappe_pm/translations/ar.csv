@@ -93,3 +93,7 @@ Low,منخفضة
 Medium,متوسطة
 High,عالية
 Urgent,عاجلة
+Install Default Templates,تثبيت القوالب الافتراضية
+Setup,الإعداد
+{0} templates created,تم إنشاء {0} قوالب
+Default templates already installed,القوالب الافتراضية مثبتة بالفعل

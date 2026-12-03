@@ -29,6 +29,8 @@ def after_install():
     create_task_workflow()
     create_timesheet_workflow()
     create_budget_workflow()
+    create_change_request_workflow()
+    create_default_templates()
     create_project_health_dashboard()
     create_assignment_rule_preset()
     frappe.db.commit()
@@ -263,6 +265,131 @@ def create_budget_workflow():
             ],
         }
     ).insert(ignore_permissions=True)
+
+
+# Change request approval workflow (feature 226). The workflow drives the existing ``status`` field;
+# once approved, a Project Manager marks the request Implemented.
+CR_WORKFLOW = "PM Change Request Approval"
+CR_STATES = (
+    ("Draft", "Inverse", TM),
+    ("Pending Approval", "Warning", PM),
+    ("Approved", "Success", PM),
+    ("Rejected", "Danger", TM),
+    ("Implemented", "Primary", PM),
+)
+CR_TRANSITIONS = (
+    ("Draft", "Submit for Approval", "Pending Approval", TM),
+    ("Pending Approval", "Withdraw", "Draft", TM),
+    ("Pending Approval", "Approve", "Approved", PM),
+    ("Pending Approval", "Reject", "Rejected", PM),
+    ("Rejected", "Revise", "Draft", TM),
+    ("Approved", "Mark Implemented", "Implemented", PM),
+    ("Approved", "Reopen", "Draft", PM),
+)
+
+
+def create_change_request_workflow():
+    """Idempotently create the PM Change Request approval workflow (no self-approval)."""
+    if frappe.db.exists("Workflow", CR_WORKFLOW):
+        return
+    _ensure_workflow_masters([(s, st) for s, st, _r in CR_STATES], {t[1] for t in CR_TRANSITIONS})
+    frappe.get_doc(
+        {
+            "doctype": "Workflow",
+            "workflow_name": CR_WORKFLOW,
+            "document_type": "PM Change Request",
+            "workflow_state_field": "status",
+            "is_active": 1,
+            "send_email_alert": 0,
+            "states": [{"state": s, "doc_status": "0", "allow_edit": role} for s, _st, role in CR_STATES],
+            "transitions": [
+                {
+                    "state": a,
+                    "action": act,
+                    "next_state": b,
+                    "allowed": role,
+                    "allow_self_approval": 0 if act in SELF_APPROVAL_BLOCKED else 1,
+                }
+                for a, act, b, role in CR_TRANSITIONS
+            ],
+        }
+    ).insert(ignore_permissions=True)
+
+
+# Default project templates (feature 314): (name, project type, description, tasks).
+# Task rows: (subject, type, priority, offset_days, duration_days, estimated_hours)
+DEFAULT_TEMPLATES = (
+    (
+        "Software Delivery",
+        "Internal",
+        "Discovery to release for a software feature or product.",
+        (
+            ("Requirements and scoping", "Story", "High", 0, 3, 16),
+            ("Design and architecture", "Task", "High", 3, 4, 24),
+            ("Implementation", "Epic", "Medium", 7, 10, 80),
+            ("Testing and QA", "Task", "Medium", 17, 4, 24),
+            ("Release", "Milestone", "High", 21, 1, 4),
+        ),
+    ),
+    (
+        "Client Onboarding",
+        "Client",
+        "Kick off a new client engagement.",
+        (
+            ("Kick-off meeting", "Task", "High", 0, 1, 2),
+            ("Collect access and requirements", "Task", "Medium", 1, 3, 8),
+            ("Project plan sign-off", "Milestone", "High", 4, 1, 2),
+            ("First status report", "Task", "Low", 9, 1, 2),
+        ),
+    ),
+    (
+        "Marketing Campaign",
+        "Internal",
+        "Plan, produce and launch a campaign.",
+        (
+            ("Campaign brief", "Task", "High", 0, 2, 8),
+            ("Content creation", "Task", "Medium", 2, 7, 40),
+            ("Review and approval", "Task", "Medium", 9, 2, 6),
+            ("Launch", "Milestone", "High", 11, 1, 2),
+            ("Results review", "Chore", "Low", 18, 1, 4),
+        ),
+    ),
+)
+
+
+def create_default_templates():
+    """Idempotently create the starter PM Project Templates (the setup wizard step).
+
+    Existing templates are never touched, so a site can edit or delete the defaults safely.
+    Returns the names of the templates created.
+    """
+    created = []
+    for name, ptype, description, tasks in DEFAULT_TEMPLATES:
+        if frappe.db.exists("PM Project Template", name):
+            continue
+        if ptype and not frappe.db.exists("PM Project Type", ptype):
+            ptype = None
+        frappe.get_doc(
+            {
+                "doctype": "PM Project Template",
+                "template_name": name,
+                "project_type": ptype,
+                "description": description,
+                "tasks": [
+                    {
+                        "subject": s,
+                        "task_type": t,
+                        "priority": p,
+                        "offset_days": o,
+                        "duration_days": d,
+                        "estimated_hours": h,
+                    }
+                    for s, t, p, o, d, h in tasks
+                ],
+            }
+        ).insert(ignore_permissions=True)
+        created.append(name)
+    return created
 
 
 HEALTH_DASHBOARD = "PM Project Health"

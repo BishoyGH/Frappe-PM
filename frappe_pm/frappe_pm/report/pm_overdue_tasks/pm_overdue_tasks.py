@@ -1,13 +1,14 @@
 import frappe
 from frappe import _
-from frappe.utils import date_diff, nowdate
+from frappe.utils import date_diff
 
 from frappe_pm.utils import report_limit
+from frappe_pm.utils import today as user_today
 
 
 def execute(filters=None):
     filters = filters or {}
-    cond = {"status": ["not in", ["Completed", "Cancelled"]], "due_date": ["<", nowdate()]}
+    cond = {"status": ["not in", ["Completed", "Cancelled"]], "due_date": ["<", str(user_today())]}
     if filters.get("project"):
         cond["project"] = filters["project"]
     rows = frappe.get_list(
@@ -18,7 +19,7 @@ def execute(filters=None):
         limit_page_length=report_limit(),
     )
     for r in rows:
-        r["days_overdue"] = date_diff(nowdate(), r.due_date)
+        r["days_overdue"] = date_diff(str(user_today()), r.due_date)
     columns = [
         {"label": _("Task"), "fieldname": "name", "fieldtype": "Link", "options": "PM Task", "width": 120},
         {"label": _("Subject"), "fieldname": "subject", "fieldtype": "Data", "width": 240},

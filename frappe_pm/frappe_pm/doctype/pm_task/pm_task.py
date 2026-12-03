@@ -4,6 +4,7 @@ from frappe.utils import add_days, add_months, getdate, nowdate
 from frappe.utils.nestedset import NestedSet
 
 from frappe_pm.graph import has_cycle
+from frappe_pm.utils import today as user_today
 
 CLOSED = ("Completed", "Cancelled")
 
@@ -24,7 +25,7 @@ class PMTask(NestedSet):
         self.validate_dependencies()
         self.sync_status_progress()
         self.is_overdue = int(
-            bool(self.due_date) and self.status not in CLOSED and getdate(self.due_date) < getdate(nowdate())
+            bool(self.due_date) and self.status not in CLOSED and getdate(self.due_date) < user_today()
         )
 
     def validate_dates(self):

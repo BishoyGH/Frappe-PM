@@ -1069,3 +1069,141 @@ class TestVisibleMvp(FrappeTestCase):
         self.assertNotIn("Team Member", [r.role for r in portfolio.roles])
         self.assertIn("Project Manager", [r.role for r in portfolio.roles])
         self.assertNotIn("Team Member", [r.role for r in frappe.get_doc("Workspace", "Frappe PM").roles])
+
+
+class TestChangeRequestWorkflow(FrappeTestCase):
+    EMAIL = "pm-cr-member@example.com"
+
+    def setUp(self):
+        if not frappe.db.exists("User", self.EMAIL):
+            u = frappe.get_doc(
+                {"doctype": "User", "email": self.EMAIL, "first_name": "Cr", "send_welcome_email": 0}
+            )
+            u.append("roles", {"role": "Team Member"})
+            u.insert(ignore_permissions=True)
+        self.addCleanup(frappe.set_user, "Administrator")
+
+    def cr(self):
+        return frappe.get_doc(
+            {"doctype": "PM Change Request", "title": "Extra scope", "project": make_project().name}
+        ).insert()
+
+    def act(self, name, action, user):
+        from frappe.model.workflow import apply_workflow
+
+        frappe.set_user(user)
+        return apply_workflow(frappe.get_doc("PM Change Request", name), action)
+
+    def test_workflow_installed(self):
+        wf = frappe.get_doc("Workflow", "PM Change Request Approval")
+        self.assertTrue(wf.is_active)
+        self.assertEqual(wf.workflow_state_field, "status")
+        self.assertEqual(
+            {s.state for s in wf.states}, {"Draft", "Pending Approval", "Approved", "Rejected", "Implemented"}
+        )
+
+    def test_approve_and_implement(self):
+        cr = self.cr()
+        self.assertEqual(cr.status, "Draft")
+        self.act(cr.name, "Submit for Approval", "Administrator")
+        self.act(cr.name, "Approve", "Administrator")
+        self.act(cr.name, "Mark Implemented", "Administrator")
+        self.assertEqual(frappe.db.get_value("PM Change Request", cr.name, "status"), "Implemented")
+
+    def test_member_cannot_approve(self):
+        cr = self.cr()
+        self.act(cr.name, "Submit for Approval", "Administrator")
+        with self.assertRaises(frappe.ValidationError):
+            self.act(cr.name, "Approve", self.EMAIL)
+
+    def test_reject_and_revise(self):
+        cr = self.cr()
+        self.act(cr.name, "Submit for Approval", "Administrator")
+        self.act(cr.name, "Reject", "Administrator")
+        self.act(cr.name, "Revise", "Administrator")
+        self.assertEqual(frappe.db.get_value("PM Change Request", cr.name, "status"), "Draft")
+
+
+class TestHolidaysAndTimezones(FrappeTestCase):
+    def setUp(self):
+        from datetime import date
+
+        self.monday = date(2030, 1, 7)  # a Monday far from any real data
+        hl = frappe.get_doc(
+            {
+                "doctype": "Holiday List",
+                "holiday_list_name": "PM Test Holidays",
+                "from_date": "2030-01-01",
+                "to_date": "2030-12-31",
+                "holidays": [{"holiday_date": "2030-01-08", "description": "Test day off"}],
+            }
+        ).insert()
+        self.addCleanup(frappe.delete_doc, "Holiday List", hl.name, force=True)
+        self.addCleanup(frappe.db.set_single_value, "PM Settings", "holiday_list", None)
+        frappe.db.set_single_value("PM Settings", "working_days", "Mon Tue Wed Thu Fri")
+
+    def test_holiday_ignored_without_list(self):
+        from frappe_pm.utils import add_working_days
+
+        self.assertEqual(str(add_working_days(self.monday, 1)), "2030-01-08")
+
+    def test_holiday_skipped(self):
+        from frappe_pm.utils import add_working_days, is_working_day, working_days_between
+
+        frappe.db.set_single_value("PM Settings", "holiday_list", "PM Test Holidays")
+        self.assertFalse(is_working_day("2030-01-08"))
+        self.assertEqual(str(add_working_days(self.monday, 1)), "2030-01-09")
+        self.assertEqual(str(add_working_days("2030-01-09", -1)), "2030-01-07")
+        self.assertEqual(working_days_between("2030-01-07", "2030-01-10"), 2)
+
+    def test_template_dates_skip_holiday(self):
+        from frappe_pm.frappe_pm.doctype.pm_project.pm_project import create_from_template
+
+        frappe.db.set_single_value("PM Settings", "holiday_list", "PM Test Holidays")
+        tpl = frappe.get_doc(
+            {
+                "doctype": "PM Project Template",
+                "template_name": "Holiday Template",
+                "tasks": [{"subject": "Next day", "offset_days": 1, "duration_days": 1}],
+            }
+        ).insert()
+        self.addCleanup(frappe.delete_doc, "PM Project Template", tpl.name, force=True)
+        project = create_from_template(tpl.name, "Holiday Project", "2030-01-07")
+        due = frappe.db.get_value("PM Task", {"project": project}, "due_date")
+        self.assertEqual(str(due), "2030-01-09")
+
+    def test_today_follows_user_timezone(self):
+        from datetime import datetime, timezone
+
+        from frappe_pm.utils import today
+
+        now = datetime(2030, 1, 7, 23, 30, tzinfo=timezone.utc)
+        frappe.db.set_value("User", "Administrator", "time_zone", "Pacific/Auckland")
+        self.addCleanup(frappe.db.set_value, "User", "Administrator", "time_zone", None)
+        self.assertEqual(str(today(now=now)), "2030-01-08")
+        frappe.db.set_value("User", "Administrator", "time_zone", "America/Los_Angeles")
+        self.assertEqual(str(today(now=now)), "2030-01-07")
+
+    def test_overdue_uses_user_today(self):
+        from frappe_pm.utils import today
+
+        t = make_task(make_project().name, due_date=add_days(today(), -1))
+        self.assertEqual(t.is_overdue, 1)
+        t = make_task(make_project().name, due_date=today())
+        self.assertEqual(t.is_overdue, 0)
+
+
+class TestDefaultTemplates(FrappeTestCase):
+    def test_defaults_installed_and_idempotent(self):
+        from frappe_pm.api import install_default_templates
+
+        for name in ("Software Delivery", "Client Onboarding", "Marketing Campaign"):
+            self.assertTrue(frappe.db.exists("PM Project Template", name))
+        self.assertEqual(install_default_templates()["created"], [])
+
+    def test_wizard_recreates_deleted_template(self):
+        from frappe_pm.api import install_default_templates
+
+        frappe.delete_doc("PM Project Template", "Marketing Campaign", force=True)
+        self.assertEqual(install_default_templates()["created"], ["Marketing Campaign"])
+        self.assertEqual(len(frappe.get_doc("PM Project Template", "Marketing Campaign").tasks), 5)

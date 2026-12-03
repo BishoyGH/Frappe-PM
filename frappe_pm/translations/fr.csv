@@ -93,3 +93,7 @@ Low,Basse
 Medium,Moyenne
 High,Haute
 Urgent,Urgente
+Install Default Templates,Installer les modèles par défaut
+Setup,Configuration
+{0} templates created,{0} modèles créés
+Default templates already installed,Modèles par défaut déjà installés

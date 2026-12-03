@@ -6,18 +6,18 @@ Source of truth for what is built. Feature numbers match [FEATURES.md](FEATURES.
 
 | Scope | Done | Partial | Open | Total | Progress |
 |---|---|---|---|---|---|
-| **All** | 190 | 27 | 165 | 382 | 53% |
-| MVP | 144 | 3 | 1 | 148 | 98% |
-| P2 | 38 | 19 | 61 | 118 | 40% |
+| **All** | 195 | 23 | 164 | 382 | 54% |
+| MVP | 148 | 0 | 0 | 148 | 100% |
+| P2 | 39 | 18 | 61 | 118 | 41% |
 | P3 | 8 | 5 | 103 | 116 | 9% |
 
 Progress counts a partial feature as half.
 
-Legend: `[x]` done, `[~]` partial (some of the feature exists, note says what is missing), `[ ]` open. PR numbers refer to merged pull requests; `native` means provided by Frappe itself and verified present, with no app code needed. Audited against `main`; last updated by PR #32.
+Legend: `[x]` done, `[~]` partial (some of the feature exists, note says what is missing), `[ ]` open. PR numbers refer to merged pull requests; `native` means provided by Frappe itself and verified present, with no app code needed. Audited against `main`; last updated by PR #33.
 
 ## 1. Projects
 
-_15 done, 3 partial, 7 open of 25_
+_16 done, 2 partial, 7 open of 25_
 
 - [x] **1** Project DocType with status, priority, dates, owner, department `MVP` (#6)
 - [x] **2** Project templates with prebuilt task trees `MVP` (#6)
@@ -38,7 +38,7 @@ _15 done, 3 partial, 7 open of 25_
 - [x] **17** Project risk register (probability, impact, mitigation) `P2` (#6)
 - [x] **18** Project issue log `P2` (#6)
 - [ ] **19** Project assumptions and dependencies log `P3`
-- [~] **20** Project change requests with approval workflow `P2` (#6) - DocType, approval notification; no approval workflow yet
+- [x] **20** Project change requests with approval workflow `P2` (#6, #33)
 - [ ] **21** Project closure checklist and lessons learned `P3`
 - [~] **22** Project baseline snapshots for variance tracking `P3` (#6) - snapshot stored; no variance comparison
 - [ ] **23** Project cost center linkage `P3`
@@ -177,7 +177,7 @@ _11 done, 1 partial, 8 open of 20_
 
 ## 6. Resource management
 
-_6 done, 2 partial, 7 open of 15_
+_7 done, 1 partial, 7 open of 15_
 
 - [x] **136** Resource profile (skills, role, cost rate, capacity) `P2` (#6)
 - [x] **137** Skills master and proficiency levels `P2` (#6)
@@ -187,7 +187,7 @@ _6 done, 2 partial, 7 open of 15_
 - [ ] **141** Resource availability finder by skill `P3`
 - [x] **142** Team DocType with members and lead `MVP` (#6)
 - [x] **143** Utilization report (billable vs capacity) `P2` (#25)
-- [~] **144** Holiday list integration for working-day math `MVP` (#6) - holiday_list setting exists; date math ignores it
+- [x] **144** Holiday list integration for working-day math `MVP` (#6, #33)
 - [x] **145** Working hours and weekends configuration `MVP` (#6)
 - [ ] **146** Resource forecasting heatmap `P3`
 - [ ] **147** Resource requests/booking workflow `P3`
@@ -296,10 +296,10 @@ _13 done, 0 partial, 7 open of 20_
 
 ## 12. Workflow and automation
 
-_8 done, 3 partial, 5 open of 16_
+_9 done, 2 partial, 5 open of 16_
 
 - [x] **225** Frappe Workflow for task status transitions `MVP` (#16)
-- [~] **226** Configurable approval workflows (timesheets, CRs, budgets) `MVP` (#16/#17/#26) - workflows for tasks, timesheets, budgets; not change requests
+- [x] **226** Configurable approval workflows (timesheets, CRs, budgets) `MVP` (#16/#17/#26/#33)
 - [x] **227** Automation rules engine (trigger, condition, action) `P2` (#6)
 - [~] **228** Auto-assign rules (round-robin, by skill) `P2` (#6) - rule action Assign To only; no round-robin or by-skill
 - [x] **229** Frappe Assignment Rule presets `MVP` (#31)
@@ -412,12 +412,12 @@ _4 done, 0 partial, 6 open of 10_
 
 ## 18. Admin and settings
 
-_9 done, 1 partial, 6 open of 16_
+_10 done, 1 partial, 5 open of 16_
 
 - [x] **311** PM Settings single DocType (defaults, working days) `MVP` (#6)
 - [x] **312** Custom status/priority/type masters `MVP` (#6)
 - [x] **313** Numbering series per project `MVP` (#6)
-- [ ] **314** Default project templates setup wizard `MVP`
+- [x] **314** Default project templates setup wizard `MVP` (#33)
 - [x] **315** Role/permission setup on install `MVP` (#6)
 - [ ] **316** Branding settings (logo, accent color) `P3`
 - [~] **317** Feature toggles (enable sprints, budgets, portal) `P2` (#6) - settings toggles exist; not enforced
@@ -433,14 +433,14 @@ _9 done, 1 partial, 6 open of 16_
 
 ## 19. Internationalization and accessibility
 
-_3 done, 2 partial, 3 open of 8_
+_4 done, 1 partial, 3 open of 8_
 
 - [x] **327** All strings wrapped with translation function (__) `MVP` (#7)
 - [x] **328** Translation CSVs for Arabic, Spanish, French, German `P2` (#9)
 - [~] **329** RTL layout support `P2` (#9) - Arabic translation; RTL not verified
 - [x] **330** Date, number, and currency locale formatting `MVP` (#6 (native))
 - [ ] **331** WCAG-aware color contrast and keyboard navigation `P2`
-- [~] **332** Timezone-aware due dates `MVP` (#6) - native timezone handling; not specifically verified
+- [x] **332** Timezone-aware due dates `MVP` (#6, #33)
 - [ ] **333** Screen-reader labels on custom UI `P3`
 - [ ] **334** Localized email templates `P3`
 
