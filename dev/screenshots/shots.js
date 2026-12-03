@@ -73,6 +73,13 @@ async function login(page, usr, pwd) {
   await shot("16-notifications", "/app/frappe-pm");
   await page.evaluate(() => { window.scrollTo(0, 0); document.querySelectorAll("*").forEach((e) => e.scrollTop && (e.scrollTop = 0)); });
   console.log("navbar:", await page.evaluate(() => JSON.stringify({ body: [...document.body.children].map((c) => c.tagName + "#" + c.id + "." + c.className).slice(0, 15), main: [...document.querySelector(".main-section").children].map((c) => c.tagName + "#" + c.id + "." + c.className + " h=" + c.offsetHeight + " html=" + c.innerHTML.replace(/\s+/g, " ").slice(0, 300)), hdr: (document.querySelector("header") || {}).outerHTML && document.querySelector("header").outerHTML.slice(0, 600), toolbar: !!(frappe.app && frappe.app.toolbar),  notif: !!document.querySelector(".notifications-icon, .dropdown-notifications"), boot: window.frappe && frappe.boot && Object.keys(frappe.boot).filter((k) => /nav|toolbar|desk/i.test(k)) })));
+  console.log("toolbar build:", await page.evaluate(() => {
+    try {
+      if (!document.querySelector(".notifications-icon")) { frappe.frappe_toolbar = new frappe.ui.toolbar.Toolbar(); }
+      return "ok hdr=" + document.querySelector("header").innerHTML.length + " ft=" + !!frappe.frappe_toolbar + " bell=" + !!document.querySelector(".notifications-icon");
+    } catch (e) { return "err " + String(e && e.stack || e).slice(0, 600); }
+  }));
+  await page.waitForTimeout(1500);
   const bell = page.locator(".dropdown-notifications .notifications-icon, .notifications-icon, .dropdown-notifications > a, .dropdown-notifications > button").first();
   await bell.click({ timeout: 8000, force: true }).catch(async (e) => {
     console.log("bell click failed", String(e).slice(0, 200));
