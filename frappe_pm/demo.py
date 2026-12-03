@@ -121,11 +121,11 @@ def seed():
 
     pending = log_time(project.name, 2, task=task_names["Build homepage"], notes="Review fixes", billable=1)
     apply_workflow(frappe.get_doc("PM Timesheet", pending), "Submit for Approval")
-    frappe.get_doc(
+    budget = frappe.get_doc(
         {
             "doctype": "PM Project Budget",
             "project": project.name,
-            "status": "Pending Approval",
+            "status": "Draft",
             "alert_threshold_percent": 90,
             "lines": [
                 {"category": "Labor", "planned_amount": 12000, "actual_amount": 11500},
@@ -134,6 +134,7 @@ def seed():
             ],
         }
     ).insert()
+    apply_workflow(budget, "Submit for Approval")
     if not frappe.db.exists("PM Resource Profile", {"user": "Administrator"}):
         frappe.get_doc(
             {"doctype": "PM Resource Profile", "user": "Administrator", "weekly_capacity_hours": 40}
