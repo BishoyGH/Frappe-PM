@@ -69,6 +69,11 @@ async function login(page, usr, pwd) {
     await page.waitForTimeout(800);
     await page.screenshot({ path: `${out}/15-timesheet-approval.png` });
   }
+  // notification bell (features 241/252): open the in-app notification dropdown
+  await shot("16-notifications", "/app/pm-timesheet");
+  await page.click(".dropdown-notifications .nav-link, .notifications-icon").catch((e) => console.log("bell click failed", String(e).slice(0, 200)));
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: `${out}/16-notifications.png` });
   await shot("07-sprint-velocity", "/app/query-report/PM Sprint Velocity");
   await shot("11-my-day", "/app/query-report/PM My Day");
   await shot("12-time-summary", "/app/query-report/PM Time Summary");

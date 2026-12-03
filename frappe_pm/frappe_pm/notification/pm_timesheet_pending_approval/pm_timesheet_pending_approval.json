@@ -1,0 +1,26 @@
+{
+ "creation": "2026-12-03 00:00:00.000000",
+ "modified": "2026-12-03 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "module": "Frappe PM",
+ "name": "PM Timesheet Pending Approval",
+ "docstatus": 0,
+ "doctype": "Notification",
+ "subject": "Timesheet {{ doc.name }} needs approval",
+ "document_type": "PM Timesheet",
+ "event": "Value Change",
+ "enabled": 1,
+ "is_standard": 1,
+ "channel": "System Notification",
+ "message": "<p>{{ doc.user }} submitted <b>{{ doc.name }}</b> ({{ doc.total_hours }} h) for approval.</p>",
+ "message_type": "HTML",
+ "recipients": [
+  {
+   "receiver_by_role": "Project Manager"
+  }
+ ],
+ "condition": "doc.workflow_state == 'Pending Approval'",
+ "send_system_notification": 1,
+ "value_changed": "workflow_state"
+}

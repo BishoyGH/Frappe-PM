@@ -151,6 +151,22 @@ TIMESHEET_TRANSITIONS = (
 )
 
 
+# Approvers may not approve or reject a timesheet they own.
+SELF_APPROVAL_BLOCKED = ("Approve", "Reject")
+
+
+def block_timesheet_self_approval():
+    """Idempotently forbid self-approval on an already installed timesheet workflow."""
+    if not frappe.db.exists("Workflow", TIMESHEET_WORKFLOW):
+        return
+    frappe.db.sql(
+        """update `tabWorkflow Transition` set allow_self_approval = 0
+        where parent = %s and action in %s""",
+        (TIMESHEET_WORKFLOW, SELF_APPROVAL_BLOCKED),
+    )
+    frappe.clear_cache(doctype="PM Timesheet")
+
+
 def _ensure_workflow_masters(states, actions):
     for state, style in states:
         if not frappe.db.exists("Workflow State", state):
@@ -182,7 +198,13 @@ def create_timesheet_workflow():
                     {"state": s, "doc_status": d, "allow_edit": role} for s, d, _st, role in TIMESHEET_STATES
                 ],
                 "transitions": [
-                    {"state": a, "action": act, "next_state": b, "allowed": role, "allow_self_approval": 1}
+                    {
+                        "state": a,
+                        "action": act,
+                        "next_state": b,
+                        "allowed": role,
+                        "allow_self_approval": 0 if act in SELF_APPROVAL_BLOCKED else 1,
+                    }
                     for a, act, b, role in TIMESHEET_TRANSITIONS
                 ],
             }

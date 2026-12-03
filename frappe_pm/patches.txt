@@ -1,2 +1,3 @@
 frappe_pm.patches.add_task_workflow
 frappe_pm.patches.add_timesheet_workflow
+frappe_pm.patches.block_timesheet_self_approval
