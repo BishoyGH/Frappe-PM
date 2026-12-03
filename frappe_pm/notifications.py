@@ -45,13 +45,17 @@ def deliver(user, subject, task, actor=None):
         }
     ).insert(ignore_permissions=True)
     if wants(user, EMAIL):
-        frappe.sendmail(
-            recipients=[user],
-            subject=subject,
-            message=f"<p>{frappe.utils.escape_html(subject)}</p><p>{link}</p>",
-            reference_doctype="PM Task",
-            reference_name=task.name,
-        )
+        try:
+            frappe.sendmail(
+                recipients=[user],
+                subject=subject,
+                message=f"<p>{frappe.utils.escape_html(subject)}</p><p>{link}</p>",
+                reference_doctype="PM Task",
+                reference_name=task.name,
+            )
+        except frappe.OutgoingEmailError:
+            # no outgoing Email Account configured yet; the in-app notification still exists
+            frappe.log_error(title="PM notification email not sent")
 
 
 def watchers(doctype, name):
