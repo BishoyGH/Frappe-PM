@@ -30,6 +30,7 @@ def after_install():
     create_timesheet_workflow()
     create_budget_workflow()
     create_project_health_dashboard()
+    create_assignment_rule_preset()
     frappe.db.commit()
 
 
@@ -299,3 +300,28 @@ def create_project_health_dashboard():
     # charts and cards are synced after after_install runs, so links cannot be validated yet
     doc.flags.ignore_links = True
     doc.insert(ignore_permissions=True)
+
+
+ASSIGNMENT_RULE = "PM Task Round Robin"
+
+
+def create_assignment_rule_preset():
+    """Idempotently create a disabled round-robin Assignment Rule for new PM Tasks (feature 229).
+
+    It ships disabled and with no users: an admin adds the team and enables it.
+    """
+    if frappe.db.exists("Assignment Rule", ASSIGNMENT_RULE):
+        return
+    frappe.get_doc(
+        {
+            "doctype": "Assignment Rule",
+            "name": ASSIGNMENT_RULE,
+            "document_type": "PM Task",
+            "rule": "Round Robin",
+            "assign_condition": "status == 'Open'",
+            "unassign_condition": "status == 'Completed'",
+            "description": "Assign new Open tasks to the team in turn. Add users, then enable.",
+            "priority": 0,
+            "disabled": 1,
+        }
+    ).insert(ignore_permissions=True, ignore_mandatory=True)

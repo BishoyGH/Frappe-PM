@@ -26,6 +26,9 @@ CI (GitHub Actions) runs lint, DocType sync/validation, pure-Python unit tests a
 
 ## Documentation
 
+- [User manual](docs/user-manual.md)
+- [Admin guide](docs/admin-guide.md)
+- [Changelog](CHANGELOG.md)
 - [Permission matrix](docs/permissions.md)
 - [REST API](docs/api.md)
 - [Contributing](CONTRIBUTING.md)

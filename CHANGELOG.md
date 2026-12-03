@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+- Pre-commit configuration (ruff, prettier, hygiene hooks, DocType sync check).
+- User manual and admin guide, including backup and restore guidance.
+- Disabled round-robin Assignment Rule preset for new PM Tasks (`PM Task Round Robin`).
+
+## [0.1.0]
+
+### Added
+- Projects, tasks, subtasks, dependencies, Kanban and Gantt views.
+- Sprints, backlog planning, burndown and velocity.
+- Time logs, timesheets with approval, utilization and variance reports.
+- Task, timesheet and budget approval workflows.
+- Notifications, watchers, preferences and email queue.
+- Budgets with alerts, project health dashboard and reports.
+- Client portal, roles and permissions, demo data generator.
+
+## Releasing
+
+1. Move the `Unreleased` entries under a new `[x.y.z]` heading.
+2. Bump `__version__` in `frappe_pm/__init__.py`: patch for fixes, minor for backwards compatible features, major for breaking changes (including patches that migrate data).
+3. Tag the commit `vX.Y.Z` on `main`.

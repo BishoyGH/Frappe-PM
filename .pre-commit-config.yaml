@@ -1,0 +1,29 @@
+# Install once: pip install pre-commit && pre-commit install
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.6
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+  - repo: https://github.com/pre-commit/mirrors-prettier
+    rev: v3.3.3
+    hooks:
+      - id: prettier
+        types_or: [javascript, css, json, yaml, markdown]
+        exclude: ^(frappe_pm/frappe_pm/.*\.json|docs/permissions\.md|CHANGELOG\.md)$
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-yaml
+      - id: check-merge-conflict
+  - repo: local
+    hooks:
+      - id: doctype-sync
+        name: DocType JSON in sync with dev/specs
+        entry: bash -c 'python dev/dtgen.py && python dev/validate_doctypes.py && python dev/gen_docs.py'
+        language: system
+        pass_filenames: false
+        files: ^(dev/|frappe_pm/frappe_pm/doctype/)

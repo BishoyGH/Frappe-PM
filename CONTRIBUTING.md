@@ -19,3 +19,6 @@ DocType JSON is generated from `dev/specs/`. Edit the spec, run `python dev/dtge
 
 ## UI and translations
 Use native Frappe Desk components. Wrap every user-facing string in `__()` (JS) or `_()` (Python/Jinja) and add it to the CSVs in `frappe_pm/translations/`. `python dev/gen_docs.py` regenerates the permission matrix.
+
+## Pre-commit and releases
+`pip install pre-commit && pre-commit install` runs ruff, prettier and the DocType sync check before each commit. Add every user-visible change to `CHANGELOG.md` under *Unreleased*; the release steps are at the bottom of that file.
