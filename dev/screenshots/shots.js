@@ -45,6 +45,18 @@ async function login(page, usr, pwd) {
     return (await r.json()).data[0].name;
   });
   await shot("06-task-form", `/app/pm-task/${task}`);
+  // workflow actions on an in-progress task (feature 225)
+  const wfTask = await page.evaluate(async () => {
+    const r = await fetch('/api/resource/PM Task?limit=1&filters=[["status","=","In Progress"]]');
+    const d = (await r.json()).data;
+    return d.length ? d[0].name : null;
+  });
+  if (wfTask) {
+    await shot("14-task-workflow", `/app/pm-task/${wfTask}`);
+    await page.click(".actions-btn-group button").catch((e) => console.log("workflow menu click failed", String(e).slice(0, 200)));
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `${out}/14-task-workflow.png` });
+  }
   await shot("07-sprint-velocity", "/app/query-report/PM Sprint Velocity");
   await shot("11-my-day", "/app/query-report/PM My Day");
   await shot("12-time-summary", "/app/query-report/PM Time Summary");

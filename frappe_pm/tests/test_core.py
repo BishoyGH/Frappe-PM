@@ -319,3 +319,47 @@ class TestTimeReports(FrappeTestCase):
         _c, rows, _m, _ch = variance({"project": p.name})
         self.assertEqual((rows[0]["estimated_hours"], rows[0]["actual_hours"]), (4, 2))
         self.assertEqual(rows[0]["variance"], -2)
+
+
+class TestTaskWorkflow(FrappeTestCase):
+    EMAIL = "pm-workflow-member@example.com"
+
+    def setUp(self):
+        if not frappe.db.exists("User", self.EMAIL):
+            u = frappe.get_doc(
+                {"doctype": "User", "email": self.EMAIL, "first_name": "Wf", "send_welcome_email": 0}
+            )
+            u.append("roles", {"role": "Team Member"})
+            u.insert(ignore_permissions=True)
+        self.addCleanup(frappe.set_user, "Administrator")
+
+    def move(self, name, status, user):
+        frappe.set_user(user)
+        doc = frappe.get_doc("PM Task", name)
+        doc.status = status
+        doc.save()
+
+    def test_workflow_installed(self):
+        wf = frappe.get_doc("Workflow", "PM Task Status")
+        self.assertTrue(wf.is_active)
+        self.assertEqual(wf.workflow_state_field, "status")
+        self.assertEqual(
+            {s.state for s in wf.states},
+            {"Backlog", "Open", "In Progress", "In Review", "Blocked", "Completed", "Cancelled"},
+        )
+
+    def test_member_cannot_complete_but_manager_can(self):
+        p = make_project(members=[{"user": self.EMAIL}])
+        t = make_task(p.name)
+        self.move(t.name, "In Progress", self.EMAIL)
+        self.move(t.name, "In Review", self.EMAIL)
+        with self.assertRaises(frappe.ValidationError):
+            self.move(t.name, "Completed", self.EMAIL)
+        self.move(t.name, "Completed", "Administrator")
+        self.assertEqual(frappe.db.get_value("PM Task", t.name, "status"), "Completed")
+
+    def test_invalid_transition_rejected(self):
+        p = make_project()
+        t = make_task(p.name)
+        with self.assertRaises(frappe.ValidationError):
+            self.move(t.name, "In Review", "Administrator")

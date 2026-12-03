@@ -26,6 +26,7 @@ def after_install():
                 ignore_permissions=True
             )
     create_default_boards()
+    create_task_workflow()
     frappe.db.commit()
 
 
@@ -54,6 +55,75 @@ def create_default_boards():
             "columns": [
                 {"column_name": name, "status": "Active", "indicator": color}
                 for name, color in STATUS_COLUMNS
+            ],
+        }
+    ).insert(ignore_permissions=True)
+
+
+# Task status workflow (feature 225). The workflow state field is the existing ``status`` field,
+# so Kanban, reports and automation keep working. Team Members move work forward up to review,
+# Project Managers approve, complete, cancel and reopen.
+TASK_WORKFLOW = "PM Task Status"
+TASK_STATES = (
+    ("Backlog", "Inverse", "Team Member"),
+    ("Open", "Warning", "Team Member"),
+    ("In Progress", "Primary", "Team Member"),
+    ("In Review", "Info", "Team Member"),
+    ("Blocked", "Danger", "Team Member"),
+    ("Completed", "Success", "Project Manager"),
+    ("Cancelled", "Inverse", "Project Manager"),
+)
+TM, PM = "Team Member", "Project Manager"
+TASK_TRANSITIONS = (
+    ("Backlog", "Plan", "Open", TM),
+    ("Backlog", "Start Work", "In Progress", TM),
+    ("Open", "Start Work", "In Progress", TM),
+    ("Open", "Block", "Blocked", TM),
+    ("In Progress", "Submit for Review", "In Review", TM),
+    ("In Progress", "Block", "Blocked", TM),
+    ("In Progress", "Pause", "Open", TM),
+    ("Blocked", "Unblock", "In Progress", TM),
+    ("In Review", "Approve", "Completed", PM),
+    ("In Review", "Request Changes", "In Progress", PM),
+    ("Open", "Complete", "Completed", PM),
+    ("In Progress", "Complete", "Completed", PM),
+    ("Completed", "Reopen", "In Progress", PM),
+    ("Cancelled", "Reopen", "Open", PM),
+    ("Backlog", "Cancel", "Cancelled", PM),
+    ("Open", "Cancel", "Cancelled", PM),
+    ("In Progress", "Cancel", "Cancelled", PM),
+    ("Blocked", "Cancel", "Cancelled", PM),
+)
+
+
+def create_task_workflow():
+    """Idempotently create the PM Task status workflow."""
+    if frappe.db.exists("Workflow", TASK_WORKFLOW):
+        return
+    for state, style, _role in TASK_STATES:
+        if not frappe.db.exists("Workflow State", state):
+            frappe.get_doc(
+                {"doctype": "Workflow State", "workflow_state_name": state, "style": style}
+            ).insert(ignore_permissions=True)
+    for action in {t[1] for t in TASK_TRANSITIONS}:
+        if not frappe.db.exists("Workflow Action Master", action):
+            frappe.get_doc({"doctype": "Workflow Action Master", "workflow_action_name": action}).insert(
+                ignore_permissions=True
+            )
+    frappe.get_doc(
+        {
+            "doctype": "Workflow",
+            "workflow_name": TASK_WORKFLOW,
+            "document_type": "PM Task",
+            "workflow_state_field": "status",
+            "is_active": 1,
+            "send_email_alert": 0,
+            "states": [
+                {"state": s, "doc_status": "0", "allow_edit": "Team Member"} for s, _style, _r in TASK_STATES
+            ],
+            "transitions": [
+                {"state": a, "action": act, "next_state": b, "allowed": role, "allow_self_approval": 1}
+                for a, act, b, role in TASK_TRANSITIONS
             ],
         }
     ).insert(ignore_permissions=True)
