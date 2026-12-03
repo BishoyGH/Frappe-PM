@@ -304,9 +304,9 @@ class TestMyDay(FrappeTestCase):
 class TestTimeReports(FrappeTestCase):
     def test_time_summary_and_variance(self):
         from frappe_pm.api import log_time
-        from frappe_pm.utils import approve_timesheet
         from frappe_pm.frappe_pm.report.pm_hours_variance.pm_hours_variance import execute as variance
         from frappe_pm.frappe_pm.report.pm_time_summary.pm_time_summary import execute as summary
+        from frappe_pm.utils import approve_timesheet
 
         frappe.db.set_single_value("PM Settings", "allow_overlapping_time", 1)
         p = make_project(project_name="Time Report Project")
