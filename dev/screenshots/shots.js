@@ -175,5 +175,29 @@ async function login(page, usr, pwd) {
   } else {
     console.log("portal: no project link found; url=" + portal.url());
   }
+  // a Team Member only sees their own projects, and no budget (features 206-208)
+  const ctx3 = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: "en-US" });
+  const mp = await ctx3.newPage();
+  await login(mp, "member@example.com", "member-demo-pass");
+  for (const [name, path] of [
+    ["26-member-project-list", "/app/pm-project"],
+    ["27-member-task-list", "/app/pm-task"],
+  ]) {
+    await mp.goto(`${base}${path}`);
+    await mp.waitForLoadState("networkidle");
+    await mp.waitForSelector(".page-container", { timeout: 20000 }).catch(() => console.log("no page at", path));
+    await mp.waitForTimeout(2500);
+    await mp.screenshot({ path: `${out}/${name}.png` });
+  }
+  await mp.goto(`${base}/app/pm-project`);
+  await mp.waitForLoadState("networkidle");
+  const mobile = await mp.evaluate(async () => {
+    const r = await fetch('/api/resource/PM Project?filters=[["project_name","=","Mobile App"]]');
+    return (await r.json()).data[0].name;
+  });
+  await mp.goto(`${base}/app/pm-project/${mobile}`);
+  await mp.waitForLoadState("networkidle");
+  await mp.waitForTimeout(2500);
+  await mp.screenshot({ path: `${out}/28-member-project-no-budget.png` });
   await browser.close();
 })();

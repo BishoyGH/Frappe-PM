@@ -21,7 +21,9 @@
   "due_soon_days",
   "timesheet_sb",
   "lock_timesheets_after_days",
-  "allow_overlapping_time"
+  "allow_overlapping_time",
+  "security_sb",
+  "restrict_to_member_projects"
  ],
  "fields": [
   {
@@ -123,6 +125,18 @@
    "fieldtype": "Check",
    "label": "Allow Overlapping Time Logs",
    "default": "0"
+  },
+  {
+   "fieldname": "security_sb",
+   "fieldtype": "Section Break",
+   "label": "Access Control"
+  },
+  {
+   "fieldname": "restrict_to_member_projects",
+   "fieldtype": "Check",
+   "label": "Restrict Users to Their Own Projects",
+   "default": "1",
+   "description": "Members and viewers only see projects they belong to and everything in them"
   }
  ],
  "index_web_pages_for_search": 0,

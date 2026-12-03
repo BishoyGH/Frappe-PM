@@ -121,6 +121,10 @@ def build(spec):
             email=1,
         )
     )
+    if any(f.get("permlevel") == 1 for f in fields):
+        # field-level permissions: sensitive money fields are visible to managers only
+        for role in ("PM Admin", "Project Manager", "System Manager"):
+            d["permissions"].append(dict(role=role, permlevel=1, read=1, write=1, report=1))
     if spec.get("autoname"):
         d["autoname"] = spec["autoname"]
     if spec.get("naming_rule"):

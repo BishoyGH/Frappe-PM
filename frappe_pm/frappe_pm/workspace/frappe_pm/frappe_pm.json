@@ -20,7 +20,23 @@
  "module": "Frappe PM",
  "name": "Frappe PM",
  "public": 1,
- "roles": [],
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "PM Admin"
+  },
+  {
+   "role": "Project Manager"
+  },
+  {
+   "role": "Team Member"
+  },
+  {
+   "role": "PM Viewer"
+  }
+ ],
  "sequence_id": 1,
  "shortcuts": [
   {

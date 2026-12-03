@@ -35,3 +35,16 @@ Notification preferences are personal: everyone except System Manager and PM Adm
 | PM Task | RWCD | RWCD | RWCD | RWC | R | - |
 | PM Team | RWCD | RWCD | RWCD | RWC | R | - |
 | PM Timesheet | RWCD | RWCD | RWCD | RWC | R | - |
+
+## Row-level scope
+
+PM Project and every project-linked DocType (tasks, sprints, milestones, epics, releases, issues, risks, change requests, decisions, baselines, stakeholders, status updates, meeting notes, retrospectives, announcements, budgets, resource allocations) are filtered by project membership for everyone except System Manager, PM Admin and Project Manager. With **Restrict Users to Their Own Projects** (PM Settings, on by default) even public projects are hidden from non-members; turn it off to let everyone see public projects. Private projects are always members-only.
+
+## Field-level permissions (permlevel 1)
+
+Only System Manager, PM Admin and Project Manager can read or edit these fields:
+
+| DocType | Fields |
+|---|---|
+| PM Project | Budget, Actual Cost |
+| PM Resource Profile | Billing Rate, Costing Rate |

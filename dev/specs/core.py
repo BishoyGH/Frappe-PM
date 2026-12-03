@@ -27,6 +27,14 @@ SPECS = [
                 "default=0,desc=0 disables locking",
             ),
             ("allow_overlapping_time", "Allow Overlapping Time Logs", "Check", None, "default=0"),
+            ("security_sb", "Access Control", "Section Break"),
+            (
+                "restrict_to_member_projects",
+                "Restrict Users to Their Own Projects",
+                "Check",
+                None,
+                "default=1,desc=Members and viewers only see projects they belong to and everything in them",
+            ),
         ],
     ),
     dict(
@@ -102,9 +110,9 @@ SPECS = [
             ("actual_hours", "Actual Hours", "Float", None, "ro"),
             ("sb_budget", "Budget", "Section Break"),
             ("currency", "Currency", "Link", "Currency"),
-            ("budget", "Budget", "Currency", "currency"),
+            ("budget", "Budget", "Currency", "currency", "perm=1"),
             ("col4", "", "Column Break"),
-            ("actual_cost", "Actual Cost", "Currency", "currency", "ro"),
+            ("actual_cost", "Actual Cost", "Currency", "currency", "ro,perm=1"),
             (
                 "billing_type",
                 "Billing Type",
