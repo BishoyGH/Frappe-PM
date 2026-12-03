@@ -6,18 +6,18 @@ Source of truth for what is built. Feature numbers match [FEATURES.md](FEATURES.
 
 | Scope | Done | Partial | Open | Total | Progress |
 |---|---|---|---|---|---|
-| **All** | 186 | 30 | 166 | 382 | 53% |
-| MVP | 140 | 6 | 2 | 148 | 97% |
+| **All** | 190 | 27 | 165 | 382 | 53% |
+| MVP | 144 | 3 | 1 | 148 | 98% |
 | P2 | 38 | 19 | 61 | 118 | 40% |
 | P3 | 8 | 5 | 103 | 116 | 9% |
 
 Progress counts a partial feature as half.
 
-Legend: `[x]` done, `[~]` partial (some of the feature exists, note says what is missing), `[ ]` open. PR numbers refer to merged pull requests; `native` means provided by Frappe itself and verified present, with no app code needed. Audited against `main` at commit db6bc36 (PR #27).
+Legend: `[x]` done, `[~]` partial (some of the feature exists, note says what is missing), `[ ]` open. PR numbers refer to merged pull requests; `native` means provided by Frappe itself and verified present, with no app code needed. Audited against `main`; last updated by PR #32.
 
 ## 1. Projects
 
-_14 done, 4 partial, 7 open of 25_
+_15 done, 3 partial, 7 open of 25_
 
 - [x] **1** Project DocType with status, priority, dates, owner, department `MVP` (#6)
 - [x] **2** Project templates with prebuilt task trees `MVP` (#6)
@@ -29,7 +29,7 @@ _14 done, 4 partial, 7 open of 25_
 - [x] **8** Project milestones DocType with due dates and completion `MVP` (#6)
 - [ ] **9** Project phases/stages `P2`
 - [ ] **10** Project cloning/duplication with date shifting `P2`
-- [~] **11** Project archive and restore `MVP` (#6) - archive/restore methods exist; no UI buttons yet
+- [x] **11** Project archive and restore `MVP` (#6, #32)
 - [x] **12** Project custom fields via Frappe Custom Field support `MVP` (#6 (native))
 - [x] **13** Project tags and categories `MVP` (#6 (native))
 - [ ] **14** Project favourites/pinning for each user `P2`
@@ -47,13 +47,13 @@ _14 done, 4 partial, 7 open of 25_
 
 ## 2. Tasks and work items
 
-_26 done, 4 partial, 10 open of 40_
+_27 done, 3 partial, 10 open of 40_
 
 - [x] **26** Task DocType with status, priority, assignee, dates, estimate `MVP` (#6)
 - [x] **27** Subtasks (nested tree view via is_group) `MVP` (#6)
 - [x] **28** Task types (task, bug, story, epic, milestone, chore) `MVP` (#6)
 - [ ] **29** Custom task statuses per project `P2`
-- [~] **30** Task priority levels with colors `MVP` (#6) - priority field; no colour indicators on priority
+- [x] **30** Task priority levels with colors `MVP` (#6, #32)
 - [x] **31** Multiple assignees per task (Frappe assignments) `MVP` (#6 (native))
 - [x] **32** Task watchers/followers `MVP` (#21)
 - [x] **33** Task descriptions with rich text editor `MVP` (#6)
@@ -233,12 +233,12 @@ _1 done, 1 partial, 9 open of 11_
 
 ## 9. Collaboration and communication
 
-_8 done, 1 partial, 7 open of 16_
+_9 done, 0 partial, 7 open of 16_
 
 - [x] **177** Comments with @mentions on any PM doctype `MVP` (#23)
 - [x] **178** Frappe Assignment and ToDo integration `MVP` (#23)
 - [ ] **179** Project discussion/chat thread `P2`
-- [~] **180** Activity feed per project `MVP` (#6) - per-document timeline only; no project feed
+- [x] **180** Activity feed per project `MVP` (#6, #32)
 - [x] **181** Document sharing with fine-grained permissions `MVP` (#6 (native))
 - [ ] **182** Reactions/likes on comments `P3`
 - [x] **183** Rich text with code blocks and images in comments `MVP` (#6 (native))
@@ -271,13 +271,13 @@ _2 done, 1 partial, 9 open of 12_
 
 ## 11. Roles, permissions, and security
 
-_12 done, 0 partial, 8 open of 20_
+_13 done, 0 partial, 7 open of 20_
 
 - [x] **205** Predefined roles: PM Admin, Project Manager, Team Member, Viewer, Client `MVP` (#6)
 - [x] **206** Project-level permissions (user permissions per project) `MVP` (#27)
 - [x] **207** Permission query conditions (members see only their projects) `MVP` (#27)
 - [x] **208** Field-level permissions via permlevel `MVP` (#27)
-- [ ] **209** Role-based dashboards and workspaces `MVP`
+- [x] **209** Role-based dashboards and workspaces `MVP` (#32)
 - [x] **210** Private/confidential projects `P2` (#27)
 - [x] **211** Client/guest read-only access `P2` (#8)
 - [x] **212** Audit trail (version tracking on all doctypes) `MVP` (#6)

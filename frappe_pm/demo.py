@@ -79,6 +79,12 @@ def seed():
         }
     ).insert()
     task_names = {}
+    priorities = {
+        "Create wireframes": "Low",
+        "Build homepage": "Urgent",
+        "Write copy": "Medium",
+        "QA pass": "High",
+    }
     for subject, status, points in (
         ("Create wireframes", "Completed", 3),
         ("Build homepage", "In Progress", 5),
@@ -92,6 +98,7 @@ def seed():
                 "project": project.name,
                 "sprint": sprint.name,
                 "status": status,
+                "priority": priorities[subject],
                 "story_points": points,
                 "estimated_hours": points * 2,
                 "start_date": add_days(nowdate(), -5),
@@ -152,8 +159,24 @@ def seed():
         ).insert()
     seed_backlog(project.name, sprint2.name)
     seed_permissions(project.name)
+    seed_archived_project()
     frappe.db.commit()
     return {"project": project.name, "sprint": sprint.name}
+
+
+def seed_archived_project():
+    """A finished project that was archived, so the Archived indicator and Restore button have data."""
+    project = frappe.get_doc(
+        {
+            "doctype": "PM Project",
+            "project_name": "Legacy Intranet",
+            "status": "Completed",
+            "start_date": add_days(nowdate(), -120),
+            "end_date": add_days(nowdate(), -30),
+        }
+    ).insert()
+    project.archive()
+    return project.name
 
 
 def seed_backlog(project, sprint2):

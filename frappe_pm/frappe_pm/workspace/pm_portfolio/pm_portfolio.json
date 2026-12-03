@@ -1,0 +1,99 @@
+{
+ "doctype": "Workspace",
+ "name": "PM Portfolio",
+ "label": "PM Portfolio",
+ "title": "Portfolio",
+ "module": "Frappe PM",
+ "public": 1,
+ "is_hidden": 0,
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "chart",
+ "indicator_color": "purple",
+ "sequence_id": 3,
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "PM Admin"
+  },
+  {
+   "role": "Project Manager"
+  },
+  {
+   "role": "PM Viewer"
+  }
+ ],
+ "content": "[{\"id\": \"h1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Portfolio</span>\", \"col\": 12}}, {\"id\": \"n0\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"PM Active Projects\", \"col\": 4}}, {\"id\": \"n1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"PM Red Projects\", \"col\": 4}}, {\"id\": \"n2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"PM Amber Projects\", \"col\": 4}}, {\"id\": \"n3\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"PM Blocked Tasks\", \"col\": 4}}, {\"id\": \"n4\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"PM Open Risks\", \"col\": 4}}, {\"id\": \"n5\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"PM Open Issues\", \"col\": 4}}, {\"id\": \"c0\", \"type\": \"chart\", \"data\": {\"chart_name\": \"PM Projects By Health\", \"col\": 6}}, {\"id\": \"c1\", \"type\": \"chart\", \"data\": {\"chart_name\": \"PM Issues By Priority\", \"col\": 6}}, {\"id\": \"s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Projects\", \"col\": 3}}, {\"id\": \"s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Project Health\", \"col\": 3}}, {\"id\": \"s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Budget Variance\", \"col\": 3}}, {\"id\": \"s3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Timesheet Approvals\", \"col\": 3}}]",
+ "number_cards": [
+  {
+   "label": "PM Active Projects",
+   "number_card_name": "PM Active Projects"
+  },
+  {
+   "label": "PM Red Projects",
+   "number_card_name": "PM Red Projects"
+  },
+  {
+   "label": "PM Amber Projects",
+   "number_card_name": "PM Amber Projects"
+  },
+  {
+   "label": "PM Blocked Tasks",
+   "number_card_name": "PM Blocked Tasks"
+  },
+  {
+   "label": "PM Open Risks",
+   "number_card_name": "PM Open Risks"
+  },
+  {
+   "label": "PM Open Issues",
+   "number_card_name": "PM Open Issues"
+  }
+ ],
+ "charts": [
+  {
+   "label": "PM Projects By Health",
+   "chart_name": "PM Projects By Health"
+  },
+  {
+   "label": "PM Issues By Priority",
+   "chart_name": "PM Issues By Priority"
+  }
+ ],
+ "shortcuts": [
+  {
+   "label": "Projects",
+   "link_to": "PM Project",
+   "type": "DocType",
+   "doc_view": "List",
+   "color": "Blue"
+  },
+  {
+   "label": "Project Health",
+   "link_to": "PM Project Health",
+   "type": "Dashboard",
+   "color": "Green"
+  },
+  {
+   "label": "Budget Variance",
+   "link_to": "PM Budget Variance",
+   "type": "Report",
+   "color": "Orange"
+  },
+  {
+   "label": "Timesheet Approvals",
+   "link_to": "PM Timesheet",
+   "type": "DocType",
+   "doc_view": "List",
+   "color": "Purple"
+  }
+ ],
+ "links": [],
+ "creation": "2026-12-03 00:00:00.000000",
+ "modified": "2026-12-03 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "docstatus": 0
+}

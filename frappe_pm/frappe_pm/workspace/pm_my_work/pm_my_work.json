@@ -1,0 +1,79 @@
+{
+ "doctype": "Workspace",
+ "name": "PM My Work",
+ "label": "PM My Work",
+ "title": "My Work",
+ "module": "Frappe PM",
+ "public": 1,
+ "is_hidden": 0,
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "tick",
+ "indicator_color": "green",
+ "sequence_id": 2,
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "PM Admin"
+  },
+  {
+   "role": "Project Manager"
+  },
+  {
+   "role": "Team Member"
+  }
+ ],
+ "content": "[{\"id\": \"h1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">My Work</span>\", \"col\": 12}}, {\"id\": \"n0\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"PM My Open Tasks\", \"col\": 4}}, {\"id\": \"n1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"PM My Overdue Tasks\", \"col\": 4}}, {\"id\": \"n2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"PM My Hours This Week\", \"col\": 4}}, {\"id\": \"s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"My Tasks\", \"col\": 3}}, {\"id\": \"s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"My Day\", \"col\": 3}}, {\"id\": \"s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Log Time\", \"col\": 3}}, {\"id\": \"s3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Sprint Board\", \"col\": 3}}]",
+ "number_cards": [
+  {
+   "label": "PM My Open Tasks",
+   "number_card_name": "PM My Open Tasks"
+  },
+  {
+   "label": "PM My Overdue Tasks",
+   "number_card_name": "PM My Overdue Tasks"
+  },
+  {
+   "label": "PM My Hours This Week",
+   "number_card_name": "PM My Hours This Week"
+  }
+ ],
+ "shortcuts": [
+  {
+   "label": "My Tasks",
+   "link_to": "PM Task",
+   "type": "DocType",
+   "doc_view": "Report",
+   "color": "Blue"
+  },
+  {
+   "label": "My Day",
+   "link_to": "PM My Day",
+   "type": "Report",
+   "color": "Green"
+  },
+  {
+   "label": "Log Time",
+   "link_to": "PM Timesheet",
+   "type": "DocType",
+   "doc_view": "New",
+   "color": "Orange"
+  },
+  {
+   "label": "Sprint Board",
+   "link_to": "PM Task",
+   "type": "DocType",
+   "doc_view": "Kanban",
+   "color": "Purple"
+  }
+ ],
+ "links": [],
+ "charts": [],
+ "creation": "2026-12-03 00:00:00.000000",
+ "modified": "2026-12-03 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "docstatus": 0
+}

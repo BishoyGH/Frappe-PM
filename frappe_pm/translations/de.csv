@@ -72,3 +72,24 @@ Sprint {0} is not open for planning,Sprint {0} ist nicht zur Planung offen
 Sprint {0} belongs to another project,Sprint {0} gehört zu einem anderen Projekt
 Cannot plan into a completed sprint,In einen abgeschlossenen Sprint kann nicht geplant werden
 Task {0} does not belong to project {1},Aufgabe {0} gehört nicht zu Projekt {1}
+Archive,Archivieren
+Restore,Wiederherstellen
+Archive this project? It will be hidden from lists and the client portal.,Projekt archivieren? Es wird in Listen und im Kundenportal ausgeblendet.
+This project is archived and hidden from the client portal.,Dieses Projekt ist archiviert und im Kundenportal ausgeblendet.
+Archived,Archiviert
+Activity,Aktivität
+No activity yet,Noch keine Aktivität
+{0} priority,Priorität: {0}
+Project archived,Projekt archiviert
+Project restored,Projekt wiederhergestellt
+updated,aktualisiert
+changed {0} from {1} to {2} on,änderte {0} von {1} auf {2} bei
+set {0} to {1} on,setzte {0} auf {1} bei
+updated {0} on,aktualisierte {0} bei
+created task,erstellte Aufgabe
+updated the project,aktualisierte das Projekt
+commented on,kommentierte
+Low,Niedrig
+Medium,Mittel
+High,Hoch
+Urgent,Dringend

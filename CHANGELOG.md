@@ -5,6 +5,9 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ## [Unreleased]
 
 ### Added
+- Project Archive and Restore buttons, an Archived list indicator and a project Activity feed on the project form.
+- Coloured priority pills in the task list and a priority indicator on the task form.
+- Role-based workspaces: `PM My Work` for team members and `PM Portfolio` for managers, viewers and admins.
 - Pre-commit configuration (ruff, prettier, hygiene hooks, DocType sync check).
 - User manual and admin guide, including backup and restore guidance.
 - Disabled round-robin Assignment Rule preset for new PM Tasks (`PM Task Round Robin`).

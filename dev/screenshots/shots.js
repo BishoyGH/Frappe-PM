@@ -137,6 +137,26 @@ async function login(page, usr, pwd) {
   await shot("23-budget-variance", "/app/query-report/PM Budget Variance");
   await shot("24-timesheet-utilization", "/app/query-report/PM Timesheet Utilization");
   await shot("07-sprint-velocity", "/app/query-report/PM Sprint Velocity");
+  // visible MVP items: priority colours (30), archive/restore (11), activity feed (180), role workspaces (209)
+  try {
+    await shot("31-priority-colours", "/app/pm-task/view/list");
+    const pn = async (name) => page.evaluate(async (n) => {
+      const r = await fetch(`/api/resource/PM Project?filters=[["project_name","=","${n}"]]&fields=["name"]`);
+      return (await r.json()).data[0].name;
+    }, name);
+    await shot("32-project-activity", `/app/pm-project/${await pn("Website Redesign")}`);
+    await page.locator(".pm-activity-feed").scrollIntoViewIfNeeded().catch(() => {});
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `${out}/32-project-activity.png` });
+    await shot("33-project-archive-button", `/app/pm-project/${await pn("Website Redesign")}`);
+    await page.screenshot({ path: `${out}/33-project-archive-button.png` });
+    await shot("34-project-archived-restore", `/app/pm-project/${await pn("Legacy Intranet")}`);
+    await shot("35-project-list-archived", "/app/pm-project/view/list");
+    await shot("36-my-work-workspace", "/app/pm-my-work");
+    await shot("37-portfolio-workspace", "/app/pm-portfolio");
+  } catch (e) {
+    console.log("visible MVP screenshots failed:", String(e).slice(0, 400));
+  }
   await shot("11-my-day", "/app/query-report/PM My Day");
   await shot("12-time-summary", "/app/query-report/PM Time Summary");
   await shot("13-hours-variance", "/app/query-report/PM Hours Variance");

@@ -1,4 +1,16 @@
+frappe.pm_priority = {
+	colors: { Low: "gray", Medium: "blue", High: "orange", Urgent: "red" },
+	pill(priority) {
+		if (!priority) return "";
+		const color = frappe.pm_priority.colors[priority] || "gray";
+		return `<span class="indicator-pill ${color} pm-priority-pill">${__(priority)}</span>`;
+	},
+};
+
 frappe.listview_settings["PM Task"] = {
+	formatters: {
+		priority: (value) => frappe.pm_priority.pill(value),
+	},
 	add_fields: ["status", "priority", "due_date", "is_overdue"],
 	get_indicator(doc) {
 		const colors = {
