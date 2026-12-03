@@ -25,4 +25,35 @@ def after_install():
             frappe.get_doc({"doctype": "PM Project Type", "project_type": name}).insert(
                 ignore_permissions=True
             )
+    create_default_boards()
     frappe.db.commit()
+
+
+STATUS_COLUMNS = (
+    ("Backlog", "Gray"),
+    ("Open", "Orange"),
+    ("In Progress", "Blue"),
+    ("In Review", "Purple"),
+    ("Blocked", "Red"),
+    ("Completed", "Green"),
+)
+
+
+def create_default_boards():
+    """Kanban board for PM Task with one column per status (features 77-78)."""
+    if frappe.db.exists("Kanban Board", "PM Task Board"):
+        return
+    frappe.get_doc(
+        {
+            "doctype": "Kanban Board",
+            "kanban_board_name": "PM Task Board",
+            "reference_doctype": "PM Task",
+            "field_name": "status",
+            "private": 0,
+            "show_labels": 0,
+            "columns": [
+                {"column_name": name, "status": "Active", "indicator": color}
+                for name, color in STATUS_COLUMNS
+            ],
+        }
+    ).insert(ignore_permissions=True)

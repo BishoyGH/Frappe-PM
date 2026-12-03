@@ -33,7 +33,7 @@ async function login(page, usr, pwd) {
   await login(page, "Administrator", "admin");
   await shot("01-workspace", "/app/frappe-pm");
   await shot("02-task-list", "/app/pm-task/view/report");
-  await shot("03-kanban", "/app/pm-task/view/kanban");
+  await shot("03-kanban", "/app/pm-task/view/kanban/PM Task Board");
   await shot("04-gantt", "/app/pm-task/view/gantt");
   const sprint = await page.evaluate(async () => {
     const r = await fetch("/api/resource/PM Sprint?limit=1");
