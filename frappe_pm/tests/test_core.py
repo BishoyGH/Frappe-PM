@@ -304,13 +304,14 @@ class TestMyDay(FrappeTestCase):
 class TestTimeReports(FrappeTestCase):
     def test_time_summary_and_variance(self):
         from frappe_pm.api import log_time
+        from frappe_pm.utils import approve_timesheet
         from frappe_pm.frappe_pm.report.pm_hours_variance.pm_hours_variance import execute as variance
         from frappe_pm.frappe_pm.report.pm_time_summary.pm_time_summary import execute as summary
 
         frappe.db.set_single_value("PM Settings", "allow_overlapping_time", 1)
         p = make_project(project_name="Time Report Project")
         t = make_task(p.name, estimated_hours=4)
-        frappe.get_doc("PM Timesheet", log_time(p.name, 2, task=t.name, billable=1)).submit()
+        approve_timesheet(log_time(p.name, 2, task=t.name, billable=1))
         log_time(p.name, 1, task=t.name, billable=0)
         _c, rows, _m, _ch = summary({"project": p.name})
         self.assertEqual((rows[0].hours, rows[0].billable_hours, rows[0].non_billable_hours), (3, 2, 1))
@@ -363,3 +364,63 @@ class TestTaskWorkflow(FrappeTestCase):
         t = make_task(p.name)
         with self.assertRaises(frappe.ValidationError):
             self.move(t.name, "In Review", "Administrator")
+
+
+class TestTimesheetWorkflow(FrappeTestCase):
+    EMAIL = "pm-ts-member@example.com"
+
+    def setUp(self):
+        if not frappe.db.exists("User", self.EMAIL):
+            u = frappe.get_doc(
+                {"doctype": "User", "email": self.EMAIL, "first_name": "Ts", "send_welcome_email": 0}
+            )
+            u.append("roles", {"role": "Team Member"})
+            u.insert(ignore_permissions=True)
+        self.addCleanup(frappe.set_user, "Administrator")
+        frappe.db.set_single_value("PM Settings", "allow_overlapping_time", 1)
+
+    def sheet(self):
+        from frappe_pm.api import log_time
+
+        return log_time(make_project().name, 2, billable=1)
+
+    def act(self, name, action, user):
+        from frappe.model.workflow import apply_workflow
+
+        frappe.set_user(user)
+        return apply_workflow(frappe.get_doc("PM Timesheet", name), action)
+
+    def test_workflow_installed(self):
+        wf = frappe.get_doc("Workflow", "PM Timesheet Approval")
+        self.assertTrue(wf.is_active)
+        self.assertEqual(wf.workflow_state_field, "workflow_state")
+        self.assertEqual(
+            {s.state for s in wf.states}, {"Draft", "Pending Approval", "Approved", "Rejected", "Cancelled"}
+        )
+
+    def test_new_timesheet_starts_as_draft(self):
+        self.assertEqual(frappe.db.get_value("PM Timesheet", self.sheet(), "workflow_state"), "Draft")
+
+    def test_approval_submits_document(self):
+        name = self.sheet()
+        self.act(name, "Submit for Approval", "Administrator")
+        self.assertEqual(frappe.db.get_value("PM Timesheet", name, "docstatus"), 0)
+        self.act(name, "Approve", "Administrator")
+        self.assertEqual(
+            frappe.db.get_value("PM Timesheet", name, ["docstatus", "workflow_state", "status"]),
+            (1, "Approved", "Submitted"),
+        )
+
+    def test_member_cannot_approve(self):
+        name = self.sheet()
+        self.act(name, "Submit for Approval", "Administrator")
+        with self.assertRaises(frappe.ValidationError):
+            self.act(name, "Approve", self.EMAIL)
+
+    def test_reject_and_revise(self):
+        name = self.sheet()
+        self.act(name, "Submit for Approval", "Administrator")
+        self.act(name, "Reject", "Administrator")
+        self.assertEqual(frappe.db.get_value("PM Timesheet", name, "workflow_state"), "Rejected")
+        self.act(name, "Revise", "Administrator")
+        self.assertEqual(frappe.db.get_value("PM Timesheet", name, "workflow_state"), "Draft")

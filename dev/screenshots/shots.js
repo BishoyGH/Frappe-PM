@@ -57,6 +57,18 @@ async function login(page, usr, pwd) {
     await page.waitForTimeout(800);
     await page.screenshot({ path: `${out}/14-task-workflow.png` });
   }
+  // timesheet approval flow (features 122/226)
+  const tsName = await page.evaluate(async () => {
+    const r = await fetch('/api/resource/PM Timesheet?limit=1&filters=[["workflow_state","=","Pending Approval"]]');
+    const d = (await r.json()).data;
+    return d.length ? d[0].name : null;
+  });
+  if (tsName) {
+    await shot("15-timesheet-approval", `/app/pm-timesheet/${tsName}`);
+    await page.click(".actions-btn-group button").catch((e) => console.log("timesheet menu click failed", String(e).slice(0, 200)));
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `${out}/15-timesheet-approval.png` });
+  }
   await shot("07-sprint-velocity", "/app/query-report/PM Sprint Velocity");
   await shot("11-my-day", "/app/query-report/PM My Day");
   await shot("12-time-summary", "/app/query-report/PM Time Summary");

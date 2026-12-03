@@ -25,3 +25,12 @@ def add_working_days(date, n):
         if is_working_day(d, days):
             remaining -= 1
     return d
+
+
+def approve_timesheet(name):
+    """Run a draft PM Timesheet through the approval workflow (submit for approval, then approve)."""
+    from frappe.model.workflow import apply_workflow
+
+    doc = frappe.get_doc("PM Timesheet", name)
+    doc = apply_workflow(doc, "Submit for Approval")
+    return apply_workflow(doc, "Approve")

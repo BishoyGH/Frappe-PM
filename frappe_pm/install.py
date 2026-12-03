@@ -27,6 +27,7 @@ def after_install():
             )
     create_default_boards()
     create_task_workflow()
+    create_timesheet_workflow()
     frappe.db.commit()
 
 
@@ -127,3 +128,67 @@ def create_task_workflow():
             ],
         }
     ).insert(ignore_permissions=True)
+
+
+# Timesheet approval workflow (features 122/226). Team Members submit for approval, Project Managers
+# approve (which submits the document), reject, or cancel an approved timesheet.
+TIMESHEET_WORKFLOW = "PM Timesheet Approval"
+# (state, docstatus, style, role allowed to edit)
+TIMESHEET_STATES = (
+    ("Draft", "0", "Inverse", TM),
+    ("Pending Approval", "0", "Warning", PM),
+    ("Approved", "1", "Success", PM),
+    ("Rejected", "0", "Danger", TM),
+    ("Cancelled", "2", "Inverse", PM),
+)
+TIMESHEET_TRANSITIONS = (
+    ("Draft", "Submit for Approval", "Pending Approval", TM),
+    ("Pending Approval", "Withdraw", "Draft", TM),
+    ("Pending Approval", "Approve", "Approved", PM),
+    ("Pending Approval", "Reject", "Rejected", PM),
+    ("Rejected", "Revise", "Draft", TM),
+    ("Approved", "Cancel", "Cancelled", PM),
+)
+
+
+def _ensure_workflow_masters(states, actions):
+    for state, style in states:
+        if not frappe.db.exists("Workflow State", state):
+            frappe.get_doc(
+                {"doctype": "Workflow State", "workflow_state_name": state, "style": style}
+            ).insert(ignore_permissions=True)
+    for action in actions:
+        if not frappe.db.exists("Workflow Action Master", action):
+            frappe.get_doc({"doctype": "Workflow Action Master", "workflow_action_name": action}).insert(
+                ignore_permissions=True
+            )
+
+
+def create_timesheet_workflow():
+    """Idempotently create the PM Timesheet approval workflow and backfill existing timesheets."""
+    if not frappe.db.exists("Workflow", TIMESHEET_WORKFLOW):
+        _ensure_workflow_masters(
+            [(s, st) for s, _d, st, _r in TIMESHEET_STATES], {t[1] for t in TIMESHEET_TRANSITIONS}
+        )
+        frappe.get_doc(
+            {
+                "doctype": "Workflow",
+                "workflow_name": TIMESHEET_WORKFLOW,
+                "document_type": "PM Timesheet",
+                "workflow_state_field": "workflow_state",
+                "is_active": 1,
+                "send_email_alert": 0,
+                "states": [
+                    {"state": s, "doc_status": d, "allow_edit": role} for s, d, _st, role in TIMESHEET_STATES
+                ],
+                "transitions": [
+                    {"state": a, "action": act, "next_state": b, "allowed": role, "allow_self_approval": 1}
+                    for a, act, b, role in TIMESHEET_TRANSITIONS
+                ],
+            }
+        ).insert(ignore_permissions=True)
+    for docstatus, state in ((0, "Draft"), (1, "Approved"), (2, "Cancelled")):
+        frappe.db.sql(
+            "update `tabPM Timesheet` set workflow_state=%s where docstatus=%s and ifnull(workflow_state,'')=''",
+            (state, docstatus),
+        )

@@ -74,13 +74,18 @@ def seed():
             assign_to.add({"assign_to": ["Administrator"], "doctype": "PM Task", "name": task.name})
     frappe.db.set_single_value("PM Settings", "allow_overlapping_time", 1)
     from frappe_pm.api import log_time
+    from frappe_pm.utils import approve_timesheet
 
     for hours, task, notes, billable in (
         (6, "Build homepage", "Layout", 1),
         (3, "Create wireframes", "Wireframes", 0),
     ):
         ts = log_time(project.name, hours, task=task_names[task], notes=notes, billable=billable)
-        frappe.get_doc("PM Timesheet", ts).submit()
+        approve_timesheet(ts)
+    from frappe.model.workflow import apply_workflow
+
+    pending = log_time(project.name, 2, task=task_names["Build homepage"], notes="Review fixes", billable=1)
+    apply_workflow(frappe.get_doc("PM Timesheet", pending), "Submit for Approval")
     frappe.db.commit()
     return {"project": project.name, "sprint": sprint.name}
 
