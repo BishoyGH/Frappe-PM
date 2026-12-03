@@ -307,6 +307,7 @@ class TestTimeReports(FrappeTestCase):
         from frappe_pm.frappe_pm.report.pm_hours_variance.pm_hours_variance import execute as variance
         from frappe_pm.frappe_pm.report.pm_time_summary.pm_time_summary import execute as summary
 
+        frappe.db.set_single_value("PM Settings", "allow_overlapping_time", 1)
         p = make_project(project_name="Time Report Project")
         t = make_task(p.name, estimated_hours=4)
         frappe.get_doc("PM Timesheet", log_time(p.name, 2, task=t.name, billable=1)).submit()
