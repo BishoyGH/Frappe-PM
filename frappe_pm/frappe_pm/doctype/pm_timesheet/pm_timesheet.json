@@ -139,7 +139,9 @@
    "report": 1,
    "share": 1,
    "write": 1,
-   "email": 1
+   "email": 1,
+   "submit": 1,
+   "cancel": 1
   },
   {
    "role": "Project Manager",
@@ -151,7 +153,9 @@
    "report": 1,
    "share": 1,
    "write": 1,
-   "email": 1
+   "email": 1,
+   "submit": 1,
+   "cancel": 1
   },
   {
    "role": "Team Member",

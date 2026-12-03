@@ -424,3 +424,75 @@ class TestTimesheetWorkflow(FrappeTestCase):
         self.assertEqual(frappe.db.get_value("PM Timesheet", name, "workflow_state"), "Rejected")
         self.act(name, "Revise", "Administrator")
         self.assertEqual(frappe.db.get_value("PM Timesheet", name, "workflow_state"), "Draft")
+
+
+class TestTimesheetSelfApproval(FrappeTestCase):
+    MANAGERS = ("pm-ts-mgr-a@example.com", "pm-ts-mgr-b@example.com")
+
+    def setUp(self):
+        for email in self.MANAGERS:
+            if not frappe.db.exists("User", email):
+                u = frappe.get_doc(
+                    {"doctype": "User", "email": email, "first_name": "Mgr", "send_welcome_email": 0}
+                )
+                u.append("roles", {"role": "Project Manager"})
+                u.append("roles", {"role": "Team Member"})
+                u.insert(ignore_permissions=True)
+        self.addCleanup(frappe.set_user, "Administrator")
+        frappe.db.set_single_value("PM Settings", "allow_overlapping_time", 1)
+
+    def pending_sheet(self, owner):
+        from frappe.model.workflow import apply_workflow
+
+        from frappe_pm.api import log_time
+
+        frappe.set_user(owner)
+        name = log_time(make_project().name, 2, billable=1)
+        apply_workflow(frappe.get_doc("PM Timesheet", name), "Submit for Approval")
+        return name
+
+    def act(self, name, action, user):
+        from frappe.model.workflow import apply_workflow
+
+        frappe.set_user(user)
+        return apply_workflow(frappe.get_doc("PM Timesheet", name), action)
+
+    def test_approver_cannot_approve_own_timesheet(self):
+        name = self.pending_sheet(self.MANAGERS[0])
+        with self.assertRaises(frappe.ValidationError):
+            self.act(name, "Approve", self.MANAGERS[0])
+
+    def test_approver_cannot_reject_own_timesheet(self):
+        name = self.pending_sheet(self.MANAGERS[0])
+        with self.assertRaises(frappe.ValidationError):
+            self.act(name, "Reject", self.MANAGERS[0])
+
+    def test_another_manager_can_approve(self):
+        name = self.pending_sheet(self.MANAGERS[0])
+        self.act(name, "Approve", self.MANAGERS[1])
+        self.assertEqual(frappe.db.get_value("PM Timesheet", name, "workflow_state"), "Approved")
+
+    def test_patch_is_idempotent(self):
+        from frappe_pm.install import block_timesheet_self_approval
+
+        block_timesheet_self_approval()
+        rows = frappe.get_all(
+            "Workflow Transition",
+            filters={"parent": "PM Timesheet Approval", "action": ["in", ["Approve", "Reject"]]},
+            pluck="allow_self_approval",
+        )
+        self.assertEqual(rows, [0, 0])
+
+    def test_notifications_installed(self):
+        for name in ("PM Timesheet Pending Approval", "PM Timesheet Decision"):
+            self.assertTrue(frappe.db.get_value("Notification", name, "enabled"))
+
+    def test_pending_approval_notifies_managers(self):
+        name = self.pending_sheet(self.MANAGERS[0])
+        frappe.set_user("Administrator")
+        self.assertTrue(
+            frappe.db.exists(
+                "Notification Log",
+                {"document_type": "PM Timesheet", "document_name": name, "for_user": self.MANAGERS[1]},
+            )
+        )

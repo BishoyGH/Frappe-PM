@@ -1,0 +1,26 @@
+{
+ "creation": "2026-12-03 00:00:00.000000",
+ "modified": "2026-12-03 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "module": "Frappe PM",
+ "name": "PM Timesheet Decision",
+ "docstatus": 0,
+ "doctype": "Notification",
+ "subject": "Timesheet {{ doc.name }} was {{ doc.workflow_state|lower }}",
+ "document_type": "PM Timesheet",
+ "event": "Value Change",
+ "enabled": 1,
+ "is_standard": 1,
+ "channel": "System Notification",
+ "message": "<p>Your timesheet <b>{{ doc.name }}</b> is now <b>{{ doc.workflow_state }}</b>.</p>",
+ "message_type": "HTML",
+ "recipients": [
+  {
+   "receiver_by_document_field": "user"
+  }
+ ],
+ "condition": "doc.workflow_state in ('Approved', 'Rejected')",
+ "send_system_notification": 1,
+ "value_changed": "workflow_state"
+}
