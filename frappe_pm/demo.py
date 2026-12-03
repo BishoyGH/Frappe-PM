@@ -70,7 +70,18 @@ def seed():
 
 def _skip_setup_wizard():
     """Mark every installed app as set up so Desk opens instead of the setup wizard."""
-    frappe.db.set_single_value("System Settings", "setup_complete", 1)
+    frappe.db.set_single_value(
+        "System Settings",
+        {
+            "setup_complete": 1,
+            "language": "en",
+            "time_zone": "UTC",
+            "country": "United States",
+            "date_format": "yyyy-mm-dd",
+            "number_format": "#,###.##",
+        },
+    )
+    frappe.db.set_value("User", "Administrator", {"language": "en", "time_zone": "UTC"})
     frappe.db.sql("update `tabInstalled Application` set is_setup_complete = 1")
     frappe.db.commit()
     frappe.clear_cache()
