@@ -61,7 +61,7 @@ def seed():
                 "sprint": sprint.name,
                 "status": status,
                 "story_points": points,
-                "start_date": nowdate(),
+                "start_date": add_days(nowdate(), -5),
                 "due_date": add_days(
                     nowdate(), {"Completed": -1, "In Progress": 0, "Open": 3}.get(status, 10)
                 ),
