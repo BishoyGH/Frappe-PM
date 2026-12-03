@@ -1085,7 +1085,11 @@ class TestChangeRequestWorkflow(FrappeTestCase):
 
     def cr(self):
         return frappe.get_doc(
-            {"doctype": "PM Change Request", "title": "Extra scope", "project": make_project().name}
+            {
+                "doctype": "PM Change Request",
+                "title": "Extra scope",
+                "project": make_project(members=[{"user": self.EMAIL}]).name,
+            }
         ).insert()
 
     def act(self, name, action, user):

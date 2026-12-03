@@ -1,5 +1,5 @@
 from frappe.model.document import Document
 
 
-class PmHoliday(Document):
+class PMHoliday(Document):
     pass
