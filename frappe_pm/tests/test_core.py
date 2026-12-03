@@ -299,3 +299,22 @@ class TestMyDay(FrappeTestCase):
         _cols, rows, _msg, _chart = execute()
         mine = {r["subject"]: r["bucket"] for r in rows if r["project"] == p.name}
         self.assertEqual(mine, {"late": "Overdue", "today": "Due Today"})
+
+
+class TestTimeReports(FrappeTestCase):
+    def test_time_summary_and_variance(self):
+        from frappe_pm.api import log_time
+        from frappe_pm.frappe_pm.report.pm_hours_variance.pm_hours_variance import execute as variance
+        from frappe_pm.frappe_pm.report.pm_time_summary.pm_time_summary import execute as summary
+
+        p = make_project(project_name="Time Report Project")
+        t = make_task(p.name, estimated_hours=4)
+        frappe.get_doc("PM Timesheet", log_time(p.name, 2, task=t.name, billable=1)).submit()
+        log_time(p.name, 1, task=t.name, billable=0)
+        _c, rows, _m, _ch = summary({"project": p.name})
+        self.assertEqual((rows[0].hours, rows[0].billable_hours, rows[0].non_billable_hours), (3, 2, 1))
+        _c, rows, _m, _ch = summary({"project": p.name, "group_by": "User"})
+        self.assertEqual(rows[0].grp, frappe.session.user)
+        _c, rows, _m, _ch = variance({"project": p.name})
+        self.assertEqual((rows[0]["estimated_hours"], rows[0]["actual_hours"]), (4, 2))
+        self.assertEqual(rows[0]["variance"], -2)

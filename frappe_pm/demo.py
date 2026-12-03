@@ -47,6 +47,7 @@ def seed():
             "due_date": add_days(nowdate(), 21),
         }
     ).insert()
+    task_names = {}
     for subject, status, points in (
         ("Create wireframes", "Completed", 3),
         ("Build homepage", "In Progress", 5),
@@ -61,14 +62,24 @@ def seed():
                 "sprint": sprint.name,
                 "status": status,
                 "story_points": points,
+                "estimated_hours": points * 2,
                 "start_date": add_days(nowdate(), -5),
                 "due_date": add_days(
                     nowdate(), {"Completed": -1, "In Progress": 0, "Open": 3}.get(status, 10)
                 ),
             }
         ).insert()
+        task_names[subject] = task.name
         if status != "Completed" or subject == "Create wireframes":
             assign_to.add({"assign_to": ["Administrator"], "doctype": "PM Task", "name": task.name})
+    from frappe_pm.api import log_time
+
+    for hours, task, notes, billable in (
+        (6, "Build homepage", "Layout", 1),
+        (3, "Create wireframes", "Wireframes", 0),
+    ):
+        ts = log_time(project.name, hours, task=task_names[task], notes=notes, billable=billable)
+        frappe.get_doc("PM Timesheet", ts).submit()
     frappe.db.commit()
     return {"project": project.name, "sprint": sprint.name}
 
