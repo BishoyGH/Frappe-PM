@@ -72,6 +72,7 @@ def seed():
         task_names[subject] = task.name
         if status != "Completed" or subject == "Create wireframes":
             assign_to.add({"assign_to": ["Administrator"], "doctype": "PM Task", "name": task.name})
+    frappe.db.set_single_value("PM Settings", "allow_overlapping_time", 1)
     from frappe_pm.api import log_time
 
     for hours, task, notes, billable in (
