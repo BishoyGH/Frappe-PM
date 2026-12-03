@@ -893,7 +893,7 @@ class TestBudgetAndUtilization(FrappeTestCase):
         p = make_project(project_name="Utilization Project")
         log_time(p.name, 4, billable=1)
         log_time(p.name, 2, billable=0)
-        _c, rows, _m, _ch = execute({"from_date": add_days(nowdate(), -1), "to_date": add_days(nowdate(), 6)})
+        _c, rows, _m, _ch = execute({"from_date": add_days(nowdate(), -1), "to_date": add_days(nowdate(), 5)})
         row = next(r for r in rows if r["user"] == "Administrator")
         self.assertEqual(row["capacity"], 40)
         self.assertGreaterEqual(row["hours"], 6)
