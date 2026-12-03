@@ -96,3 +96,66 @@ def log_time(project, hours, task=None, notes=None, billable=1):
         }
     ).insert()
     return ts.name
+
+
+@frappe.whitelist()
+def start_sprint(sprint):
+    """Move a Planned sprint to Active."""
+    doc = frappe.get_doc("PM Sprint", sprint)
+    doc.check_permission("write")
+    if doc.status != "Planned":
+        frappe.throw(_("Only a Planned sprint can be started"))
+    doc.status = "Active"
+    doc.save()
+    return doc.name
+
+
+@frappe.whitelist()
+def complete_sprint(sprint, carry_over_to=None):
+    """Complete a sprint. Unfinished tasks go to ``carry_over_to`` or back to the backlog."""
+    doc = frappe.get_doc("PM Sprint", sprint)
+    doc.check_permission("write")
+    if doc.status != "Active":
+        frappe.throw(_("Only an Active sprint can be completed"))
+    if carry_over_to and carry_over_to == sprint:
+        frappe.throw(_("Cannot carry over to the same sprint"))
+    moved = 0
+    for name in frappe.get_all(
+        "PM Task", {"sprint": sprint, "status": ["not in", ["Completed", "Cancelled"]]}, pluck="name"
+    ):
+        frappe.db.set_value("PM Task", name, "sprint", carry_over_to or None)
+        moved += 1
+    doc.status = "Completed"
+    doc.save()
+    return {"sprint": doc.name, "carried_over": moved}
+
+
+@frappe.whitelist()
+def start_timer(task):
+    """Start a timer on a task; stops any timer already running for the user."""
+    from frappe.utils import now_datetime
+
+    stop_timer(silent=True)
+    frappe.cache.hset("pm_timer", frappe.session.user, {"task": task, "start": str(now_datetime())})
+    return task
+
+
+@frappe.whitelist()
+def stop_timer(silent=False):
+    """Stop the running timer and log the elapsed time. Returns the timesheet name."""
+    from frappe.utils import get_datetime, now_datetime
+
+    running = frappe.cache.hget("pm_timer", frappe.session.user)
+    if not running:
+        if cint(silent):
+            return None
+        frappe.throw(_("No timer is running"))
+    frappe.cache.hdel("pm_timer", frappe.session.user)
+    hours = max((now_datetime() - get_datetime(running["start"])).total_seconds() / 3600, 0.01)
+    project = frappe.db.get_value("PM Task", running["task"], "project")
+    return log_time(project, round(hours, 2), task=running["task"], notes=_("Logged by timer"))
+
+
+@frappe.whitelist()
+def running_timer():
+    return frappe.cache.hget("pm_timer", frappe.session.user) or None
