@@ -1,6 +1,7 @@
 """Demo data used for screenshots and local trials: ``bench --site <site> execute frappe_pm.demo.seed``."""
 
 import frappe
+from frappe.desk.form import assign_to
 from frappe.utils import add_days, nowdate
 
 CLIENT = "client@example.com"
@@ -52,7 +53,7 @@ def seed():
         ("Write copy", "Open", 2),
         ("QA pass", "Backlog", 3),
     ):
-        frappe.get_doc(
+        task = frappe.get_doc(
             {
                 "doctype": "PM Task",
                 "subject": subject,
@@ -60,10 +61,14 @@ def seed():
                 "sprint": sprint.name,
                 "status": status,
                 "story_points": points,
-                "start_date": nowdate(),
-                "due_date": add_days(nowdate(), 10),
+                "start_date": add_days(nowdate(), -5),
+                "due_date": add_days(
+                    nowdate(), {"Completed": -1, "In Progress": 0, "Open": 3}.get(status, 10)
+                ),
             }
         ).insert()
+        if status != "Completed" or subject == "Create wireframes":
+            assign_to.add({"assign_to": ["Administrator"], "doctype": "PM Task", "name": task.name})
     frappe.db.commit()
     return {"project": project.name, "sprint": sprint.name}
 
