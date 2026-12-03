@@ -248,6 +248,22 @@
   },
   {
    "type": "Link",
+   "label": "PM Time Summary",
+   "link_to": "PM Time Summary",
+   "link_type": "Report",
+   "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "PM Hours Variance",
+   "link_to": "PM Hours Variance",
+   "link_type": "Report",
+   "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
    "label": "PM My Day",
    "link_to": "PM My Day",
    "link_type": "Report",
