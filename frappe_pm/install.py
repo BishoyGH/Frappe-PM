@@ -224,7 +224,7 @@ def create_project_health_dashboard():
     """Idempotently create the project health / portfolio dashboard (features 263-264)."""
     if frappe.db.exists("Dashboard", HEALTH_DASHBOARD):
         return
-    frappe.get_doc(
+    doc = frappe.get_doc(
         {
             "doctype": "Dashboard",
             "dashboard_name": HEALTH_DASHBOARD,
@@ -248,4 +248,7 @@ def create_project_health_dashboard():
                 )
             ],
         }
-    ).insert(ignore_permissions=True)
+    )
+    # charts and cards are synced after after_install runs, so links cannot be validated yet
+    doc.flags.ignore_links = True
+    doc.insert(ignore_permissions=True)
