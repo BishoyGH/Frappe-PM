@@ -7,7 +7,14 @@ class PMSprintPlanning {
 		this.page = frappe.ui.make_app_page({ parent: wrapper, title: __("Sprint Planning"), single_column: true });
 		this.view = "planning";
 		this.data = null;
-		this.project_field = this.page.add_field({
+		this.$bar = $('<div class="pm-bar-fields"></div>').appendTo(this.page.main);
+		const make = (df) => {
+			const $w = $('<div class="pm-field"></div>').appendTo(this.$bar);
+			const c = frappe.ui.form.make_control({ df, parent: $w, render_input: true });
+			c.refresh();
+			return c;
+		};
+		this.project_field = make({
 			fieldname: "project",
 			label: __("Project"),
 			fieldtype: "Link",
@@ -17,7 +24,7 @@ class PMSprintPlanning {
 				this.refresh();
 			},
 		});
-		this.sprint_field = this.page.add_field({
+		this.sprint_field = make({
 			fieldname: "sprint",
 			label: __("Sprint"),
 			fieldtype: "Link",
@@ -51,6 +58,8 @@ class PMSprintPlanning {
 	add_styles() {
 		if (document.getElementById("pm-plan-style")) return;
 		$(`<style id="pm-plan-style">
+		.pm-bar-fields{display:flex;gap:var(--margin-lg);flex-wrap:wrap;padding-top:var(--padding-md)}
+		.pm-bar-fields .pm-field{min-width:220px}
 		.pm-plan{padding:var(--padding-md) 0;font-family:Inter,var(--font-stack)}
 		.pm-plan .pm-tabs{display:inline-flex;gap:2px;padding:2px;background:var(--control-bg);border-radius:var(--border-radius-md);margin-bottom:var(--margin-lg)}
 		.pm-plan .pm-tab{border:0;background:transparent;padding:4px 12px;border-radius:var(--border-radius);font-size:var(--text-md);color:var(--text-muted);cursor:pointer}
