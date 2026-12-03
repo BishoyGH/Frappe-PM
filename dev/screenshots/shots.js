@@ -57,7 +57,7 @@ async function login(page, usr, pwd) {
   await portal.goto(`${base}/pm-projects`);
   await portal.waitForLoadState("networkidle");
   await portal.screenshot({ path: `${out}/08-portal-projects.png` });
-  const link = portal.locator("table a").first();
+  const link = portal.locator(".fui .row a").first();
   if (await link.count()) {
     await link.click();
     await portal.waitForLoadState("networkidle");
