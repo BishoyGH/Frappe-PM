@@ -22,7 +22,7 @@ def seed():
         {
             "doctype": "PM Project",
             "project_name": "Website Redesign",
-            "status": "Open",
+            "status": "Active",
             "start_date": nowdate(),
             "end_date": add_days(nowdate(), 60),
             "members": [{"user": CLIENT}, {"user": "Administrator"}],
