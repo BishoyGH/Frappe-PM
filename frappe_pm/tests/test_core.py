@@ -496,3 +496,57 @@ class TestTimesheetSelfApproval(FrappeTestCase):
                 {"document_type": "PM Timesheet", "document_name": name, "for_user": self.MANAGERS[1]},
             )
         )
+
+
+class TestDueAlerts(FrappeTestCase):
+    def setUp(self):
+        from frappe.desk.form import assign_to
+
+        frappe.db.delete("Notification Log", {"document_type": "PM Task"})
+        frappe.db.set_single_value("PM Settings", {"overdue_alerts": 1, "due_soon_days": 2})
+        self.project = make_project().name
+        self.assign = lambda t: assign_to.add(
+            {"assign_to": ["Administrator"], "doctype": "PM Task", "name": t.name}
+        )
+
+    def logs(self, task):
+        return frappe.get_all(
+            "Notification Log",
+            filters={"document_name": task.name, "for_user": "Administrator"},
+            pluck="subject",
+        )
+
+    def test_overdue_and_due_soon(self):
+        from frappe_pm.tasks import send_due_alerts
+
+        late = make_task(self.project, subject="Late", due_date=add_days(nowdate(), -3))
+        soon = make_task(self.project, subject="Soon", due_date=add_days(nowdate(), 2))
+        far = make_task(self.project, subject="Far", due_date=add_days(nowdate(), 9))
+        done = make_task(self.project, subject="Done", due_date=add_days(nowdate(), -3), status="Completed")
+        for t in (late, soon, far, done):
+            self.assign(t)
+        send_due_alerts()
+        self.assertTrue(self.logs(late)[0].startswith("Overdue"))
+        self.assertTrue(self.logs(soon)[0].startswith("Due soon"))
+        self.assertEqual(self.logs(far), [])
+        self.assertEqual(self.logs(done), [])
+
+    def test_no_duplicates_same_day(self):
+        from frappe_pm.tasks import send_due_alerts
+
+        t = make_task(self.project, due_date=nowdate())
+        self.assign(t)
+        send_due_alerts()
+        send_due_alerts()
+        self.assertEqual(len(self.logs(t)), 1)
+        self.assertTrue(self.logs(t)[0].startswith("Due today"))
+
+    def test_disabled_setting(self):
+        from frappe_pm.tasks import send_due_alerts
+
+        frappe.db.set_single_value("PM Settings", "overdue_alerts", 0)
+        frappe.clear_cache(doctype="PM Settings")
+        t = make_task(self.project, due_date=add_days(nowdate(), -1))
+        self.assign(t)
+        self.assertEqual(send_due_alerts(), 0)
+        self.assertEqual(self.logs(t), [])
