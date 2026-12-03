@@ -7,7 +7,7 @@ SPECS = [
             ("working_days_sb", "Working Time", "Section Break"),
             ("working_days", "Working Days", "Data", None, "default=Mon Tue Wed Thu Fri"),
             ("hours_per_day", "Hours Per Day", "Float", None, "default=8"),
-            ("holiday_list", "PM Holiday List", "Link", "Holiday List"),
+            ("holiday_list", "Holiday List", "Link", "Holiday List"),
             ("defaults_sb", "Defaults", "Section Break"),
             ("default_task_priority", "Default Task Priority", "Select", PRIORITY, "default=Medium"),
             ("default_project_type", "Default Project Type", "Link", "PM Project Type"),

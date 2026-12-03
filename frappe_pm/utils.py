@@ -17,7 +17,7 @@ def holiday_dates():
     return {
         getdate(d)
         for d in frappe.get_all(
-            "Holiday", filters={"parent": name, "parenttype": "Holiday List"}, pluck="holiday_date"
+            "PM Holiday", filters={"parent": name, "parenttype": "PM Holiday List"}, pluck="holiday_date"
         )
     }
 
