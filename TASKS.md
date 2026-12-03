@@ -6,9 +6,9 @@ Source of truth for what is built. Feature numbers match [FEATURES.md](FEATURES.
 
 | Scope | Done | Partial | Open | Total | Progress |
 |---|---|---|---|---|---|
-| **All** | 177 | 35 | 170 | 382 | 51% |
-| MVP | 132 | 10 | 6 | 148 | 93% |
-| P2 | 37 | 20 | 61 | 118 | 40% |
+| **All** | 181 | 32 | 169 | 382 | 52% |
+| MVP | 135 | 8 | 5 | 148 | 94% |
+| P2 | 38 | 19 | 61 | 118 | 40% |
 | P3 | 8 | 5 | 103 | 116 | 9% |
 
 Progress counts a partial feature as half.
@@ -47,7 +47,7 @@ _14 done, 4 partial, 7 open of 25_
 
 ## 2. Tasks and work items
 
-_25 done, 5 partial, 10 open of 40_
+_26 done, 4 partial, 10 open of 40_
 
 - [x] **26** Task DocType with status, priority, assignee, dates, estimate `MVP` (#6)
 - [x] **27** Subtasks (nested tree view via is_group) `MVP` (#6)
@@ -88,16 +88,16 @@ _25 done, 5 partial, 10 open of 40_
 - [x] **62** Task acceptance criteria field `P2` (#6)
 - [ ] **63** Task reopen with reason `P2`
 - [ ] **64** Task archiving `P3`
-- [~] **65** Task rank/ordering within backlog (drag reorder) `P2` (#6) - backlog_rank field; no drag reorder UI
+- [x] **65** Task rank/ordering within backlog (drag reorder) `P2` (#30)
 
 ## 3. Agile: backlog, sprints, boards
 
-_13 done, 4 partial, 13 open of 30_
+_16 done, 2 partial, 12 open of 30_
 
-- [~] **66** Product backlog list with prioritization `MVP` (#6) - Backlog status and rank; no dedicated backlog view
+- [x] **66** Product backlog list with prioritization `MVP` (#30)
 - [x] **67** Epic DocType with child stories rollup `P2` (#6)
 - [x] **68** Sprint DocType (goal, start, end, capacity) `MVP` (#6)
-- [ ] **69** Sprint planning view (drag from backlog) `MVP`
+- [x] **69** Sprint planning view (drag from backlog) `MVP` (#30)
 - [ ] **70** Sprint capacity planning per member `P2`
 - [x] **71** Sprint start/complete actions with carry-over `MVP` (#7)
 - [x] **72** Sprint burndown chart `MVP` (#13)
@@ -112,7 +112,7 @@ _13 done, 4 partial, 13 open of 30_
 - [ ] **81** Swimlanes by assignee/epic/priority `P3`
 - [x] **82** Board filters and quick search `MVP` (#12)
 - [ ] **83** Card cover colors and badges `P3`
-- [~] **84** Scrum board (sprint-scoped) `MVP` (#12) - Kanban filterable by sprint; no sprint-scoped board
+- [x] **84** Scrum board (sprint-scoped) `MVP` (#30)
 - [ ] **85** Cumulative flow diagram `P3`
 - [ ] **86** Cycle time and lead time reports `P3`
 - [ ] **87** Definition of Done checklist `P3`

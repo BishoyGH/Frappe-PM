@@ -1,0 +1,13 @@
+{
+ "doctype": "Page",
+ "name": "pm-sprint-planning",
+ "page_name": "pm-sprint-planning",
+ "title": "Sprint Planning",
+ "module": "Frappe PM",
+ "standard": "Yes",
+ "system_page": 0,
+ "creation": "2026-12-03 00:00:00.000000",
+ "modified": "2026-12-03 00:00:00.000000",
+ "owner": "Administrator",
+ "roles": [{"role": "PM Admin"}, {"role": "Project Manager"}, {"role": "Team Member"}, {"role": "PM Viewer"}]
+}

@@ -199,5 +199,29 @@ async function login(page, usr, pwd) {
   await mp.waitForLoadState("networkidle");
   await mp.waitForTimeout(2500);
   await mp.screenshot({ path: `${out}/28-member-project-no-budget.png` });
+  // backlog and sprint planning (features 65/66/69/84): drag a backlog task into the sprint, then the scrum board
+  try {
+    const demo = await page.evaluate(async () => {
+      const r = await fetch('/api/resource/PM Project?filters=[["project_name","=","Website Redesign"]]');
+      const project = (await r.json()).data[0].name;
+      return { project };
+    });
+    await page.goto(`${base}/app/frappe-pm`);
+    await page.waitForLoadState("networkidle");
+    await page.evaluate((d) => { frappe.route_options = { project: d.project }; frappe.set_route("pm-sprint-planning"); }, demo);
+    await page.waitForSelector(".pm-plan .pm-col", { timeout: 20000 });
+    await page.waitForTimeout(1500);
+    await page.locator('.pm-plan .pm-col').first().locator('.pm-card', { hasText: "Accessibility audit" })
+      .dragTo(page.locator('.pm-plan .pm-col').nth(1));
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: `${out}/29-sprint-planning.png` });
+    await page.click('.pm-plan .pm-tab[data-view="board"]');
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: `${out}/30-sprint-board.png` });
+  } catch (e) {
+    console.log("sprint planning screenshot failed:", String(e).slice(0, 400));
+    await page.screenshot({ path: `${out}/29-sprint-planning-debug.png` });
+    console.log("planning page html:", (await page.locator(".pm-plan").innerHTML().catch(() => "no .pm-plan")).slice(0, 400));
+  }
   await browser.close();
 })();

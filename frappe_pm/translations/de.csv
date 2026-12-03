@@ -54,3 +54,21 @@ Budget exceeded on {0}: spend is over the planned budget,Budget überschritten b
 Access Control,Zugriffskontrolle
 Restrict Users to Their Own Projects,Benutzer auf eigene Projekte beschränken
 Members and viewers only see projects they belong to and everything in them,Mitglieder und Betrachter sehen nur ihre Projekte und deren Inhalte
+Sprint Planning,Sprint-Planung
+New Sprint,Neuer Sprint
+Planning,Planung
+Sprint Board,Sprint-Board
+Select a project to plan its sprints,"Projekt auswählen, um seine Sprints zu planen"
+Story points,Story Points
+This project has no planned or active sprint yet. Create one to start planning.,"Dieses Projekt hat noch keinen geplanten oder aktiven Sprint. Erstellen Sie einen, um zu planen."
+pts,Pkt.
+Over capacity,Kapazität überschritten
+Sprint,Sprint
+Drag tasks here,Aufgaben hierher ziehen
+No sprint selected,Kein Sprint ausgewählt
+Select a sprint to see its board,"Sprint auswählen, um das Board zu sehen"
+Goal,Ziel
+Sprint {0} is not open for planning,Sprint {0} ist nicht zur Planung offen
+Sprint {0} belongs to another project,Sprint {0} gehört zu einem anderen Projekt
+Cannot plan into a completed sprint,In einen abgeschlossenen Sprint kann nicht geplant werden
+Task {0} does not belong to project {1},Aufgabe {0} gehört nicht zu Projekt {1}

@@ -59,6 +59,17 @@ def seed():
             "end_date": add_days(nowdate(), 14),
         }
     ).insert()
+    frappe.db.set_value("PM Sprint", sprint.name, "capacity_points", 13)
+    sprint2 = frappe.get_doc(
+        {
+            "doctype": "PM Sprint",
+            "sprint_name": "Sprint 2",
+            "project": project.name,
+            "start_date": add_days(nowdate(), 15),
+            "end_date": add_days(nowdate(), 29),
+            "capacity_points": 10,
+        }
+    ).insert()
     frappe.get_doc(
         {
             "doctype": "PM Milestone",
@@ -139,9 +150,46 @@ def seed():
         frappe.get_doc(
             {"doctype": "PM Resource Profile", "user": "Administrator", "weekly_capacity_hours": 40}
         ).insert()
+    seed_backlog(project.name, sprint2.name)
     seed_permissions(project.name)
     frappe.db.commit()
     return {"project": project.name, "sprint": sprint.name}
+
+
+def seed_backlog(project, sprint2):
+    """Groomed backlog (ranked, unscheduled) plus a task already planned into the next sprint."""
+    for rank, (subject, points, priority) in enumerate(
+        (
+            ("Set up analytics", 3, "High"),
+            ("Redesign footer", 2, "Medium"),
+            ("Accessibility audit", 5, "High"),
+            ("Add dark mode", 8, "Low"),
+            ("Migrate blog posts", 5, "Medium"),
+        ),
+        start=1,
+    ):
+        frappe.get_doc(
+            {
+                "doctype": "PM Task",
+                "subject": subject,
+                "project": project,
+                "status": "Backlog",
+                "priority": priority,
+                "story_points": points,
+                "backlog_rank": rank,
+            }
+        ).insert()
+    frappe.get_doc(
+        {
+            "doctype": "PM Task",
+            "subject": "Newsletter signup form",
+            "project": project,
+            "sprint": sprint2,
+            "status": "Open",
+            "priority": "Medium",
+            "story_points": 3,
+        }
+    ).insert()
 
 
 def seed_assignment_alerts():
