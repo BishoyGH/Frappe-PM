@@ -240,6 +240,22 @@
   },
   {
    "type": "Link",
+   "label": "PM Sprint Velocity",
+   "link_to": "PM Sprint Velocity",
+   "link_type": "Report",
+   "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "PM Sprint Report",
+   "link_to": "PM Sprint Report",
+   "link_type": "Report",
+   "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
    "label": "PM Project Summary",
    "link_to": "PM Project Summary",
    "link_type": "Report",
