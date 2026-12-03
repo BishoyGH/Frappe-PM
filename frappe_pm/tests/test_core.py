@@ -195,3 +195,29 @@ class TestSprintActions(FrappeTestCase):
         t = make_task(p.name)
         start_timer(t.name)
         self.assertTrue(stop_timer())
+
+
+class TestPortal(FrappeTestCase):
+    def test_client_sees_only_own_projects(self):
+        from frappe_pm.portal import client_projects, project_detail, submit_request
+
+        email = "pm_client_test@example.com"
+        if not frappe.db.exists("User", email):
+            frappe.get_doc(
+                {"doctype": "User", "email": email, "first_name": "Client", "send_welcome_email": 0}
+            ).insert(ignore_permissions=True)
+        mine = make_project(project_name="Mine", members=[{"user": email}])
+        other = make_project(project_name="Other")
+        names = [p.name for p in client_projects(email)]
+        self.assertIn(mine.name, names)
+        self.assertNotIn(other.name, names)
+        self.assertEqual(project_detail(mine.name, email)["name"], mine.name)
+        with self.assertRaises(frappe.PermissionError):
+            project_detail(other.name, email)
+        frappe.set_user(email)
+        try:
+            self.assertTrue(submit_request(mine.name, "Need change"))
+            with self.assertRaises(frappe.PermissionError):
+                submit_request(other.name, "Nope")
+        finally:
+            frappe.set_user("Administrator")
