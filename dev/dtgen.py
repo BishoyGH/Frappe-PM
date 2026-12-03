@@ -65,6 +65,8 @@ def field(t):
             f["search_index"] = 1
         elif fl == "nocopy":
             f["no_copy"] = 1
+        elif fl == "aos":
+            f["allow_on_submit"] = 1
         elif fl == "collapsible":
             f["collapsible"] = 1
         elif fl.startswith("default="):
