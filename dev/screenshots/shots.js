@@ -51,8 +51,13 @@ async function login(page, usr, pwd) {
   await portal.goto(`${base}/pm-projects`);
   await portal.waitForLoadState("networkidle");
   await portal.screenshot({ path: `${out}/08-portal-projects.png` });
-  await portal.click("table a");
-  await portal.waitForLoadState("networkidle");
-  await portal.screenshot({ path: `${out}/09-portal-project.png`, fullPage: true });
+  const link = portal.locator("table a").first();
+  if (await link.count()) {
+    await link.click();
+    await portal.waitForLoadState("networkidle");
+    await portal.screenshot({ path: `${out}/09-portal-project.png`, fullPage: true });
+  } else {
+    console.log("portal: no project link found; url=" + portal.url());
+  }
   await browser.close();
 })();

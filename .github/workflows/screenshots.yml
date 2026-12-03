@@ -6,7 +6,7 @@ concurrency:
   group: shots-${{ github.ref }}
   cancel-in-progress: true
 permissions:
-  contents: read
+  contents: write
 jobs:
   shots:
     name: App screenshots (Frappe version-15)
@@ -104,6 +104,16 @@ jobs:
           name: app-screenshots
           path: ${{ github.workspace }}/shots
           if-no-files-found: warn
+      - name: Publish screenshots to ci-screenshots branch
+        if: always() && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          cd "$GITHUB_WORKSPACE/shots" || exit 0
+          git init -q -b ci-screenshots
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A
+          git commit -qm "Screenshots for ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-screenshots
       - name: Server log on failure
         if: failure()
         run: tail -n 80 ~/serve.log || true
