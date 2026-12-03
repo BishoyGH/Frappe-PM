@@ -221,3 +221,31 @@ class TestPortal(FrappeTestCase):
                 submit_request(other.name, "Nope")
         finally:
             frappe.set_user("Administrator")
+
+
+class TestSprintReports(FrappeTestCase):
+    def test_velocity_and_sprint_report(self):
+        from frappe_pm.frappe_pm.report.pm_sprint_report.pm_sprint_report import execute as sprint_report
+        from frappe_pm.frappe_pm.report.pm_sprint_velocity.pm_sprint_velocity import execute as velocity
+
+        p = make_project(project_name="Report Project")
+        s = frappe.get_doc(
+            {
+                "doctype": "PM Sprint",
+                "sprint_name": "R1",
+                "project": p.name,
+                "start_date": nowdate(),
+                "end_date": add_days(nowdate(), 7),
+            }
+        ).insert()
+        make_task(p.name, subject="A", sprint=s.name, status="Completed", story_points=3)
+        make_task(p.name, subject="B", sprint=s.name, story_points=2)
+        s.reload()
+        s.status = "Completed"
+        s.save()
+        cols, rows, _msg, chart = velocity({"project": p.name})
+        self.assertEqual(rows[0].completed_points, 3)
+        self.assertEqual(rows[0].committed_points, 5)
+        self.assertEqual(len(chart["data"]["datasets"]), 2)
+        _cols, task_rows = sprint_report({"sprint": s.name})
+        self.assertEqual(sorted(r.outcome for r in task_rows), ["Completed", "Incomplete"])
