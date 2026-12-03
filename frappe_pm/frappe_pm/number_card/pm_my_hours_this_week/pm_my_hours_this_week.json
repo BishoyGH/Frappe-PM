@@ -1,0 +1,17 @@
+{
+ "creation": "2026-12-03 00:00:00.000000",
+ "modified": "2026-12-03 00:00:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "module": "Frappe PM",
+ "name": "PM My Hours This Week",
+ "docstatus": 0,
+ "doctype": "Number Card",
+ "label": "PM My Hours This Week",
+ "type": "Custom",
+ "method": "frappe_pm.api.my_hours_this_week",
+ "is_public": 1,
+ "is_standard": 1,
+ "show_percentage_stats": 0,
+ "color": "#29cd42"
+}

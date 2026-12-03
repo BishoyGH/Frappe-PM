@@ -3,7 +3,11 @@
 For team members and project managers. Everything lives in the **Frappe PM** workspace on the Desk.
 
 ## Projects
-Create a *PM Project*, optionally from a template (prebuilt task tree). Set dates, manager, budget and status. The project form shows progress, health and linked tasks, sprints and time logs.
+Create a *PM Project*, optionally from a template (prebuilt task tree). Set dates, manager, budget and status. The project form shows progress, health and linked tasks, sprints and time logs, plus an **Activity** feed of task changes and comments.
+
+Use **Archive** on the project form to hide a finished project from lists and the client portal; archived projects show an *Archived* badge and a **Restore** button. Task priorities (Low, Medium, High, Urgent) show as coloured pills in the task list.
+
+**Workspaces by role:** team members land on *PM My Work* (my open and overdue tasks, hours this week, My Day); managers, viewers and admins also get *PM Portfolio* (project health, risks, issues, budgets).
 
 ## Tasks
 - Create tasks from the project or the task list. Use subtasks and dependencies; a blocked task cannot start until its dependencies complete.

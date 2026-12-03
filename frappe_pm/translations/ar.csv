@@ -72,3 +72,24 @@ Sprint {0} is not open for planning,السبرنت {0} غير مفتوح للت�
 Sprint {0} belongs to another project,السبرنت {0} ينتمي إلى مشروع آخر
 Cannot plan into a completed sprint,لا يمكن التخطيط في سبرنت مكتمل
 Task {0} does not belong to project {1},المهمة {0} لا تنتمي إلى المشروع {1}
+Archive,أرشفة
+Restore,استعادة
+Archive this project? It will be hidden from lists and the client portal.,أرشفة هذا المشروع؟ سيتم إخفاؤه من القوائم وبوابة العملاء.
+This project is archived and hidden from the client portal.,هذا المشروع مؤرشف ومخفي من بوابة العملاء.
+Archived,مؤرشف
+Activity,النشاط
+No activity yet,لا يوجد نشاط بعد
+{0} priority,الأولوية: {0}
+Project archived,تمت أرشفة المشروع
+Project restored,تمت استعادة المشروع
+updated,حدّث
+changed {0} from {1} to {2} on,غيّر {0} من {1} إلى {2} في
+set {0} to {1} on,عيّن {0} إلى {1} في
+updated {0} on,حدّث {0} في
+created task,أنشأ المهمة
+updated the project,حدّث المشروع
+commented on,علّق على
+Low,منخفضة
+Medium,متوسطة
+High,عالية
+Urgent,عاجلة

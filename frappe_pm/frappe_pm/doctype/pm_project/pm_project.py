@@ -1,7 +1,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import getdate, nowdate
+from frappe.utils import cint, getdate, nowdate
 
 
 class PMProject(Document):
@@ -55,11 +55,18 @@ class PMProject(Document):
 
     @frappe.whitelist()
     def archive(self):
-        self.db_set("is_archived", 1)
+        self._set_archived(1)
 
     @frappe.whitelist()
     def restore(self):
-        self.db_set("is_archived", 0)
+        self._set_archived(0)
+
+    def _set_archived(self, value):
+        self.check_permission("write")
+        if cint(self.is_archived) == value:
+            return
+        self.db_set("is_archived", value)
+        self.add_comment("Info", _("Project archived") if value else _("Project restored"))
 
 
 @frappe.whitelist()

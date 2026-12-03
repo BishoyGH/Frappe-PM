@@ -159,3 +159,130 @@ def stop_timer(silent=False):
 @frappe.whitelist()
 def running_timer():
     return frappe.cache.hget("pm_timer", frappe.session.user) or None
+
+
+def _version_text(version):
+    """Short description of the first changed field in a Version document."""
+    import json
+
+    try:
+        changed = json.loads(version.data or "{}").get("changed") or []
+    except ValueError:
+        return _("updated")
+    if not changed:
+        return _("updated")
+    field, old, new = changed[0][:3]
+    label = field.replace("_", " ")
+    if old and new:
+        return _("changed {0} from {1} to {2} on").format(label, old, new)
+    return _("set {0} to {1} on").format(label, new) if new else _("updated {0} on").format(label)
+
+
+@frappe.whitelist()
+def project_activity(project, limit=30):
+    """Chronological feed of what happened in a project: task creation, field changes, comments."""
+    frappe.get_doc("PM Project", project).check_permission("read")
+    limit = min(cint(limit) or 30, 100)
+    task_rows = frappe.get_all(
+        "PM Task", filters={"project": project}, fields=["name", "subject", "owner", "creation"]
+    )
+    tasks = {t.name: t.subject for t in task_rows}
+    events = []
+    for t in task_rows:
+        events.append(
+            {
+                "user": t.owner,
+                "when": t.creation,
+                "text": _("created task"),
+                "doctype": "PM Task",
+                "docname": t.name,
+                "title": t.subject,
+            }
+        )
+    refs = [("PM Project", [project]), ("PM Task", list(tasks))]
+    for doctype, names in refs:
+        if not names:
+            continue
+        for v in frappe.get_all(
+            "Version",
+            filters={"ref_doctype": doctype, "docname": ["in", names]},
+            fields=["name", "owner", "creation", "docname", "data"],
+            order_by="creation desc",
+            limit=limit,
+        ):
+            events.append(
+                {
+                    "user": v.owner,
+                    "when": v.creation,
+                    "text": _version_text(v) if doctype == "PM Task" else _("updated the project"),
+                    "doctype": doctype,
+                    "docname": v.docname,
+                    "title": tasks.get(v.docname) or v.docname,
+                }
+            )
+        for c in frappe.get_all(
+            "Comment",
+            filters={
+                "reference_doctype": doctype,
+                "reference_name": ["in", names],
+                "comment_type": ["in", ["Comment", "Info"]],
+            },
+            fields=["comment_email", "owner", "creation", "reference_name", "content", "comment_type"],
+            order_by="creation desc",
+            limit=limit,
+        ):
+            text = frappe.utils.strip_html(c.content or "")[:140]
+            events.append(
+                {
+                    "user": c.comment_email or c.owner,
+                    "when": c.creation,
+                    "text": _("commented on") if c.comment_type == "Comment" else text,
+                    "doctype": doctype,
+                    "docname": c.reference_name,
+                    "title": tasks.get(c.reference_name) or "",
+                    "comment": text if c.comment_type == "Comment" else "",
+                }
+            )
+    events.sort(key=lambda e: e["when"], reverse=True)
+    return events[:limit]
+
+
+def _my_task_count(extra=None):
+    names = frappe.get_all(
+        "ToDo",
+        filters={"allocated_to": frappe.session.user, "reference_type": "PM Task", "status": "Open"},
+        pluck="reference_name",
+    )
+    flt = {"name": ["in", names or [""]], "status": ["not in", ["Completed", "Cancelled"]]}
+    flt.update(extra or {})
+    return len(frappe.get_list("PM Task", filters=flt, pluck="name"))
+
+
+@frappe.whitelist()
+def my_open_tasks_count():
+    """Number card: open tasks assigned to me."""
+    return {"value": _my_task_count(), "fieldtype": "Int", "route": ["List", "PM Task", "Report"]}
+
+
+@frappe.whitelist()
+def my_overdue_tasks_count():
+    """Number card: overdue tasks assigned to me."""
+    return {
+        "value": _my_task_count({"is_overdue": 1}),
+        "fieldtype": "Int",
+        "route": ["List", "PM Task", "Report"],
+    }
+
+
+@frappe.whitelist()
+def my_hours_this_week():
+    """Number card: hours I logged this week."""
+    from frappe.utils import get_first_day_of_week, nowdate
+
+    start = get_first_day_of_week(nowdate())
+    rows = frappe.get_all(
+        "PM Timesheet",
+        filters={"user": frappe.session.user, "start_date": [">=", start], "docstatus": ["<", 2]},
+        pluck="total_hours",
+    )
+    return {"value": round(sum(rows), 1), "fieldtype": "Float", "route": ["List", "PM Timesheet"]}

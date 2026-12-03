@@ -1005,3 +1005,63 @@ class TestAssignmentRulePreset(FrappeTestCase):
         self.assertEqual(rule.document_type, "PM Task")
         self.assertEqual(rule.rule, "Round Robin")
         self.assertTrue(rule.disabled)
+
+
+class TestVisibleMvp(FrappeTestCase):
+    def test_archive_and_restore(self):
+        p = make_project(project_name="Archive Me")
+        p.archive()
+        self.assertEqual(frappe.db.get_value("PM Project", p.name, "is_archived"), 1)
+        p.restore()
+        self.assertEqual(frappe.db.get_value("PM Project", p.name, "is_archived"), 0)
+        comments = frappe.get_all(
+            "Comment", filters={"reference_doctype": "PM Project", "reference_name": p.name}, pluck="content"
+        )
+        self.assertIn("Project archived", comments)
+        self.assertIn("Project restored", comments)
+
+    def test_archive_requires_write_permission(self):
+        p = make_project(project_name="Locked")
+        email = "pm_archive_viewer@example.com"
+        if not frappe.db.exists("User", email):
+            u = frappe.get_doc(
+                {"doctype": "User", "email": email, "first_name": "Viewer", "send_welcome_email": 0}
+            )
+            u.append("roles", {"role": "PM Viewer"})
+            u.insert(ignore_permissions=True)
+        frappe.set_user(email)
+        try:
+            with self.assertRaises(frappe.PermissionError):
+                frappe.get_doc("PM Project", p.name).archive()
+        finally:
+            frappe.set_user("Administrator")
+
+    def test_project_activity_feed(self):
+        from frappe_pm.api import project_activity
+
+        p = make_project(project_name="Feed")
+        t = make_task(p.name, subject="Feed task")
+        t.status = "In Progress"
+        t.save()
+        t.add_comment("Comment", "Looks good")
+        feed = project_activity(p.name)
+        texts = [e["text"] for e in feed]
+        self.assertIn("created task", texts)
+        self.assertIn("commented on", texts)
+        self.assertTrue(any("status" in x for x in texts))
+        self.assertEqual(feed, sorted(feed, key=lambda e: e["when"], reverse=True))
+        self.assertTrue(all(e["user"] for e in feed))
+
+    def test_my_work_number_cards(self):
+        from frappe_pm.api import my_hours_this_week, my_open_tasks_count, my_overdue_tasks_count
+
+        for fn in (my_open_tasks_count, my_overdue_tasks_count, my_hours_this_week):
+            self.assertIn("value", fn())
+
+    def test_role_workspaces(self):
+        mine = frappe.get_doc("Workspace", "PM My Work")
+        portfolio = frappe.get_doc("Workspace", "PM Portfolio")
+        self.assertIn("Team Member", [r.role for r in mine.roles])
+        self.assertNotIn("Team Member", [r.role for r in portfolio.roles])
+        self.assertIn("Project Manager", [r.role for r in portfolio.roles])
+        self.assertNotIn("Team Member", [r.role for r in frappe.get_doc("Workspace", "Frappe PM").roles])

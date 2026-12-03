@@ -1,6 +1,9 @@
 frappe.ui.form.on("PM Task", {
 	refresh(frm) {
 		if (frm.is_new()) return;
+		const priority = frm.doc.priority;
+		const colors = { Low: "gray", Medium: "blue", High: "orange", Urgent: "red" };
+		if (priority) frm.page.set_indicator(__("{0} priority", [__(priority)]), colors[priority] || "gray");
 		frappe.call("frappe_pm.notifications.watching", { doctype: frm.doctype, name: frm.doc.name }).then((r) => {
 			const watching = r.message;
 			frm.add_custom_button(watching ? __("Watching") : __("Watch"), () => {
