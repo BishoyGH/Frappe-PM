@@ -20,8 +20,12 @@ class PMSprintPlanning {
 			fieldtype: "Link",
 			options: "PM Project",
 			change: () => {
-				this.sprint = null;
-				this.refresh();
+				const v = this.project_field.get_value();
+				if (v && v !== this.project) {
+					this.project = v;
+					this.sprint = null;
+					this.refresh();
+				}
 			},
 		});
 		this.sprint_field = make({
@@ -29,7 +33,7 @@ class PMSprintPlanning {
 			label: __("Sprint"),
 			fieldtype: "Link",
 			options: "PM Sprint",
-			get_query: () => ({ filters: { project: this.project_field.get_value(), status: ["in", ["Planned", "Active"]] } }),
+			get_query: () => ({ filters: { project: this.project, status: ["in", ["Planned", "Active"]] } }),
 			change: () => {
 				const v = this.sprint_field.get_value();
 				if (v && v !== this.sprint) {
@@ -39,17 +43,23 @@ class PMSprintPlanning {
 			},
 		});
 		this.page.set_primary_action(__("New Sprint"), () => {
-			frappe.new_doc("PM Sprint", { project: this.project_field.get_value() });
+			frappe.new_doc("PM Sprint", { project: this.project });
 		});
 		this.$body = $('<div class="pm-plan"></div>').appendTo(this.page.main);
 		this.add_styles();
 		const route_project = (frappe.route_options || {}).project;
 		frappe.route_options = null;
 		if (route_project) {
-			this.project_field.set_value(route_project).then(() => this.refresh());
+			this.project = route_project;
+			this.project_field.set_value(route_project);
+			this.refresh();
 		} else {
 			frappe.db.get_list("PM Project", { fields: ["name"], filters: { status: "Active" }, limit: 1 }).then((r) => {
-				if (r.length && !this.project_field.get_value()) this.project_field.set_value(r[0].name).then(() => this.refresh());
+				if (r.length && !this.project) {
+					this.project = r[0].name;
+					this.project_field.set_value(r[0].name);
+					this.refresh();
+				}
 			});
 		}
 		this.render();
@@ -89,7 +99,7 @@ class PMSprintPlanning {
 	}
 
 	refresh() {
-		const project = this.project_field.get_value();
+		const project = this.project;
 		if (!project) return this.render();
 		if (this.view === "board" && this.sprint) {
 			return this.call("get_board", { sprint: this.sprint }).then((r) => {
@@ -118,7 +128,7 @@ class PMSprintPlanning {
 				.appendTo(tabs)
 				.on("click", () => this.set_view(v));
 		});
-		if (!this.project_field.get_value()) {
+		if (!this.project) {
 			return $b.append(`<div class="pm-empty">${__("Select a project to plan its sprints")}</div>`);
 		}
 		if (this.view === "board") return this.render_board($b);
