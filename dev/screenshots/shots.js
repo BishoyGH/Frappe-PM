@@ -71,8 +71,14 @@ async function login(page, usr, pwd) {
   }
   // notification bell (features 241/252): open the in-app dropdown with overdue/due-soon alerts
   await shot("16-notifications", "/app/frappe-pm");
-  await page.click(".notifications-icon").catch((e) => console.log("bell click failed", String(e).slice(0, 200)));
-  await page.waitForSelector(".notification-list-body .notification-item", { timeout: 10000 }).catch(() => console.log("no notification items"));
+  await page.evaluate(() => { window.scrollTo(0, 0); document.querySelectorAll("*").forEach((e) => e.scrollTop && (e.scrollTop = 0)); });
+  console.log("navbar:", await page.evaluate(() => { const n = document.querySelector("header.navbar, .navbar"); return n ? n.outerHTML.replace(/\s+/g, " ").slice(0, 1800) : "NO NAVBAR"; }));
+  const bell = page.locator(".dropdown-notifications .notifications-icon, .notifications-icon, .dropdown-notifications > a, .dropdown-notifications > button").first();
+  await bell.click({ timeout: 8000, force: true }).catch(async (e) => {
+    console.log("bell click failed", String(e).slice(0, 200));
+    await page.evaluate(() => { const b = document.querySelector(".dropdown-notifications .dropdown-toggle, .notifications-icon"); b && b.click(); });
+  });
+  await page.waitForSelector(".notifications-list .notification-item-tabs, .notification-list-body .notification-item, .dropdown-notifications .dropdown-menu.show", { timeout: 10000 }).catch(() => console.log("no notification items"));
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${out}/16-notifications.png` });
   await shot("07-sprint-velocity", "/app/query-report/PM Sprint Velocity");
