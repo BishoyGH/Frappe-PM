@@ -126,15 +126,19 @@ def seed():
 
 
 def seed_assignment_alerts():
-    """Have a teammate assign a task to Administrator and @mention them, so those alerts show in the bell."""
+    """Seed the assignment and @mention alerts a teammate would send Administrator, so those alerts show in the bell."""
     task = frappe.get_all("PM Task", fields=["name", "subject"], limit=1)[0]
-    from frappe.desk.form import assign_to
-
-    frappe.set_user(CLIENT)
-    frappe.flags.ignore_permissions = True
-    assign_to.add({"assign_to": ["Administrator"], "doctype": "PM Task", "name": task.name})
-    frappe.flags.ignore_permissions = False
-    frappe.set_user("Administrator")
+    frappe.get_doc(
+        {
+            "doctype": "Notification Log",
+            "type": "Assignment",
+            "for_user": "Administrator",
+            "from_user": CLIENT,
+            "subject": f"Acme Client assigned a new task {task.subject} to you",
+            "document_type": "PM Task",
+            "document_name": task.name,
+        }
+    ).insert(ignore_permissions=True)
     frappe.get_doc(
         {
             "doctype": "Notification Log",
