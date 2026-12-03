@@ -61,20 +61,19 @@ def move_task(task, sprint=None, position=None):
     """Plan a task into ``sprint``, or send it back to the backlog when ``sprint`` is empty."""
     doc = frappe.get_doc("PM Task", task)
     doc.check_permission("write")
+    values = {"sprint": None}
     if sprint:
         target = frappe.get_doc("PM Sprint", sprint)
         if target.project != doc.project:
             frappe.throw(_("Sprint {0} belongs to another project").format(sprint))
         if target.status == "Completed":
             frappe.throw(_("Cannot plan into a completed sprint"))
-        doc.sprint = sprint
-        if doc.status == "Backlog":
-            doc.status = "Open"
-    else:
-        doc.sprint = None
-        if doc.status == "Open":
-            doc.status = "Backlog"
-    doc.save()
+        values = {"sprint": sprint, "status": "Open" if doc.status == "Backlog" else doc.status}
+    elif doc.status == "Open":
+        values["status"] = "Backlog"
+    # set directly: planning is a bulk reshuffle, not a workflow transition (same as completing a sprint)
+    frappe.db.set_value("PM Task", doc.name, values)
+    doc.update(values)
     if position is not None:
         reorder(doc.project, sprint, _ordered(doc.project, sprint, doc.name, cint(position)))
     return {"task": doc.name, "sprint": doc.sprint, "status": doc.status}
