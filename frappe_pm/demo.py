@@ -72,6 +72,21 @@ def seed():
         task_names[subject] = task.name
         if status != "Completed" or subject == "Create wireframes":
             assign_to.add({"assign_to": ["Administrator"], "doctype": "PM Task", "name": task.name})
+    # Administrator watches a task; the client's comment and a status change notify them
+    from frappe_pm.notifications import notify_watchers
+
+    watched = frappe.get_doc("PM Task", task_names["Build homepage"])
+    frappe.get_doc(
+        {
+            "doctype": "Document Follow",
+            "ref_doctype": "PM Task",
+            "ref_docname": watched.name,
+            "user": "Administrator",
+        }
+    ).insert(ignore_permissions=True)
+    watched.add_comment("Comment", "Can we see a preview before Friday?")
+    notify_watchers(watched, f"{watched.subject}: status changed from Open to In Progress", actor=CLIENT)
+    notify_watchers(watched, f"New comment on {watched.subject}", actor=CLIENT)
     frappe.db.set_single_value("PM Settings", "allow_overlapping_time", 1)
     from frappe_pm.api import log_time
     from frappe_pm.utils import approve_timesheet

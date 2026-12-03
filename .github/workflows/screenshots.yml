@@ -88,8 +88,6 @@ jobs:
           bench build
           bench --site test_site execute frappe_pm.demo.seed
           bench --site test_site execute frappe_pm.tasks.send_due_alerts
-          bench --site test_site execute frappe_pm.portal.client_projects --kwargs "{'user': 'client@example.com'}"
-          bench --site test_site mariadb -e "select parent, user, parenttype from \`tabPM Project Member\`" || true
           (bench --site test_site serve --port 8000 > ~/serve.log 2>&1 &)
           for i in $(seq 1 30); do curl -sf http://localhost:8000/api/method/ping && break; sleep 2; done
       - name: Install Playwright

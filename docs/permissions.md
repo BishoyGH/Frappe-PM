@@ -16,6 +16,7 @@ Clients use the portal (`/pm-projects`) and never see Desk.
 | PM Issue | RWCD | RWCD | RWCD | RWC | R | - |
 | PM Meeting Note | RWCD | RWCD | RWCD | RWC | R | - |
 | PM Milestone | RWCD | RWCD | RWCD | RWC | R | - |
+| PM Notification Preference | RWCD | RWCD | RWCD | RWC | R | - |
 | PM Project | RWCD | RWCD | RWCD | RWC | R | - |
 | PM Project Budget | RWCD | RWCD | RWCD | RWC | R | - |
 | PM Project Template | RWCD | RWCD | RWCD | RWC | R | - |
