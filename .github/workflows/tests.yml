@@ -78,12 +78,16 @@ jobs:
       - name: Install bench
         run: pip install frappe-bench
       - name: Init bench
-        if: steps.bench-cache.outputs.cache-hit != 'true'
-        run: bench init --skip-redis-config-generation --skip-assets --frappe-branch ${{ matrix.frappe }} --python "$(which python)" ~/frappe-bench
+        run: |
+          [ -d ~/frappe-bench/apps/frappe ] || bench init --skip-redis-config-generation --skip-assets --frappe-branch ${{ matrix.frappe }} --python "$(which python)" ~/frappe-bench
       - name: Set up site
         run: |
           printf '[client]\nskip-ssl\n' > ~/.my.cnf
           cd ~/frappe-bench
+          # a restored bench cache may hold a previous run's app and site
+          ./env/bin/pip uninstall -y frappe_pm || true
+          rm -rf apps/frappe_pm sites/test_site
+          sed -i '/^frappe_pm$/d' sites/apps.txt
           mariadb --skip-ssl --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL character_set_server='utf8mb4'; SET GLOBAL collation_server='utf8mb4_unicode_ci'"
           bench set-config -g db_host 127.0.0.1
           bench set-config -g redis_cache redis://127.0.0.1:6379
