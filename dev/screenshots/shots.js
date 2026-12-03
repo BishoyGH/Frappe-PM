@@ -1,0 +1,58 @@
+// Takes screenshots of the running app. Usage: node shots.js <base-url> <out-dir>
+const { chromium } = require("playwright");
+const fs = require("fs");
+
+const [base, out] = process.argv.slice(2);
+fs.mkdirSync(out, { recursive: true });
+
+async function login(page, usr, pwd) {
+  await page.goto(`${base}/login`);
+  await page.fill("#login_email", usr);
+  await page.fill("#login_password", pwd);
+  await page.click(".btn-login");
+  await page.waitForLoadState("networkidle");
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+  const page = await ctx.newPage();
+  const shot = async (name, path) => {
+    await page.goto(`${base}${path}`);
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `${out}/${name}.png` });
+  };
+
+  await login(page, "Administrator", "admin");
+  await shot("01-workspace", "/app/frappe-pm");
+  await shot("02-task-list", "/app/pm-task/view/report");
+  await shot("03-kanban", "/app/pm-task/view/kanban");
+  await shot("04-gantt", "/app/pm-task/view/gantt");
+  const sprint = await page.evaluate(async () => {
+    const r = await fetch("/api/resource/PM Sprint?limit=1");
+    return (await r.json()).data[0].name;
+  });
+  await shot("05-sprint-form", `/app/pm-sprint/${sprint}`);
+  const task = await page.evaluate(async () => {
+    const r = await fetch("/api/resource/PM Task?limit=1&order_by=creation asc");
+    return (await r.json()).data[0].name;
+  });
+  await shot("06-task-form", `/app/pm-task/${task}`);
+  await shot("07-sprint-velocity", "/app/query-report/PM Sprint Velocity");
+
+  const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+  const portal = await ctx2.newPage();
+  await portal.goto(`${base}/login`);
+  await portal.fill("#login_email", "client@example.com");
+  await portal.fill("#login_password", "client-demo-pass");
+  await portal.click(".btn-login");
+  await portal.waitForLoadState("networkidle");
+  await portal.goto(`${base}/pm-projects`);
+  await portal.waitForLoadState("networkidle");
+  await portal.screenshot({ path: `${out}/08-portal-projects.png` });
+  await portal.click("table a");
+  await portal.waitForLoadState("networkidle");
+  await portal.screenshot({ path: `${out}/09-portal-project.png`, fullPage: true });
+  await browser.close();
+})();
