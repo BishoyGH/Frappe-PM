@@ -8,6 +8,7 @@ CLIENT = "client@example.com"
 
 def seed():
     frappe.set_user("Administrator")
+    _skip_setup_wizard()
     if not frappe.db.exists("User", CLIENT):
         user = frappe.get_doc(
             {"doctype": "User", "email": CLIENT, "first_name": "Acme Client", "send_welcome_email": 0}
@@ -65,3 +66,11 @@ def seed():
         ).insert()
     frappe.db.commit()
     return {"project": project.name, "sprint": sprint.name}
+
+
+def _skip_setup_wizard():
+    """Mark every installed app as set up so Desk opens instead of the setup wizard."""
+    frappe.db.set_single_value("System Settings", "setup_complete", 1)
+    frappe.db.sql("update `tabInstalled Application` set is_setup_complete = 1")
+    frappe.db.commit()
+    frappe.clear_cache()
