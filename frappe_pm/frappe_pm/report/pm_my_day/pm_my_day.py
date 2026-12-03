@@ -2,6 +2,8 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, getdate, nowdate
 
+from frappe_pm.utils import report_limit
+
 BUCKETS = ("Overdue", "Due Today", "Upcoming", "No Due Date")
 
 
@@ -10,6 +12,7 @@ def execute(filters=None):
         "ToDo",
         {"allocated_to": frappe.session.user, "reference_type": "PM Task", "status": "Open"},
         pluck="reference_name",
+        limit_page_length=report_limit(),
     )
     tasks = (
         frappe.get_list(
@@ -17,6 +20,7 @@ def execute(filters=None):
             {"name": ["in", names], "status": ["not in", ["Completed", "Cancelled"]]},
             ["name", "subject", "project", "status", "priority", "due_date"],
             order_by="due_date asc",
+            limit_page_length=report_limit(),
         )
         if names
         else []

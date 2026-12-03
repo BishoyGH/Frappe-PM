@@ -1,6 +1,8 @@
 import frappe
 from frappe import _
 
+from frappe_pm.utils import report_limit
+
 STATUSES = ["Backlog", "Open", "In Progress", "In Review", "Blocked", "Completed", "Cancelled"]
 
 
@@ -22,7 +24,10 @@ def execute(filters=None):
     names = {
         p.name: p.project_name
         for p in frappe.get_all(
-            "PM Project", filters={"name": ["in", list(by_project) or [""]]}, fields=["name", "project_name"]
+            "PM Project",
+            filters={"name": ["in", list(by_project) or [""]]},
+            fields=["name", "project_name"],
+            limit_page_length=report_limit(),
         )
     }
     rows = []

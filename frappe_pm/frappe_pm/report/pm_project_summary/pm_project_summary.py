@@ -1,6 +1,8 @@
 import frappe
 from frappe import _
 
+from frappe_pm.utils import report_limit
+
 
 def execute(filters=None):
     rows = frappe.get_list(
@@ -19,6 +21,7 @@ def execute(filters=None):
             "end_date",
         ],
         order_by="modified desc",
+        limit_page_length=report_limit(),
     )
     columns = [
         {

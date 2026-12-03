@@ -2,6 +2,8 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
+from frappe_pm.utils import report_limit
+
 
 def execute(filters=None):
     filters = filters or {}
@@ -15,6 +17,7 @@ def execute(filters=None):
         cond,
         ["name", "project", "status", "total_planned", "total_actual", "alert_threshold_percent"],
         order_by="project, name",
+        limit_page_length=report_limit(),
     )
     rows = []
     for b in budgets:

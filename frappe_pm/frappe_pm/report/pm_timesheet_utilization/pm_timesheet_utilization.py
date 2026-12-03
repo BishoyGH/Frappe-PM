@@ -2,6 +2,8 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, date_diff, flt, getdate, nowdate
 
+from frappe_pm.utils import report_limit
+
 
 def execute(filters=None):
     filters = filters or {}
@@ -24,7 +26,9 @@ def execute(filters=None):
     }
     profiles = {
         p.user: flt(p.weekly_capacity_hours)
-        for p in frappe.get_list("PM Resource Profile", fields=["user", "weekly_capacity_hours"])
+        for p in frappe.get_list(
+            "PM Resource Profile", fields=["user", "weekly_capacity_hours"], limit_page_length=report_limit()
+        )
     }
     rows = []
     for user in sorted(set(logged) | set(profiles)):

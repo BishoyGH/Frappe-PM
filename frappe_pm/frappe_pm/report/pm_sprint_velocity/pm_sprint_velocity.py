@@ -1,6 +1,8 @@
 import frappe
 from frappe import _
 
+from frappe_pm.utils import report_limit
+
 
 def execute(filters=None):
     filters = filters or {}
@@ -12,6 +14,7 @@ def execute(filters=None):
         cond,
         ["name", "sprint_name", "project", "end_date", "committed_points", "completed_points"],
         order_by="end_date",
+        limit_page_length=report_limit(),
     )
     columns = [
         {
