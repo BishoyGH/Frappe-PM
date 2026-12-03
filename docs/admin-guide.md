@@ -19,7 +19,7 @@ Create reusable *PM Project Templates* with a task tree under **Projects > Proje
 Install and migrate create three starter templates: *Software Delivery*, *Client Onboarding* and *Marketing Campaign*. They are only created when missing, so you can edit or delete them. To bring back a deleted one, open **PM Settings** and choose **Setup > Install Default Templates**.
 
 ## Holiday list and working days
-Choose a *Holiday List* in **PM Settings**. Task dates created from a template skip those dates as well as non-working weekdays (*Working Days*).
+Create a *PM Holiday List* (search the awesomebar) and choose it as the *Holiday List* in **PM Settings**. Task dates created from a template skip those dates as well as non-working weekdays (*Working Days*).
 
 ## Time zones
 A task is overdue when its due date is before today in the viewing user's time zone (set on the User), falling back to the system time zone. The Overdue Tasks and My Day reports use the same rule.

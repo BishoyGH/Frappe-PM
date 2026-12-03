@@ -180,14 +180,12 @@ def seed_change_request_and_holidays(project):
         }
     ).insert()
     apply_workflow(cr, "Submit for Approval")
-    if not frappe.db.exists("Holiday List", "PM Demo Holidays"):
+    if not frappe.db.exists("PM Holiday List", "PM Demo Holidays"):
         year = getdate(nowdate()).year
         frappe.get_doc(
             {
-                "doctype": "Holiday List",
-                "holiday_list_name": "PM Demo Holidays",
-                "from_date": f"{year}-01-01",
-                "to_date": f"{year}-12-31",
+                "doctype": "PM Holiday List",
+                "list_name": "PM Demo Holidays",
                 "holidays": [
                     {"holiday_date": f"{year}-01-01", "description": "New Year"},
                     {"holiday_date": f"{year}-12-25", "description": "Christmas"},

@@ -1131,14 +1131,12 @@ class TestHolidaysAndTimezones(FrappeTestCase):
         self.monday = date(2030, 1, 7)  # a Monday far from any real data
         hl = frappe.get_doc(
             {
-                "doctype": "Holiday List",
-                "holiday_list_name": "PM Test Holidays",
-                "from_date": "2030-01-01",
-                "to_date": "2030-12-31",
+                "doctype": "PM Holiday List",
+                "list_name": "PM Test Holidays",
                 "holidays": [{"holiday_date": "2030-01-08", "description": "Test day off"}],
             }
         ).insert()
-        self.addCleanup(frappe.delete_doc, "Holiday List", hl.name, force=True)
+        self.addCleanup(frappe.delete_doc, "PM Holiday List", hl.name, force=True)
         self.addCleanup(frappe.db.set_single_value, "PM Settings", "holiday_list", None)
         frappe.db.set_single_value("PM Settings", "working_days", "Mon Tue Wed Thu Fri")
 

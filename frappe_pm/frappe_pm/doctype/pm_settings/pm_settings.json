@@ -46,7 +46,7 @@
   {
    "fieldname": "holiday_list",
    "fieldtype": "Link",
-   "label": "Holiday List",
+   "label": "PM Holiday List",
    "options": "Holiday List"
   },
   {
