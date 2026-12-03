@@ -105,6 +105,11 @@ async function login(page, usr, pwd) {
   await shot("18-notification-preferences", "/app/pm-notification-preference/Administrator");
   await shot("21-task-status-distribution", "/app/query-report/PM Task Status Distribution");
   await shot("22-project-health-dashboard", "/app/dashboard-view/PM Project Health");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${out}/22-project-health-dashboard.png` });
+  await shot("23-budget-variance", "/app/query-report/PM Budget Variance");
+  await shot("24-timesheet-utilization", "/app/query-report/PM Timesheet Utilization");
   await shot("07-sprint-velocity", "/app/query-report/PM Sprint Velocity");
   await shot("11-my-day", "/app/query-report/PM My Day");
   await shot("12-time-summary", "/app/query-report/PM Time Summary");
