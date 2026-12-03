@@ -728,3 +728,106 @@ class TestEmailAndPreferenceAccess(TestWatchers):
         self.assertTrue(frappe.has_permission("PM Notification Preference", "write", self.WATCHER))
         frappe.set_user("Administrator")
         self.assertGreaterEqual(len(frappe.get_list("PM Notification Preference", pluck="name")), 2)
+
+
+class TestAssignmentAndMentions(FrappeTestCase):
+    USER = "pm-assignee@example.com"
+
+    def setUp(self):
+        from frappe_pm import notifications as n
+
+        self.n = n
+        if not frappe.db.exists("User", self.USER):
+            frappe.get_doc(
+                {
+                    "doctype": "User",
+                    "email": self.USER,
+                    "first_name": "Assignee",
+                    "send_welcome_email": 0,
+                    "roles": [{"role": "Team Member"}],
+                }
+            ).insert(ignore_permissions=True)
+        frappe.db.delete("Notification Log", {"for_user": self.USER})
+        frappe.db.delete("PM Notification Preference", {"user": self.USER})
+        frappe.db.delete("Email Queue Recipient", {"recipient": self.USER})
+        self.task = make_task(make_project().name)
+
+    def subjects(self):
+        return frappe.get_all("Notification Log", filters={"for_user": self.USER}, pluck="subject")
+
+    def emails(self):
+        return frappe.get_all("Email Queue Recipient", filters={"recipient": self.USER}, pluck="parent")
+
+    def assign(self):
+        from frappe.desk.form import assign_to
+
+        assign_to.add({"assign_to": [self.USER], "doctype": "PM Task", "name": self.task.name})
+
+    def unassign(self):
+        from frappe.desk.form import assign_to
+
+        assign_to.remove("PM Task", self.task.name, self.USER)
+
+    def test_assignment_notifies_and_emails(self):
+        self.assign()
+        self.assertEqual(self.subjects(), ["You were assigned Test Task"])
+        self.assertEqual(len(self.emails()), 1)
+
+    def test_reassignment_notifies_old_assignee(self):
+        self.assign()
+        self.unassign()
+        self.assertIn("You were unassigned from Test Task", self.subjects())
+
+    def test_self_assignment_is_silent(self):
+        frappe.set_user(self.USER)
+        self.addCleanup(frappe.set_user, "Administrator")
+        frappe.get_doc(
+            {
+                "doctype": "ToDo",
+                "allocated_to": self.USER,
+                "reference_type": "PM Task",
+                "reference_name": self.task.name,
+                "description": "x",
+            }
+        ).insert(ignore_permissions=True)
+        frappe.set_user("Administrator")
+        self.assertEqual(self.subjects(), [])
+
+    def test_opt_out_of_assignments(self):
+        frappe.get_doc(
+            {"doctype": "PM Notification Preference", "user": self.USER, "notify_assignments": 0}
+        ).insert()
+        self.assign()
+        self.assertEqual(self.subjects(), [])
+
+    def test_assignment_email_opt_out(self):
+        frappe.get_doc(
+            {"doctype": "PM Notification Preference", "user": self.USER, "email_notifications": 0}
+        ).insert()
+        self.assign()
+        self.assertEqual(len(self.subjects()), 1)
+        self.assertEqual(self.emails(), [])
+
+    def mention(self):
+        frappe.get_doc(
+            {
+                "doctype": "Notification Log",
+                "type": "Mention",
+                "for_user": self.USER,
+                "subject": "Someone mentioned you",
+                "document_type": "PM Task",
+                "document_name": self.task.name,
+            }
+        ).insert(ignore_permissions=True)
+
+    def test_mention_emailed_once(self):
+        self.mention()
+        self.assertEqual(len(self.emails()), 1)
+
+    def test_mention_email_opt_out(self):
+        frappe.get_doc(
+            {"doctype": "PM Notification Preference", "user": self.USER, "email_notifications": 0}
+        ).insert()
+        self.mention()
+        self.assertEqual(len(self.subjects()), 1)
+        self.assertEqual(self.emails(), [])

@@ -84,6 +84,7 @@ async function login(page, usr, pwd) {
   await page.waitForSelector(".notifications-list .notification-item-tabs, .notification-list-body .notification-item, .dropdown-notifications .dropdown-menu.show", { timeout: 10000 }).catch(() => console.log("no notification items"));
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${out}/16-notifications.png` });
+  await page.screenshot({ path: `${out}/20-assignment-mention-alerts.png` });
   // task watchers + notification preferences (features 32, 252)
   const watchedTask = await page.evaluate(async () => {
     const r = await fetch('/api/resource/Document Follow?fields=["ref_docname"]&filters=[["ref_doctype","=","PM Task"]]&limit=1');

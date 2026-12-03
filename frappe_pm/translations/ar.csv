@@ -37,3 +37,6 @@ Notify me about,أبلغني عن
 Overdue and due-soon alerts,تنبيهات التأخر والاستحقاق القريب
 Changes to tasks and projects I watch,التغييرات على المهام والمشاريع التي أراقبها
 Also email me these notifications,أرسل لي هذه الإشعارات بالبريد أيضا
+You were assigned {0},لقد تم تعيينك إلى {0}
+You were unassigned from {0},تمت إزالتك من {0}
+Tasks assigned to or removed from me,المهام المسندة إليّ أو المزالة مني

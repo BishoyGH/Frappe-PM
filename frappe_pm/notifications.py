@@ -13,6 +13,7 @@ PREF = "PM Notification Preference"
 EMAIL = "email_notifications"
 ALERTS = "notify_due_alerts"
 WATCHED = "notify_watched_changes"
+ASSIGNED = "notify_assignments"
 
 
 def wants(user, field):
@@ -21,16 +22,34 @@ def wants(user, field):
     return value is None or bool(value)
 
 
-def deliver(user, subject, task, actor=None):
-    """Create the in-app notification and, unless the user opted out, queue the matching email.
-
-    The email goes through ``frappe.sendmail`` (Email Queue). Frappe's own Notification Log email is
-    switched off for the user first so the same alert is never emailed twice.
-    """
+def silence_native_email(user):
+    """Switch off Frappe's own Notification Log email for ``user`` so an alert is never emailed twice."""
     if frappe.db.get_value("Notification Settings", user, "enable_email_notifications") != 0:
         if not frappe.db.exists("Notification Settings", user):
             frappe.get_doc({"doctype": "Notification Settings", "user": user}).insert(ignore_permissions=True)
         frappe.db.set_value("Notification Settings", user, "enable_email_notifications", 0)
+
+
+def send_email(user, subject, task_name, link):
+    """Queue the matching email through ``frappe.sendmail`` unless the user opted out of email."""
+    if not wants(user, EMAIL):
+        return
+    try:
+        frappe.sendmail(
+            recipients=[user],
+            subject=subject,
+            message=f"<p>{frappe.utils.escape_html(subject)}</p><p>{link}</p>",
+            reference_doctype="PM Task",
+            reference_name=task_name,
+        )
+    except frappe.OutgoingEmailError:
+        # no outgoing Email Account configured yet; the in-app notification still exists
+        frappe.log_error(title="PM notification email not sent")
+
+
+def deliver(user, subject, task, actor=None):
+    """Create the in-app notification and queue the matching email (see ``send_email``)."""
+    silence_native_email(user)
     link = get_link_to_form("PM Task", task.name, task.subject)
     frappe.get_doc(
         {
@@ -44,18 +63,40 @@ def deliver(user, subject, task, actor=None):
             "email_content": link,
         }
     ).insert(ignore_permissions=True)
-    if wants(user, EMAIL):
-        try:
-            frappe.sendmail(
-                recipients=[user],
-                subject=subject,
-                message=f"<p>{frappe.utils.escape_html(subject)}</p><p>{link}</p>",
-                reference_doctype="PM Task",
-                reference_name=task.name,
-            )
-        except frappe.OutgoingEmailError:
-            # no outgoing Email Account configured yet; the in-app notification still exists
-            frappe.log_error(title="PM notification email not sent")
+    send_email(user, subject, task.name, link)
+
+
+def on_assignment(doc, method=None):
+    """ToDo created for a PM Task = assigned; a ToDo cancelled by someone else = removed (reassigned)."""
+    if doc.reference_type != "PM Task" or not doc.allocated_to:
+        return
+    user, actor = doc.allocated_to, frappe.session.user
+    if user == actor or not wants(user, ASSIGNED):
+        return
+    if method == "after_insert" and doc.status == "Open":
+        verb = _("You were assigned {0}")
+    elif method == "on_update" and doc.status == "Cancelled" and doc.has_value_changed("status"):
+        verb = _("You were unassigned from {0}")
+    else:
+        return
+    task = frappe.db.get_value("PM Task", doc.reference_name, ["name", "subject", "project"], as_dict=True)
+    if task:
+        deliver(user, verb.format(task.subject), task, actor)
+
+
+def mention_prepare(doc, method=None):
+    """Runs before Frappe saves a mention: keep its built-in email off, ours follows the user's preference."""
+    if doc.type == "Mention" and doc.document_type == "PM Task":
+        silence_native_email(doc.for_user)
+
+
+def mention_email(doc, method=None):
+    """Frappe already created the in-app @mention notification; add the preference-aware email."""
+    if doc.type != "Mention" or doc.document_type != "PM Task":
+        return
+    subject = frappe.utils.strip_html(doc.subject or "") or _("You were mentioned")
+    link = get_link_to_form("PM Task", doc.document_name)
+    send_email(doc.for_user, subject, doc.document_name, link)
 
 
 def watchers(doctype, name):
