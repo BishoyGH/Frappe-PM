@@ -220,6 +220,8 @@ async function login(page, usr, pwd) {
     await page.screenshot({ path: `${out}/30-sprint-board.png` });
   } catch (e) {
     console.log("sprint planning screenshot failed:", String(e).slice(0, 400));
+    await page.screenshot({ path: `${out}/29-sprint-planning-debug.png` });
+    console.log("planning page html:", (await page.locator(".pm-plan").innerHTML().catch(() => "no .pm-plan")).slice(0, 400));
   }
   await browser.close();
 })();

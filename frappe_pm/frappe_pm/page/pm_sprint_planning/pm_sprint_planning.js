@@ -39,10 +39,10 @@ class PMSprintPlanning {
 		const route_project = (frappe.route_options || {}).project;
 		frappe.route_options = null;
 		if (route_project) {
-			this.project_field.set_value(route_project);
+			this.project_field.set_value(route_project).then(() => this.refresh());
 		} else {
 			frappe.db.get_list("PM Project", { fields: ["name"], filters: { status: "Active" }, limit: 1 }).then((r) => {
-				if (r.length && !this.project_field.get_value()) this.project_field.set_value(r[0].name);
+				if (r.length && !this.project_field.get_value()) this.project_field.set_value(r[0].name).then(() => this.refresh());
 			});
 		}
 		this.render();
