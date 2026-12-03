@@ -18,7 +18,7 @@ async function login(page, usr, pwd) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
   const page = await ctx.newPage();
   page.on("console", (m) => m.type() === "error" && console.log("console error:", m.text().slice(0, 300)));
-  page.on("pageerror", (e) => console.log("page error:", String(e).slice(0, 300)));
+  page.on("pageerror", (e) => console.log("page error:", String(e.stack || e).slice(0, 700)));
   page.on("response", (r) => r.status() >= 400 && console.log("http", r.status(), r.url().slice(0, 160)));
   const shot = async (name, path) => {
     await page.goto(`${base}${path}`);
@@ -26,6 +26,7 @@ async function login(page, usr, pwd) {
     await page.waitForSelector(".page-container", { timeout: 20000 }).catch(() => console.log("no .page-container at", path));
     await page.waitForTimeout(2500);
     console.log(name, "url:", page.url());
+    console.log(await page.evaluate(() => JSON.stringify({ lang: window.frappe && frappe.boot && frappe.boot.lang, sd: window.frappe && frappe.boot && frappe.boot.sysdefaults, ul: window.frappe && frappe.boot && frappe.boot.user && frappe.boot.user.language, nav: navigator.language })).catch((e) => "eval failed " + e));
     await page.screenshot({ path: `${out}/${name}.png` });
   };
 
