@@ -667,3 +667,61 @@ class TestWatchers(FrappeTestCase):
         frappe.set_user("Administrator")
         self.assertTrue(self.n.wants(self.WATCHER, self.n.WATCHED))
         self.assertTrue(self.n.wants(self.WATCHER, self.n.ALERTS))
+
+
+class TestEmailAndPreferenceAccess(TestWatchers):
+    OTHER = "pm-other@example.com"
+
+    def setUp(self):
+        super().setUp()
+        if not frappe.db.exists("User", self.OTHER):
+            frappe.get_doc(
+                {
+                    "doctype": "User",
+                    "email": self.OTHER,
+                    "first_name": "Other",
+                    "send_welcome_email": 0,
+                    "roles": [{"role": "Team Member"}],
+                }
+            ).insert(ignore_permissions=True)
+        frappe.db.delete("PM Notification Preference", {"user": self.OTHER})
+        frappe.db.delete("Email Queue Recipient", {"recipient": self.WATCHER})
+
+    def emails(self):
+        return frappe.get_all("Email Queue Recipient", filters={"recipient": self.WATCHER}, pluck="parent")
+
+    def test_status_change_is_emailed(self):
+        self.watch()
+        self.task.status = "In Progress"
+        self.task.save()
+        self.assertEqual(len(self.emails()), 1)
+
+    def test_email_opt_out_keeps_in_app_notification(self):
+        frappe.get_doc(
+            {"doctype": "PM Notification Preference", "user": self.WATCHER, "email_notifications": 0}
+        ).insert()
+        self.watch()
+        self.task.add_comment("Comment", "hello")
+        self.assertEqual(len(self.logs()), 1)
+        self.assertEqual(self.emails(), [])
+
+    def test_email_opt_back_in(self):
+        pref = frappe.get_doc(
+            {"doctype": "PM Notification Preference", "user": self.WATCHER, "email_notifications": 0}
+        ).insert()
+        pref.email_notifications = 1
+        pref.save()
+        self.watch()
+        self.task.add_comment("Comment", "hello")
+        self.assertEqual(len(self.emails()), 1)
+
+    def test_preferences_are_private(self):
+        for user in (self.WATCHER, self.OTHER):
+            frappe.get_doc({"doctype": "PM Notification Preference", "user": user}).insert()
+        frappe.set_user(self.WATCHER)
+        self.addCleanup(frappe.set_user, "Administrator")
+        self.assertEqual(frappe.get_list("PM Notification Preference", pluck="name"), [self.WATCHER])
+        self.assertFalse(frappe.has_permission("PM Notification Preference", "read", self.OTHER))
+        self.assertTrue(frappe.has_permission("PM Notification Preference", "write", self.WATCHER))
+        frappe.set_user("Administrator")
+        self.assertGreaterEqual(len(frappe.get_list("PM Notification Preference", pluck="name")), 2)

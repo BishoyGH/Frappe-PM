@@ -96,6 +96,11 @@ async function login(page, usr, pwd) {
     await page.screenshot({ path: `${out}/17-task-watching.png` });
   }
   await page.evaluate(() => frappe.call("frappe_pm.notifications.my_preferences"));
+  await page.evaluate(() => frappe.call({ method: "frappe.client.insert", args: { doc: {
+    doctype: "Notification Log", type: "Alert", for_user: "Administrator",
+    subject: "Due soon: Prepare release notes is due tomorrow", email_content: "Prepare release notes" } } }));
+  await page.waitForTimeout(3000);
+  await shot("19-email-queue", "/app/email-queue");
   await shot("18-notification-preferences", "/app/pm-notification-preference/Administrator");
   await shot("07-sprint-velocity", "/app/query-report/PM Sprint Velocity");
   await shot("11-my-day", "/app/query-report/PM My Day");

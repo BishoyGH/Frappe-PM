@@ -36,10 +36,12 @@ portal_menu_items = [
 permission_query_conditions = {
     "PM Project": "frappe_pm.permissions.project_query",
     "PM Task": "frappe_pm.permissions.task_query",
+    "PM Notification Preference": "frappe_pm.permissions.preference_query",
 }
 has_permission = {
     "PM Project": "frappe_pm.permissions.has_project_permission",
     "PM Task": "frappe_pm.permissions.has_task_permission",
+    "PM Notification Preference": "frappe_pm.permissions.has_preference_permission",
 }
 
 scheduler_events = {

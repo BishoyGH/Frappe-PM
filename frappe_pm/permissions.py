@@ -61,3 +61,24 @@ def has_task_permission(doc, user=None, permission_type=None):
     if not project or not project.is_private:
         return True
     return doc.project in _member_projects(user)
+
+
+PREF = "PM Notification Preference"
+PREF_ADMINS = {"System Manager", "PM Admin"}
+
+
+def _pref_admin(user):
+    return user == "Administrator" or bool(PREF_ADMINS & set(frappe.get_roles(user)))
+
+
+def preference_query(user=None):
+    """Notification preferences are personal: everyone but admins sees only their own."""
+    user = user or frappe.session.user
+    if _pref_admin(user):
+        return ""
+    return "`tabPM Notification Preference`.`user` = {}".format(frappe.db.escape(user))
+
+
+def has_preference_permission(doc, user=None, permission_type=None):
+    user = user or frappe.session.user
+    return _pref_admin(user) or doc.user == user
