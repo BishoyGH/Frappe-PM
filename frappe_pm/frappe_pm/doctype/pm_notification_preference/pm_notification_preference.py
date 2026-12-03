@@ -11,5 +11,8 @@ class PMNotificationPreference(Document):
                 ignore_permissions=True
             )
         frappe.db.set_value(
-            "Notification Settings", self.user, "enable_email_notifications", int(bool(self.email_notifications))
+            "Notification Settings",
+            self.user,
+            "enable_email_notifications",
+            int(bool(self.email_notifications)),
         )
