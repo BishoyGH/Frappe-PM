@@ -249,3 +249,10 @@ class TestSprintReports(FrappeTestCase):
         self.assertEqual(len(chart["data"]["datasets"]), 2)
         _cols, task_rows = sprint_report({"sprint": s.name})
         self.assertEqual(sorted(r.outcome for r in task_rows), ["Completed", "Incomplete"])
+
+
+class TestDefaultBoard(FrappeTestCase):
+    def test_default_kanban_board_exists(self):
+        board = frappe.get_doc("Kanban Board", "PM Task Board")
+        self.assertEqual(board.field_name, "status")
+        self.assertIn("In Progress", [c.column_name for c in board.columns])
