@@ -286,3 +286,14 @@ def my_hours_this_week():
         pluck="total_hours",
     )
     return {"value": round(sum(rows), 1), "fieldtype": "Float", "route": ["List", "PM Timesheet"]}
+
+
+@frappe.whitelist()
+def install_default_templates():
+    """Setup wizard step: create the starter project templates that do not exist yet."""
+    frappe.only_for(("System Manager", "PM Admin"))
+    from frappe_pm.install import create_default_templates
+
+    created = create_default_templates()
+    frappe.db.commit()
+    return {"created": created}

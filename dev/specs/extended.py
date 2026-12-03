@@ -327,4 +327,20 @@ SPECS += [
             ("email_notifications", "Also email me these notifications", "Check", None, "default=1,list"),
         ],
     ),
+    dict(
+        name="PM Holiday",
+        table=True,
+        fields=[
+            ("holiday_date", "Date", "Date", None, "req,list"),
+            ("description", "Description", "Data", None, "list"),
+        ],
+    ),
+    dict(
+        name="PM Holiday List",
+        autoname="field:list_name",
+        fields=[
+            ("list_name", "Holiday List Name", "Data", None, "req,unique,list"),
+            ("holidays", "Holidays", "Table", "PM Holiday"),
+        ],
+    ),
 ]

@@ -93,3 +93,7 @@ Low,Baja
 Medium,Media
 High,Alta
 Urgent,Urgente
+Install Default Templates,Instalar plantillas predeterminadas
+Setup,Configuración
+{0} templates created,{0} plantillas creadas
+Default templates already installed,Plantillas predeterminadas ya instaladas

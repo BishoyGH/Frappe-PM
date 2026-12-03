@@ -243,5 +243,17 @@ async function login(page, usr, pwd) {
     await page.screenshot({ path: `${out}/29-sprint-planning-debug.png` });
     console.log("planning page html:", (await page.locator(".pm-plan").innerHTML().catch(() => "no .pm-plan")).slice(0, 400));
   }
+  // change request approval, default templates, holiday list (features 226, 314, 144)
+  try {
+    const cr = await page.evaluate(async () => {
+      const r = await fetch("/api/resource/PM Change Request?limit=1");
+      return (await r.json()).data[0].name;
+    });
+    await shot("38-change-request-approval", `/app/pm-change-request/${cr}`);
+    await shot("39-default-templates", "/app/pm-project-template");
+    await shot("40-pm-settings-holiday-list", "/app/pm-settings");
+  } catch (e) {
+    console.log("change request screenshots failed:", String(e).slice(0, 400));
+  }
   await browser.close();
 })();

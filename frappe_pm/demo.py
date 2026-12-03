@@ -2,7 +2,7 @@
 
 import frappe
 from frappe.desk.form import assign_to
-from frappe.utils import add_days, nowdate
+from frappe.utils import add_days, getdate, nowdate
 
 CLIENT = "client@example.com"
 
@@ -160,8 +160,39 @@ def seed():
     seed_backlog(project.name, sprint2.name)
     seed_permissions(project.name)
     seed_archived_project()
+    seed_change_request_and_holidays(project.name)
     frappe.db.commit()
     return {"project": project.name, "sprint": sprint.name}
+
+
+def seed_change_request_and_holidays(project):
+    """A change request waiting for approval, and a holiday list used for working-day math."""
+    from frappe.model.workflow import apply_workflow
+
+    cr = frappe.get_doc(
+        {
+            "doctype": "PM Change Request",
+            "title": "Add multi-language support",
+            "project": project,
+            "schedule_impact_days": 5,
+            "cost_impact": 4200,
+            "justification": "Two new markets need translated content.",
+        }
+    ).insert()
+    apply_workflow(cr, "Submit for Approval")
+    if not frappe.db.exists("PM Holiday List", "PM Demo Holidays"):
+        year = getdate(nowdate()).year
+        frappe.get_doc(
+            {
+                "doctype": "PM Holiday List",
+                "list_name": "PM Demo Holidays",
+                "holidays": [
+                    {"holiday_date": f"{year}-01-01", "description": "New Year"},
+                    {"holiday_date": f"{year}-12-25", "description": "Christmas"},
+                ],
+            }
+        ).insert()
+    frappe.db.set_single_value("PM Settings", "holiday_list", "PM Demo Holidays")
 
 
 def seed_archived_project():

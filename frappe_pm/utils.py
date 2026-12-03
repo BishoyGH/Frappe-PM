@@ -9,22 +9,67 @@ def working_days():
     return {d for d in raw.replace(",", " ").split() if d in _DAYS}
 
 
-def is_working_day(date, days=None):
+def holiday_dates():
+    """Dates of the Holiday List chosen in PM Settings (empty set when none is chosen)."""
+    name = frappe.db.get_single_value("PM Settings", "holiday_list")
+    if not name:
+        return set()
+    return {
+        getdate(d)
+        for d in frappe.get_all(
+            "PM Holiday", filters={"parent": name, "parenttype": "PM Holiday List"}, pluck="holiday_date"
+        )
+    }
+
+
+def is_working_day(date, days=None, holidays=None):
+    """True when the weekday is a working day and the date is not in the PM Settings holiday list."""
     days = days or working_days()
-    return _DAYS[getdate(date).weekday()] in days
+    holidays = holiday_dates() if holidays is None else holidays
+    d = getdate(date)
+    return _DAYS[d.weekday()] in days and d not in holidays
 
 
 def add_working_days(date, n):
-    """Add n working days (n may be negative); n == 0 returns date unchanged."""
-    days = working_days()
+    """Add n working days (n may be negative); n == 0 returns date unchanged. Skips holidays."""
+    days, holidays = working_days(), holiday_dates()
     d = getdate(date)
     step = 1 if n >= 0 else -1
     remaining = abs(n)
     while remaining:
         d = add_days(d, step)
-        if is_working_day(d, days):
+        if is_working_day(d, days, holidays):
             remaining -= 1
     return d
+
+
+def working_days_between(start, end):
+    """Number of working days from start (inclusive) to end (exclusive)."""
+    days, holidays = working_days(), holiday_dates()
+    d, end, n = getdate(start), getdate(end), 0
+    while d < end:
+        n += is_working_day(d, days, holidays)
+        d = add_days(d, 1)
+    return n
+
+
+def user_timezone(user=None):
+    """The user's own time zone, else the system time zone."""
+    tz = frappe.db.get_value("User", user or frappe.session.user, "time_zone")
+    return tz or frappe.db.get_single_value("System Settings", "time_zone") or "UTC"
+
+
+def today(user=None, now=None):
+    """Today's date in the user's time zone. Due dates are plain dates, so overdue checks compare
+    against the user's local calendar day, not the server's (``now`` is a UTC datetime, for tests)."""
+    from datetime import datetime, timezone
+    from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+    try:
+        zone = ZoneInfo(user_timezone(user))
+    except (ZoneInfoNotFoundError, ValueError):
+        zone = ZoneInfo("UTC")
+    return (now or datetime.now(timezone.utc)).astimezone(zone).date()
 
 
 def approve_timesheet(name):

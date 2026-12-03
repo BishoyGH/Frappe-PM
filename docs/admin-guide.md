@@ -16,6 +16,17 @@ Defaults (working days, statuses, notifications, feature toggles). Edit custom s
 ## Default templates
 Create reusable *PM Project Templates* with a task tree under **Projects > Project Template**. Export them as fixtures to ship them with a site: `bench --site <site> export-fixtures`. Create a project from a template with **Create from Template**.
 
+Install and migrate create three starter templates: *Software Delivery*, *Client Onboarding* and *Marketing Campaign*. They are only created when missing, so you can edit or delete them. To bring back a deleted one, open **PM Settings** and choose **Setup > Install Default Templates**.
+
+## Holiday list and working days
+Create a *PM Holiday List* (search the awesomebar) and choose it as the *Holiday List* in **PM Settings**. Task dates created from a template skip those dates as well as non-working weekdays (*Working Days*).
+
+## Time zones
+A task is overdue when its due date is before today in the viewing user's time zone (set on the User), falling back to the system time zone. The Overdue Tasks and My Day reports use the same rule.
+
+## Change request approval
+Change requests follow the *PM Change Request Approval* workflow: Draft, Pending Approval, Approved or Rejected, then Implemented. Team Members submit and withdraw; Project Managers approve, reject, mark implemented or reopen. Approvers cannot approve their own requests.
+
 ## Assignment Rule preset
 Install and migrate create a disabled Frappe Assignment Rule named `PM Task Round Robin`. To use it: open **Assignment Rule**, add your team under *Assignment Rule Users*, and clear *Disabled*. New PM Tasks without an assignee are then assigned round-robin.
 

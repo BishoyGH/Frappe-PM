@@ -1,8 +1,9 @@
 import frappe
 from frappe import _
-from frappe.utils import add_days, getdate, nowdate
+from frappe.utils import add_days, getdate
 
 from frappe_pm.utils import report_limit
+from frappe_pm.utils import today as user_today
 
 BUCKETS = ("Overdue", "Due Today", "Upcoming", "No Due Date")
 
@@ -25,7 +26,7 @@ def execute(filters=None):
         if names
         else []
     )
-    today, soon = getdate(nowdate()), getdate(add_days(nowdate(), 7))
+    today, soon = user_today(), add_days(user_today(), 7)
     rows = []
     for t in tasks:
         if not t.due_date:
