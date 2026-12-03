@@ -66,6 +66,14 @@
   {
    "label": "PM Red Projects",
    "number_card_name": "PM Red Projects"
+  },
+  {
+   "label": "PM Amber Projects",
+   "number_card_name": "PM Amber Projects"
+  },
+  {
+   "label": "PM Blocked Tasks",
+   "number_card_name": "PM Blocked Tasks"
   }
  ],
  "links": [
@@ -236,6 +244,21 @@
    "link_to": "PM Workload By User",
    "link_type": "Report",
    "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "PM Task Status Distribution",
+   "link_to": "PM Task Status Distribution",
+   "link_type": "Report",
+   "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "PM Project Health",
+   "link_to": "PM Project Health",
+   "link_type": "Dashboard",
    "hidden": 0
   },
   {

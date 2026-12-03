@@ -834,3 +834,25 @@ class TestAssignmentAndMentions(FrappeTestCase):
         self.mention()
         self.assertEqual(len(self.subjects()), 1)
         self.assertEqual(self.emails(), [])
+
+
+class TestStatusDistribution(FrappeTestCase):
+    def test_counts_per_project_and_status(self):
+        from frappe_pm.frappe_pm.report.pm_task_status_distribution.pm_task_status_distribution import execute
+
+        p = make_project(project_name="Distribution Project")
+        make_task(p.name)
+        make_task(p.name, subject="Two", status="Blocked")
+        make_task(p.name, subject="Three", status="Blocked")
+        cols, rows, _msg, chart = execute({"project": p.name})
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0]["Open"], rows[0]["Blocked"], rows[0]["total"]), (1, 2, 3))
+        self.assertEqual(len(chart["data"]["datasets"]), 7)
+        self.assertEqual(cols[-1]["fieldname"], "total")
+
+    def test_dashboard_and_cards_exist(self):
+        dash = frappe.get_doc("Dashboard", "PM Project Health")
+        for row in dash.cards:
+            self.assertTrue(frappe.db.exists("Number Card", row.card), row.card)
+        for row in dash.charts:
+            self.assertTrue(frappe.db.exists("Dashboard Chart", row.chart), row.chart)

@@ -40,3 +40,12 @@ Also email me these notifications,Diese Benachrichtigungen auch per E-Mail sende
 You were assigned {0},Ihnen wurde {0} zugewiesen
 You were unassigned from {0},Sie wurden von {0} entfernt
 Tasks assigned to or removed from me,Mir zugewiesene oder entzogene Aufgaben
+Total,Gesamt
+Name,Name
+Backlog,Backlog
+Open,Offen
+In Progress,In Arbeit
+In Review,In Prüfung
+Blocked,Blockiert
+Completed,Abgeschlossen
+Cancelled,Abgebrochen

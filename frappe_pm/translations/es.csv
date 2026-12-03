@@ -40,3 +40,12 @@ Also email me these notifications,Enviarme también estas notificaciones por cor
 You were assigned {0},Se le asignó {0}
 You were unassigned from {0},Se le quitó la asignación de {0}
 Tasks assigned to or removed from me,Tareas que me asignan o me quitan
+Total,Total
+Name,Nombre
+Backlog,Backlog
+Open,Abierto
+In Progress,En curso
+In Review,En revisión
+Blocked,Bloqueado
+Completed,Completado
+Cancelled,Cancelado

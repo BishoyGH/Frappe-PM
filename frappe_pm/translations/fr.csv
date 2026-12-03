@@ -40,3 +40,12 @@ Also email me these notifications,M'envoyer aussi ces notifications par e-mail
 You were assigned {0},{0} vous a été assignée
 You were unassigned from {0},Vous avez été retiré de {0}
 Tasks assigned to or removed from me,Tâches qui me sont assignées ou retirées
+Total,Total
+Name,Nom
+Backlog,Backlog
+Open,Ouvert
+In Progress,En cours
+In Review,En revue
+Blocked,Bloqué
+Completed,Terminé
+Cancelled,Annulé
