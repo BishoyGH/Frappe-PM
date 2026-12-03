@@ -28,6 +28,7 @@ def after_install():
     create_default_boards()
     create_task_workflow()
     create_timesheet_workflow()
+    create_project_health_dashboard()
     frappe.db.commit()
 
 
@@ -214,3 +215,40 @@ def create_timesheet_workflow():
             "update `tabPM Timesheet` set workflow_state=%s where docstatus=%s and ifnull(workflow_state,'')=''",
             (state, docstatus),
         )
+
+
+HEALTH_DASHBOARD = "PM Project Health"
+
+
+def create_project_health_dashboard():
+    """Idempotently create the project health / portfolio dashboard (features 263-264)."""
+    if frappe.db.exists("Dashboard", HEALTH_DASHBOARD):
+        return
+    doc = frappe.get_doc(
+        {
+            "doctype": "Dashboard",
+            "dashboard_name": HEALTH_DASHBOARD,
+            "cards": [
+                {"card": c}
+                for c in (
+                    "PM Active Projects",
+                    "PM Red Projects",
+                    "PM Amber Projects",
+                    "PM Overdue Tasks Count",
+                    "PM Blocked Tasks",
+                )
+            ],
+            "charts": [
+                {"chart": c, "width": "Half"}
+                for c in (
+                    "PM Projects By Health",
+                    "PM Tasks By Status",
+                    "PM Tasks By Priority",
+                    "PM Issues By Priority",
+                )
+            ],
+        }
+    )
+    # charts and cards are synced after after_install runs, so links cannot be validated yet
+    doc.flags.ignore_links = True
+    doc.insert(ignore_permissions=True)
