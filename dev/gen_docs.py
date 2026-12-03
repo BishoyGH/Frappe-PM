@@ -10,6 +10,7 @@ HEADER = (
     "(`python dev/gen_docs.py`).\n"
     "Row-level visibility is applied on top in `frappe_pm/permissions.py`: private projects and their "
     "tasks are visible only to members and to System Manager, PM Admin and Project Manager.\n"
+    "Notification preferences are personal: everyone except System Manager and PM Admin sees only their own record. "
     "Clients use the portal (`/pm-projects`) and never see Desk.\n\n"
 )
 
