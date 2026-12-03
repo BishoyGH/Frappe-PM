@@ -1,5 +1,5 @@
 from frappe.model.document import Document
 
 
-class PmRetrospective(Document):
+class PMRetrospective(Document):
     pass

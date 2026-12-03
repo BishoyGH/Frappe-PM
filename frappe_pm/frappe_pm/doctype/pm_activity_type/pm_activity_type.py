@@ -1,5 +1,5 @@
 from frappe.model.document import Document
 
 
-class PmActivityType(Document):
+class PMActivityType(Document):
     pass

@@ -1,5 +1,5 @@
 from frappe.model.document import Document
 
 
-class PmMeetingActionItem(Document):
+class PMMeetingActionItem(Document):
     pass

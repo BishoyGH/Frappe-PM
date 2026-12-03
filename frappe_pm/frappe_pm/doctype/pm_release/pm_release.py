@@ -1,5 +1,5 @@
 from frappe.model.document import Document
 
 
-class PmRelease(Document):
+class PMRelease(Document):
     pass

@@ -1,5 +1,5 @@
 from frappe.model.document import Document
 
 
-class PmSavedView(Document):
+class PMSavedView(Document):
     pass

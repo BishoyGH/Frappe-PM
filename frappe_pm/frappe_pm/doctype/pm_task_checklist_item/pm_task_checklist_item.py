@@ -1,5 +1,5 @@
 from frappe.model.document import Document
 
 
-class PmTaskChecklistItem(Document):
+class PMTaskChecklistItem(Document):
     pass

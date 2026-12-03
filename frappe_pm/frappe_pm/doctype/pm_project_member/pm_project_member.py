@@ -1,5 +1,5 @@
 from frappe.model.document import Document
 
 
-class PmProjectMember(Document):
+class PMProjectMember(Document):
     pass

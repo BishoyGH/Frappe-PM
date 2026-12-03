@@ -1,5 +1,5 @@
 from frappe.model.document import Document
 
 
-class PmTimeLog(Document):
+class PMTimeLog(Document):
     pass

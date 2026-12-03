@@ -1,5 +1,5 @@
 from frappe.model.document import Document
 
 
-class PmAnnouncement(Document):
+class PMAnnouncement(Document):
     pass

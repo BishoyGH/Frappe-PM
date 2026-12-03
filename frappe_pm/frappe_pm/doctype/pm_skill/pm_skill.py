@@ -1,5 +1,5 @@
 from frappe.model.document import Document
 
 
-class PmSkill(Document):
+class PMSkill(Document):
     pass

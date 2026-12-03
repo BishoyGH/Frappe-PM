@@ -1,5 +1,5 @@
 from frappe.model.document import Document
 
 
-class PmProjectTemplateTask(Document):
+class PMProjectTemplateTask(Document):
     pass
