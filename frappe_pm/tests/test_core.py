@@ -159,3 +159,39 @@ class TestApi(FrappeTestCase):
         p = make_project()
         make_task(p.name)
         self.assertEqual(project_overview(p.name)["project"], p.name)
+
+
+class TestSprintActions(FrappeTestCase):
+    def test_start_and_complete_with_carry_over(self):
+        from frappe_pm.api import complete_sprint, start_sprint
+
+        p = make_project(project_name="Sprint Project")
+
+        def sprint(name):
+            return frappe.get_doc(
+                {
+                    "doctype": "PM Sprint",
+                    "sprint_name": name,
+                    "project": p.name,
+                    "start_date": nowdate(),
+                    "end_date": add_days(nowdate(), 14),
+                }
+            ).insert()
+
+        s1, s2 = sprint("S1"), sprint("S2")
+        done = make_task(p.name, subject="Done", sprint=s1.name, status="Completed")
+        open_ = make_task(p.name, subject="Open", sprint=s1.name)
+        start_sprint(s1.name)
+        res = complete_sprint(s1.name, s2.name)
+        self.assertEqual(res["carried_over"], 1)
+        self.assertEqual(frappe.db.get_value("PM Task", open_.name, "sprint"), s2.name)
+        self.assertEqual(frappe.db.get_value("PM Task", done.name, "sprint"), s1.name)
+        self.assertEqual(frappe.db.get_value("PM Sprint", s1.name, "status"), "Completed")
+
+    def test_timer_logs_time(self):
+        from frappe_pm.api import start_timer, stop_timer
+
+        p = make_project(project_name="Timer Project")
+        t = make_task(p.name)
+        start_timer(t.name)
+        self.assertTrue(stop_timer())
