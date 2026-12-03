@@ -21,7 +21,9 @@ def execute(filters=None):
         by_project.setdefault(c.project, {})[c.status] = c.n
     names = {
         p.name: p.project_name
-        for p in frappe.get_all("PM Project", filters={"name": ["in", list(by_project) or [""]]}, fields=["name", "project_name"])
+        for p in frappe.get_all(
+            "PM Project", filters={"name": ["in", list(by_project) or [""]]}, fields=["name", "project_name"]
+        )
     }
     rows = []
     for project, statuses in by_project.items():
@@ -31,7 +33,13 @@ def execute(filters=None):
         rows.append(row)
     rows.sort(key=lambda r: -r["total"])
     columns = [
-        {"label": _("Project"), "fieldname": "project", "fieldtype": "Link", "options": "PM Project", "width": 140},
+        {
+            "label": _("Project"),
+            "fieldname": "project",
+            "fieldtype": "Link",
+            "options": "PM Project",
+            "width": 140,
+        },
         {"label": _("Name"), "fieldname": "project_name", "fieldtype": "Data", "width": 200},
     ]
     columns += [{"label": _(s), "fieldname": s, "fieldtype": "Int", "width": 100} for s in STATUSES]
