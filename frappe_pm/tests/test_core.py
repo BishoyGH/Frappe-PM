@@ -652,9 +652,13 @@ class TestWatchers(FrappeTestCase):
             {"doctype": "PM Notification Preference", "user": self.WATCHER, "notify_due_alerts": 0}
         ).insert()
         send_due_alerts()
-        self.assertFalse(
-            frappe.db.exists("Notification Log", {"for_user": self.WATCHER, "document_name": task.name})
+        # Frappe's own "assigned to you" log is expected; no overdue alert may be created
+        subjects = frappe.get_all(
+            "Notification Log",
+            filters={"for_user": self.WATCHER, "document_name": task.name},
+            pluck="subject",
         )
+        self.assertFalse([s for s in subjects if s.startswith("Overdue")])
 
     def test_preferences_default_on_and_created_once(self):
         frappe.set_user(self.WATCHER)
