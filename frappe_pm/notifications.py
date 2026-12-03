@@ -67,36 +67,39 @@ def deliver(user, subject, task, actor=None):
 
 
 def on_assignment(doc, method=None):
-    """ToDo created for a PM Task = assigned; a ToDo cancelled by someone else = removed (reassigned)."""
-    if doc.reference_type != "PM Task" or not doc.allocated_to:
+    """Frappe notifies a new assignee itself (see ``assignment_email``); a ToDo cancelled by someone else
+    means the person was removed from the task, which Frappe does not announce."""
+    if doc.reference_type != "PM Task" or not doc.allocated_to or doc.status != "Cancelled":
         return
     user, actor = doc.allocated_to, frappe.session.user
-    if user == actor or not wants(user, ASSIGNED):
-        return
-    if method == "after_insert" and doc.status == "Open":
-        verb = _("You were assigned {0}")
-    elif method == "on_update" and doc.status == "Cancelled" and doc.has_value_changed("status"):
-        verb = _("You were unassigned from {0}")
-    else:
+    if user == actor or not doc.has_value_changed("status") or not wants(user, ASSIGNED):
         return
     task = frappe.db.get_value("PM Task", doc.reference_name, ["name", "subject", "project"], as_dict=True)
     if task:
-        deliver(user, verb.format(task.subject), task, actor)
+        deliver(user, _("You were unassigned from {0}").format(task.subject), task, actor)
 
 
-def mention_prepare(doc, method=None):
-    """Runs before Frappe saves a mention: keep its built-in email off, ours follows the user's preference."""
-    if doc.type == "Mention" and doc.document_type == "PM Task":
+NATIVE = ("Mention", "Assignment")
+
+
+def native_log_prepare(doc, method=None):
+    """Runs before Frappe saves its own @mention or assignment notification: keep its email off,
+    ours follows the user's preference."""
+    if doc.type in NATIVE and doc.document_type == "PM Task":
         silence_native_email(doc.for_user)
 
 
-def mention_email(doc, method=None):
-    """Frappe already created the in-app @mention notification; add the preference-aware email."""
-    if doc.type != "Mention" or doc.document_type != "PM Task":
+def native_log_followup(doc, method=None):
+    """Frappe already created the in-app @mention / assignment notification; add the preference-aware
+    email, or drop an assignment notification the user opted out of."""
+    if doc.type not in NATIVE or doc.document_type != "PM Task":
         return
-    subject = frappe.utils.strip_html(doc.subject or "") or _("You were mentioned")
-    link = get_link_to_form("PM Task", doc.document_name)
-    send_email(doc.for_user, subject, doc.document_name, link)
+    if doc.type == "Assignment" and not wants(doc.for_user, ASSIGNED):
+        frappe.delete_doc("Notification Log", doc.name, ignore_permissions=True, force=True)
+        return
+    default = _("You were mentioned") if doc.type == "Mention" else _("You were assigned a task")
+    subject = frappe.utils.strip_html(doc.subject or "") or default
+    send_email(doc.for_user, subject, doc.document_name, get_link_to_form("PM Task", doc.document_name))
 
 
 def watchers(doctype, name):
