@@ -550,3 +550,116 @@ class TestDueAlerts(FrappeTestCase):
         self.assign(t)
         self.assertEqual(send_due_alerts(), 0)
         self.assertEqual(self.logs(t), [])
+
+
+class TestWatchers(FrappeTestCase):
+    WATCHER = "pm-watcher@example.com"
+
+    def setUp(self):
+        from frappe_pm import notifications as n
+
+        self.n = n
+        if not frappe.db.exists("User", self.WATCHER):
+            frappe.get_doc(
+                {
+                    "doctype": "User",
+                    "email": self.WATCHER,
+                    "first_name": "Watcher",
+                    "send_welcome_email": 0,
+                    "roles": [{"role": "Project Manager"}],
+                }
+            ).insert(ignore_permissions=True)
+        frappe.db.delete("Notification Log", {"for_user": self.WATCHER})
+        frappe.db.delete("PM Notification Preference", {"user": self.WATCHER})
+        frappe.db.delete("Document Follow", {"user": self.WATCHER})
+        self.task = make_task(make_project().name)
+
+    def watch(self, doctype="PM Task", name=None):
+        frappe.set_user(self.WATCHER)
+        self.addCleanup(frappe.set_user, "Administrator")
+        self.n.watch(doctype, name or self.task.name)
+        frappe.set_user("Administrator")
+
+    def logs(self):
+        return frappe.get_all(
+            "Notification Log",
+            filters={"for_user": self.WATCHER, "document_name": self.task.name},
+            pluck="subject",
+        )
+
+    def test_watch_and_unwatch(self):
+        self.watch()
+        self.assertTrue(self.n.is_watching("PM Task", self.task.name, self.WATCHER))
+        self.watch()  # idempotent
+        self.assertEqual(self.n.watchers("PM Task", self.task.name), [self.WATCHER])
+        frappe.set_user(self.WATCHER)
+        self.n.unwatch("PM Task", self.task.name)
+        frappe.set_user("Administrator")
+        self.assertFalse(self.n.is_watching("PM Task", self.task.name, self.WATCHER))
+
+    def test_only_tasks_and_projects(self):
+        with self.assertRaises(frappe.ValidationError):
+            self.n.watch("PM Sprint", "x")
+
+    def test_status_change_notifies_watcher(self):
+        self.watch()
+        self.task.status = "In Progress"
+        self.task.save()
+        self.assertEqual(len(self.logs()), 1)
+        self.assertIn("In Progress", self.logs()[0])
+
+    def test_actor_not_notified_about_own_change(self):
+        self.watch()
+        frappe.set_user(self.WATCHER)
+        task = frappe.get_doc("PM Task", self.task.name)
+        task.status = "In Progress"
+        task.save()
+        frappe.set_user("Administrator")
+        self.assertEqual(self.logs(), [])
+
+    def test_comment_notifies_watcher(self):
+        self.watch()
+        self.task.add_comment("Comment", "Looks good")
+        self.assertEqual(len(self.logs()), 1)
+        self.assertIn("comment", self.logs()[0].lower())
+
+    def test_project_watch_covers_tasks(self):
+        self.watch("PM Project", self.task.project)
+        self.task.add_comment("Comment", "hello")
+        self.assertEqual(len(self.logs()), 1)
+
+    def test_unwatched_gets_nothing(self):
+        self.task.add_comment("Comment", "hello")
+        self.assertEqual(self.logs(), [])
+
+    def test_opt_out_of_watched_changes(self):
+        self.watch()
+        frappe.get_doc(
+            {"doctype": "PM Notification Preference", "user": self.WATCHER, "notify_watched_changes": 0}
+        ).insert()
+        self.task.add_comment("Comment", "hello")
+        self.assertEqual(self.logs(), [])
+
+    def test_opt_out_of_due_alerts(self):
+        from frappe.desk.form import assign_to
+
+        from frappe_pm.tasks import send_due_alerts
+
+        frappe.db.set_single_value("PM Settings", {"overdue_alerts": 1, "due_soon_days": 2})
+        task = make_task(self.task.project, subject="Late", due_date=add_days(nowdate(), -1))
+        assign_to.add({"assign_to": [self.WATCHER], "doctype": "PM Task", "name": task.name})
+        frappe.get_doc(
+            {"doctype": "PM Notification Preference", "user": self.WATCHER, "notify_due_alerts": 0}
+        ).insert()
+        send_due_alerts()
+        self.assertFalse(
+            frappe.db.exists("Notification Log", {"for_user": self.WATCHER, "document_name": task.name})
+        )
+
+    def test_preferences_default_on_and_created_once(self):
+        frappe.set_user(self.WATCHER)
+        self.assertEqual(self.n.my_preferences(), self.WATCHER)
+        self.assertEqual(self.n.my_preferences(), self.WATCHER)
+        frappe.set_user("Administrator")
+        self.assertTrue(self.n.wants(self.WATCHER, self.n.WATCHED))
+        self.assertTrue(self.n.wants(self.WATCHER, self.n.ALERTS))

@@ -300,4 +300,22 @@ SPECS += [
             ("shared", "Shared With Team", "Check"),
         ],
     ),
+    dict(
+        name="PM Notification Preference",
+        autoname="field:user",
+        title="user",
+        track=False,
+        fields=[
+            ("user", "User", "Link", "User", "req,unique,list"),
+            ("notify_sb", "Notify me about", "Section Break"),
+            ("notify_due_alerts", "Overdue and due-soon alerts", "Check", None, "default=1,list"),
+            (
+                "notify_watched_changes",
+                "Changes to tasks and projects I watch",
+                "Check",
+                None,
+                "default=1,list",
+            ),
+        ],
+    ),
 ]

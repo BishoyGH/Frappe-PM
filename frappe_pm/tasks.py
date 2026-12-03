@@ -5,6 +5,8 @@ import json
 import frappe
 from frappe.utils import add_days, get_link_to_form, nowdate
 
+from frappe_pm.notifications import ALERTS, wants
+
 
 def daily():
     mark_overdue_tasks()
@@ -88,5 +90,7 @@ def send_due_alerts():
         else:
             subject = f"Due soon: {task.subject} is due {task.due_date}"
         for user in _assignees(task):
+            if not wants(user, ALERTS):
+                continue
             sent += bool(_notify(user, subject, task))
     return sent

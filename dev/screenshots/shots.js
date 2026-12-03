@@ -26,7 +26,6 @@ async function login(page, usr, pwd) {
     await page.waitForSelector(".page-container", { timeout: 20000 }).catch(() => console.log("no .page-container at", path));
     await page.waitForTimeout(2500);
     console.log(name, "url:", page.url());
-    console.log(await page.evaluate(() => JSON.stringify({ lang: window.frappe && frappe.boot && frappe.boot.lang, sd: window.frappe && frappe.boot && frappe.boot.sysdefaults, ul: window.frappe && frappe.boot && frappe.boot.user && frappe.boot.user.language, nav: navigator.language })).catch((e) => "eval failed " + e));
     await page.screenshot({ path: `${out}/${name}.png` });
   };
 
@@ -72,13 +71,10 @@ async function login(page, usr, pwd) {
   // notification bell (features 241/252): open the in-app dropdown with overdue/due-soon alerts
   await shot("16-notifications", "/app/frappe-pm");
   await page.evaluate(() => { window.scrollTo(0, 0); document.querySelectorAll("*").forEach((e) => e.scrollTop && (e.scrollTop = 0)); });
-  console.log("navbar:", await page.evaluate(() => JSON.stringify({ body: [...document.body.children].map((c) => c.tagName + "#" + c.id + "." + c.className).slice(0, 15), main: [...document.querySelector(".main-section").children].map((c) => c.tagName + "#" + c.id + "." + c.className + " h=" + c.offsetHeight + " html=" + c.innerHTML.replace(/\s+/g, " ").slice(0, 300)), hdr: (document.querySelector("header") || {}).outerHTML && document.querySelector("header").outerHTML.slice(0, 600), toolbar: !!(frappe.app && frappe.app.toolbar),  notif: !!document.querySelector(".notifications-icon, .dropdown-notifications"), boot: window.frappe && frappe.boot && Object.keys(frappe.boot).filter((k) => /nav|toolbar|desk/i.test(k)) })));
-  console.log("toolbar build:", await page.evaluate(() => {
-    try {
-      if (!document.querySelector(".notifications-icon")) { frappe.frappe_toolbar = new frappe.ui.toolbar.Toolbar(); }
-      return "ok hdr=" + document.querySelector("header").innerHTML.length + " ft=" + !!frappe.frappe_toolbar + " bell=" + !!document.querySelector(".notifications-icon");
-    } catch (e) { return "err " + String(e && e.stack || e).slice(0, 600); }
-  }));
+  await page.evaluate(() => {
+    // the desk toolbar is not always built when the workspace is opened directly
+    if (!document.querySelector(".notifications-icon")) frappe.frappe_toolbar = new frappe.ui.toolbar.Toolbar();
+  }).catch((e) => console.log("toolbar build failed", String(e).slice(0, 200)));
   await page.waitForTimeout(1500);
   const bell = page.locator(".dropdown-notifications .notifications-icon, .notifications-icon, .dropdown-notifications > a, .dropdown-notifications > button").first();
   await bell.click({ timeout: 8000, force: true }).catch(async (e) => {
@@ -88,6 +84,19 @@ async function login(page, usr, pwd) {
   await page.waitForSelector(".notifications-list .notification-item-tabs, .notification-list-body .notification-item, .dropdown-notifications .dropdown-menu.show", { timeout: 10000 }).catch(() => console.log("no notification items"));
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${out}/16-notifications.png` });
+  // task watchers + notification preferences (features 32, 252)
+  const watchedTask = await page.evaluate(async () => {
+    const r = await fetch('/api/resource/Document Follow?fields=["ref_docname"]&filters=[["ref_doctype","=","PM Task"]]&limit=1');
+    const d = (await r.json()).data;
+    return d.length ? d[0].ref_docname : null;
+  });
+  if (watchedTask) {
+    await shot("17-task-watching", `/app/pm-task/${watchedTask}`);
+    await page.waitForSelector("button:has-text('Watching')", { timeout: 10000 }).catch(() => console.log("no Watching button"));
+    await page.screenshot({ path: `${out}/17-task-watching.png` });
+  }
+  await page.evaluate(() => frappe.call("frappe_pm.notifications.my_preferences"));
+  await shot("18-notification-preferences", "/app/pm-notification-preference/Administrator");
   await shot("07-sprint-velocity", "/app/query-report/PM Sprint Velocity");
   await shot("11-my-day", "/app/query-report/PM My Day");
   await shot("12-time-summary", "/app/query-report/PM Time Summary");
