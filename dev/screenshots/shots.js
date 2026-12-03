@@ -46,6 +46,7 @@ async function login(page, usr, pwd) {
   });
   await shot("06-task-form", `/app/pm-task/${task}`);
   await shot("07-sprint-velocity", "/app/query-report/PM Sprint Velocity");
+  await shot("11-my-day", "/app/query-report/PM My Day");
   try {
     await page.goto(`${base}/app/query-report/PM Sprint Burndown`);
     await page.waitForFunction(

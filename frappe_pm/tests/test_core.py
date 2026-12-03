@@ -280,3 +280,22 @@ class TestBurndown(FrappeTestCase):
         self.assertEqual(rows[-1]["ideal"], 0)
         self.assertEqual(rows[0]["remaining"], 2)
         self.assertEqual(len(chart["data"]["datasets"]), 2)
+
+
+class TestMyDay(FrappeTestCase):
+    def test_buckets(self):
+        from frappe.desk.form import assign_to
+
+        from frappe_pm.frappe_pm.report.pm_my_day.pm_my_day import execute
+
+        p = make_project(project_name="MyDay Project")
+        for subject, due in (
+            ("late", add_days(nowdate(), -2)),
+            ("today", nowdate()),
+            ("far", add_days(nowdate(), 30)),
+        ):
+            t = make_task(p.name, subject=subject, due_date=due)
+            assign_to.add({"assign_to": ["Administrator"], "doctype": "PM Task", "name": t.name})
+        _cols, rows, _msg, _chart = execute()
+        mine = {r["subject"]: r["bucket"] for r in rows if r["project"] == p.name}
+        self.assertEqual(mine, {"late": "Overdue", "today": "Due Today"})
