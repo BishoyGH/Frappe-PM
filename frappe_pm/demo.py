@@ -139,6 +139,7 @@ def seed():
         frappe.get_doc(
             {"doctype": "PM Resource Profile", "user": "Administrator", "weekly_capacity_hours": 40}
         ).insert()
+    seed_permissions(project.name)
     frappe.db.commit()
     return {"project": project.name, "sprint": sprint.name}
 
@@ -188,3 +189,39 @@ def _skip_setup_wizard():
     frappe.db.sql("update `tabInstalled Application` set is_setup_complete = 1")
     frappe.db.commit()
     frappe.clear_cache()
+
+
+MEMBER = "member@example.com"
+
+
+def seed_permissions(shared_project):
+    """A Team Member who belongs to one project, plus a second project they must not see."""
+    if not frappe.db.exists("User", MEMBER):
+        user = frappe.get_doc(
+            {"doctype": "User", "email": MEMBER, "first_name": "Maya Member", "send_welcome_email": 0}
+        )
+        user.append("roles", {"role": "Team Member"})
+        user.insert(ignore_permissions=True)
+    from frappe.utils.password import update_password
+
+    update_password(MEMBER, "member-demo-pass")
+    mine = frappe.get_doc(
+        {
+            "doctype": "PM Project",
+            "project_name": "Mobile App",
+            "status": "Active",
+            "budget": 45000,
+            "members": [{"user": MEMBER}, {"user": "Administrator"}],
+        }
+    ).insert()
+    frappe.get_doc({"doctype": "PM Task", "subject": "Build login screen", "project": mine.name}).insert()
+    frappe.get_doc(
+        {
+            "doctype": "PM Project",
+            "project_name": "Confidential Acquisition",
+            "status": "Active",
+            "is_private": 1,
+            "budget": 250000,
+            "members": [{"user": "Administrator"}],
+        }
+    ).insert()

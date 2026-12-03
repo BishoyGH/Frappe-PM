@@ -33,15 +33,34 @@ portal_menu_items = [
     {"title": "My Projects", "route": "/pm-projects", "reference_doctype": "", "role": "PM Client"},
 ]
 
+_LINKED = [
+    "PM Task",
+    "PM Sprint",
+    "PM Milestone",
+    "PM Epic",
+    "PM Release",
+    "PM Issue",
+    "PM Risk",
+    "PM Change Request",
+    "PM Decision",
+    "PM Baseline",
+    "PM Stakeholder",
+    "PM Status Update",
+    "PM Meeting Note",
+    "PM Retrospective",
+    "PM Announcement",
+    "PM Project Budget",
+    "PM Resource Allocation",
+]
 permission_query_conditions = {
     "PM Project": "frappe_pm.permissions.project_query",
-    "PM Task": "frappe_pm.permissions.task_query",
     "PM Notification Preference": "frappe_pm.permissions.preference_query",
+    **{dt: "frappe_pm.permissions.query_" + dt.lower().replace(" ", "_") for dt in _LINKED},
 }
 has_permission = {
     "PM Project": "frappe_pm.permissions.has_project_permission",
-    "PM Task": "frappe_pm.permissions.has_task_permission",
     "PM Notification Preference": "frappe_pm.permissions.has_preference_permission",
+    **{dt: "frappe_pm.permissions.perm_" + dt.lower().replace(" ", "_") for dt in _LINKED},
 }
 
 scheduler_events = {

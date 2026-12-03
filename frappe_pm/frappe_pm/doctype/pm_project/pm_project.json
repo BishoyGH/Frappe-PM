@@ -210,7 +210,8 @@
    "fieldname": "budget",
    "fieldtype": "Currency",
    "label": "Budget",
-   "options": "currency"
+   "options": "currency",
+   "permlevel": 1
   },
   {
    "fieldname": "col4",
@@ -222,7 +223,8 @@
    "fieldtype": "Currency",
    "label": "Actual Cost",
    "options": "currency",
-   "read_only": 1
+   "read_only": 1,
+   "permlevel": 1
   },
   {
    "fieldname": "billing_type",
@@ -319,6 +321,27 @@
    "export": 1,
    "print": 1,
    "email": 1
+  },
+  {
+   "role": "PM Admin",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1,
+   "report": 1
+  },
+  {
+   "role": "Project Manager",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1,
+   "report": 1
+  },
+  {
+   "role": "System Manager",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1,
+   "report": 1
   }
  ],
  "sort_field": "modified",
