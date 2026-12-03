@@ -15,7 +15,7 @@ async function login(page, usr, pwd) {
 
 (async () => {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: "en-US" });
   const page = await ctx.newPage();
   page.on("console", (m) => m.type() === "error" && console.log("console error:", m.text().slice(0, 300)));
   page.on("pageerror", (e) => console.log("page error:", String(e.stack || e).slice(0, 700)));
@@ -47,7 +47,7 @@ async function login(page, usr, pwd) {
   await shot("06-task-form", `/app/pm-task/${task}`);
   await shot("07-sprint-velocity", "/app/query-report/PM Sprint Velocity");
 
-  const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+  const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, locale: "en-US" });
   const portal = await ctx2.newPage();
   await portal.goto(`${base}/login`);
   await portal.fill("#login_email", "client@example.com");
