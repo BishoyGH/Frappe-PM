@@ -25,6 +25,10 @@ fixtures = [
 
 doctype_js = {}
 
+website_route_rules = [
+    {"from_route": "/pm-projects", "to_route": "pm_projects"},
+]
+
 portal_menu_items = [
     {"title": "My Projects", "route": "/pm-projects", "reference_doctype": "", "role": "PM Client"},
 ]

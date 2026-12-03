@@ -1,0 +1,69 @@
+// Takes screenshots of the running app. Usage: node shots.js <base-url> <out-dir>
+const { chromium } = require("playwright");
+const fs = require("fs");
+
+const [base, out] = process.argv.slice(2);
+fs.mkdirSync(out, { recursive: true });
+
+async function login(page, usr, pwd) {
+  await page.goto(`${base}/login`);
+  await page.fill("#login_email", usr);
+  await page.fill("#login_password", pwd);
+  await page.click(".btn-login");
+  await page.waitForLoadState("networkidle");
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: "en-US" });
+  const page = await ctx.newPage();
+  page.on("console", (m) => m.type() === "error" && console.log("console error:", m.text().slice(0, 300)));
+  page.on("pageerror", (e) => console.log("page error:", String(e.stack || e).slice(0, 700)));
+  page.on("response", (r) => r.status() >= 400 && console.log("http", r.status(), r.url().slice(0, 160)));
+  const shot = async (name, path) => {
+    await page.goto(`${base}${path}`);
+    await page.waitForLoadState("networkidle");
+    await page.waitForSelector(".page-container", { timeout: 20000 }).catch(() => console.log("no .page-container at", path));
+    await page.waitForTimeout(2500);
+    console.log(name, "url:", page.url());
+    console.log(await page.evaluate(() => JSON.stringify({ lang: window.frappe && frappe.boot && frappe.boot.lang, sd: window.frappe && frappe.boot && frappe.boot.sysdefaults, ul: window.frappe && frappe.boot && frappe.boot.user && frappe.boot.user.language, nav: navigator.language })).catch((e) => "eval failed " + e));
+    await page.screenshot({ path: `${out}/${name}.png` });
+  };
+
+  await login(page, "Administrator", "admin");
+  await shot("01-workspace", "/app/frappe-pm");
+  await shot("02-task-list", "/app/pm-task/view/report");
+  await shot("03-kanban", "/app/pm-task/view/kanban");
+  await shot("04-gantt", "/app/pm-task/view/gantt");
+  const sprint = await page.evaluate(async () => {
+    const r = await fetch("/api/resource/PM Sprint?limit=1");
+    return (await r.json()).data[0].name;
+  });
+  await shot("05-sprint-form", `/app/pm-sprint/${sprint}`);
+  const task = await page.evaluate(async () => {
+    const r = await fetch("/api/resource/PM Task?limit=1&order_by=creation asc");
+    return (await r.json()).data[0].name;
+  });
+  await shot("06-task-form", `/app/pm-task/${task}`);
+  await shot("07-sprint-velocity", "/app/query-report/PM Sprint Velocity");
+
+  const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, locale: "en-US" });
+  const portal = await ctx2.newPage();
+  await portal.goto(`${base}/login`);
+  await portal.fill("#login_email", "client@example.com");
+  await portal.fill("#login_password", "client-demo-pass");
+  await portal.click(".btn-login");
+  await portal.waitForLoadState("networkidle");
+  await portal.goto(`${base}/pm-projects`);
+  await portal.waitForLoadState("networkidle");
+  await portal.screenshot({ path: `${out}/08-portal-projects.png` });
+  const link = portal.locator(".fui .tr a").first();
+  if (await link.count()) {
+    await link.click();
+    await portal.waitForLoadState("networkidle");
+    await portal.screenshot({ path: `${out}/09-portal-project.png`, fullPage: true });
+  } else {
+    console.log("portal: no project link found; url=" + portal.url());
+  }
+  await browser.close();
+})();
