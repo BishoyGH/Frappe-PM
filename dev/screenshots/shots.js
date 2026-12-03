@@ -17,10 +17,15 @@ async function login(page, usr, pwd) {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
   const page = await ctx.newPage();
+  page.on("console", (m) => m.type() === "error" && console.log("console error:", m.text().slice(0, 300)));
+  page.on("pageerror", (e) => console.log("page error:", String(e).slice(0, 300)));
+  page.on("response", (r) => r.status() >= 400 && console.log("http", r.status(), r.url().slice(0, 160)));
   const shot = async (name, path) => {
     await page.goto(`${base}${path}`);
     await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(1500);
+    await page.waitForSelector(".page-container", { timeout: 20000 }).catch(() => console.log("no .page-container at", path));
+    await page.waitForTimeout(2500);
+    console.log(name, "url:", page.url());
     await page.screenshot({ path: `${out}/${name}.png` });
   };
 
