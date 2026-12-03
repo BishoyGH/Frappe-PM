@@ -302,7 +302,7 @@ _8 done, 3 partial, 5 open of 16_
 - [~] **226** Configurable approval workflows (timesheets, CRs, budgets) `MVP` (#16/#17/#26) - workflows for tasks, timesheets, budgets; not change requests
 - [x] **227** Automation rules engine (trigger, condition, action) `P2` (#6)
 - [~] **228** Auto-assign rules (round-robin, by skill) `P2` (#6) - rule action Assign To only; no round-robin or by-skill
-- [x] **229** Frappe Assignment Rule presets `MVP` (#28)
+- [x] **229** Frappe Assignment Rule presets `MVP` (#31)
 - [x] **230** Auto-status change on dependency completion `P2` (#6)
 - [x] **231** Scheduled jobs (overdue checks, digest emails) `MVP` (#19)
 - [x] **232** Server scripts / client scripts customization hooks `MVP` (#7)
@@ -423,7 +423,7 @@ _9 done, 1 partial, 6 open of 16_
 - [~] **317** Feature toggles (enable sprints, budgets, portal) `P2` (#6) - settings toggles exist; not enforced
 - [x] **318** Data import/export tools `MVP` (#6 (native))
 - [x] **319** Demo data generator `P2` (#11)
-- [x] **320** Backup/restore guidance (bench) `MVP` (#28)
+- [x] **320** Backup/restore guidance (bench) `MVP` (#31)
 - [ ] **321** Health check page (scheduler, queue status) `P3`
 - [ ] **322** Multi-company support `P2`
 - [ ] **323** Multi-site/multi-tenant ready design `P2`
@@ -500,14 +500,14 @@ _12 done, 0 partial, 4 open of 16_
 - [x] **369** API tests `MVP` (#6)
 - [ ] **370** UI tests (Cypress/Playwright) `P2`
 - [x] **371** CI via GitHub Actions (tests, lint, build) `MVP` (#6/#9)
-- [x] **372** Pre-commit: ruff, eslint, prettier `MVP` (#28)
+- [x] **372** Pre-commit: ruff, eslint, prettier `MVP` (#31)
 - [ ] **373** Semgrep/security linting `P2`
 - [x] **374** Dependabot configuration `P3` (.github (#6))
 - [ ] **375** Dockerfile/compose for dev and prod `P2`
 - [x] **376** bench install-app instructions `MVP` (#6)
 - [ ] **377** Frappe Cloud marketplace readiness `P3`
-- [x] **378** Semantic versioning and CHANGELOG `MVP` (#28)
+- [x] **378** Semantic versioning and CHANGELOG `MVP` (#31)
 - [x] **379** Contributing and developer docs `MVP` (#9)
-- [x] **380** User manual and admin guide `MVP` (#28)
+- [x] **380** User manual and admin guide `MVP` (#31)
 - [x] **381** Migration patches between versions `MVP` (#6)
 - [x] **382** License and README `MVP` (#6)
