@@ -993,3 +993,15 @@ class TestReliability(FrappeTestCase):
         before = frappe.db.count("Error Log")
         self.assertIsNone(run_safely(boom))
         self.assertEqual(frappe.db.count("Error Log"), before + 1)
+
+
+class TestAssignmentRulePreset(FrappeTestCase):
+    def test_preset_is_created_disabled_and_idempotent(self):
+        from frappe_pm.install import ASSIGNMENT_RULE, create_assignment_rule_preset
+
+        create_assignment_rule_preset()
+        create_assignment_rule_preset()
+        rule = frappe.get_doc("Assignment Rule", ASSIGNMENT_RULE)
+        self.assertEqual(rule.document_type, "PM Task")
+        self.assertEqual(rule.rule, "Round Robin")
+        self.assertTrue(rule.disabled)

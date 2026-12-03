@@ -6,8 +6,8 @@ Source of truth for what is built. Feature numbers match [FEATURES.md](FEATURES.
 
 | Scope | Done | Partial | Open | Total | Progress |
 |---|---|---|---|---|---|
-| **All** | 181 | 32 | 169 | 382 | 52% |
-| MVP | 135 | 8 | 5 | 148 | 94% |
+| **All** | 186 | 30 | 166 | 382 | 53% |
+| MVP | 140 | 6 | 2 | 148 | 97% |
 | P2 | 38 | 19 | 61 | 118 | 40% |
 | P3 | 8 | 5 | 103 | 116 | 9% |
 
@@ -296,13 +296,13 @@ _12 done, 0 partial, 8 open of 20_
 
 ## 12. Workflow and automation
 
-_7 done, 3 partial, 6 open of 16_
+_8 done, 3 partial, 5 open of 16_
 
 - [x] **225** Frappe Workflow for task status transitions `MVP` (#16)
 - [~] **226** Configurable approval workflows (timesheets, CRs, budgets) `MVP` (#16/#17/#26) - workflows for tasks, timesheets, budgets; not change requests
 - [x] **227** Automation rules engine (trigger, condition, action) `P2` (#6)
 - [~] **228** Auto-assign rules (round-robin, by skill) `P2` (#6) - rule action Assign To only; no round-robin or by-skill
-- [ ] **229** Frappe Assignment Rule presets `MVP`
+- [x] **229** Frappe Assignment Rule presets `MVP` (#28)
 - [x] **230** Auto-status change on dependency completion `P2` (#6)
 - [x] **231** Scheduled jobs (overdue checks, digest emails) `MVP` (#19)
 - [x] **232** Server scripts / client scripts customization hooks `MVP` (#7)
@@ -412,7 +412,7 @@ _4 done, 0 partial, 6 open of 10_
 
 ## 18. Admin and settings
 
-_8 done, 1 partial, 7 open of 16_
+_9 done, 1 partial, 6 open of 16_
 
 - [x] **311** PM Settings single DocType (defaults, working days) `MVP` (#6)
 - [x] **312** Custom status/priority/type masters `MVP` (#6)
@@ -423,7 +423,7 @@ _8 done, 1 partial, 7 open of 16_
 - [~] **317** Feature toggles (enable sprints, budgets, portal) `P2` (#6) - settings toggles exist; not enforced
 - [x] **318** Data import/export tools `MVP` (#6 (native))
 - [x] **319** Demo data generator `P2` (#11)
-- [ ] **320** Backup/restore guidance (bench) `MVP`
+- [x] **320** Backup/restore guidance (bench) `MVP` (#28)
 - [ ] **321** Health check page (scheduler, queue status) `P3`
 - [ ] **322** Multi-company support `P2`
 - [ ] **323** Multi-site/multi-tenant ready design `P2`
@@ -493,21 +493,21 @@ _7 done, 1 partial, 2 open of 10_
 
 ## 23. Testing, quality, and deployment
 
-_9 done, 2 partial, 5 open of 16_
+_12 done, 0 partial, 4 open of 16_
 
 - [x] **367** Unit tests for core DocTypes (FrappeTestCase) `MVP` (#6)
 - [x] **368** Integration tests for workflows and permissions `MVP` (#6)
 - [x] **369** API tests `MVP` (#6)
 - [ ] **370** UI tests (Cypress/Playwright) `P2`
 - [x] **371** CI via GitHub Actions (tests, lint, build) `MVP` (#6/#9)
-- [~] **372** Pre-commit: ruff, eslint, prettier `MVP` (#6/CI) - ruff/prettier in CI; no pre-commit config
+- [x] **372** Pre-commit: ruff, eslint, prettier `MVP` (#28)
 - [ ] **373** Semgrep/security linting `P2`
 - [x] **374** Dependabot configuration `P3` (.github (#6))
 - [ ] **375** Dockerfile/compose for dev and prod `P2`
 - [x] **376** bench install-app instructions `MVP` (#6)
 - [ ] **377** Frappe Cloud marketplace readiness `P3`
-- [ ] **378** Semantic versioning and CHANGELOG `MVP`
+- [x] **378** Semantic versioning and CHANGELOG `MVP` (#28)
 - [x] **379** Contributing and developer docs `MVP` (#9)
-- [~] **380** User manual and admin guide `MVP` (#9) - API and permission docs only; no user/admin manual
+- [x] **380** User manual and admin guide `MVP` (#28)
 - [x] **381** Migration patches between versions `MVP` (#6)
 - [x] **382** License and README `MVP` (#6)
