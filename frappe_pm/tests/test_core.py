@@ -201,7 +201,7 @@ class TestPortal(FrappeTestCase):
     def test_client_sees_only_own_projects(self):
         from frappe_pm.portal import client_projects, project_detail, submit_request
 
-        email = "pm_client_Administrator"
+        email = "pm_client_test@example.com"
         if not frappe.db.exists("User", email):
             frappe.get_doc(
                 {"doctype": "User", "email": email, "first_name": "Client", "send_welcome_email": 0}
