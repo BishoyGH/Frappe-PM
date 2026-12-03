@@ -674,6 +674,9 @@ class TestEmailAndPreferenceAccess(TestWatchers):
 
     def setUp(self):
         super().setUp()
+        from frappe_pm.demo import ensure_outbound_email
+
+        ensure_outbound_email()
         if not frappe.db.exists("User", self.OTHER):
             frappe.get_doc(
                 {
