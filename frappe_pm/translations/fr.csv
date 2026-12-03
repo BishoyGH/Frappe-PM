@@ -37,3 +37,6 @@ Notify me about,Me notifier de
 Overdue and due-soon alerts,Alertes de retard et d'échéance proche
 Changes to tasks and projects I watch,Modifications des tâches et projets que je suis
 Also email me these notifications,M'envoyer aussi ces notifications par e-mail
+You were assigned {0},{0} vous a été assignée
+You were unassigned from {0},Vous avez été retiré de {0}
+Tasks assigned to or removed from me,Tâches qui me sont assignées ou retirées

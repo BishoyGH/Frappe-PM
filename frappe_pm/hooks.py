@@ -57,4 +57,11 @@ doc_events = {
         ],
     },
     "Comment": {"after_insert": "frappe_pm.notifications.on_comment"},
+    "ToDo": {
+        "on_update": "frappe_pm.notifications.on_assignment",
+    },
+    "Notification Log": {
+        "before_insert": "frappe_pm.notifications.native_log_prepare",
+        "after_insert": "frappe_pm.notifications.native_log_followup",
+    },
 }

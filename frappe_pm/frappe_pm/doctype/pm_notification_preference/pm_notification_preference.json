@@ -7,6 +7,7 @@
  "field_order": [
   "user",
   "notify_sb",
+  "notify_assignments",
   "notify_due_alerts",
   "notify_watched_changes",
   "email_notifications"
@@ -25,6 +26,13 @@
    "fieldname": "notify_sb",
    "fieldtype": "Section Break",
    "label": "Notify me about"
+  },
+  {
+   "fieldname": "notify_assignments",
+   "fieldtype": "Check",
+   "label": "Tasks assigned to or removed from me",
+   "default": "1",
+   "in_list_view": 1
   },
   {
    "fieldname": "notify_due_alerts",

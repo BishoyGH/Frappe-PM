@@ -308,6 +308,7 @@ SPECS += [
         fields=[
             ("user", "User", "Link", "User", "req,unique,list"),
             ("notify_sb", "Notify me about", "Section Break"),
+            ("notify_assignments", "Tasks assigned to or removed from me", "Check", None, "default=1,list"),
             ("notify_due_alerts", "Overdue and due-soon alerts", "Check", None, "default=1,list"),
             (
                 "notify_watched_changes",

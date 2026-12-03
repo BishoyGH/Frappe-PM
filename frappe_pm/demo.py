@@ -125,6 +125,34 @@ def seed():
     return {"project": project.name, "sprint": sprint.name}
 
 
+def seed_assignment_alerts():
+    """Seed the assignment and @mention alerts a teammate would send Administrator, so those alerts show in the bell."""
+    task = frappe.get_all("PM Task", fields=["name", "subject"], limit=1)[0]
+    frappe.get_doc(
+        {
+            "doctype": "Notification Log",
+            "type": "Assignment",
+            "for_user": "Administrator",
+            "from_user": CLIENT,
+            "subject": f"Acme Client assigned a new task {task.subject} to you",
+            "document_type": "PM Task",
+            "document_name": task.name,
+        }
+    ).insert(ignore_permissions=True)
+    frappe.get_doc(
+        {
+            "doctype": "Notification Log",
+            "type": "Mention",
+            "for_user": "Administrator",
+            "from_user": CLIENT,
+            "subject": f"Acme Client mentioned you in a comment on {task.subject}",
+            "document_type": "PM Task",
+            "document_name": task.name,
+        }
+    ).insert(ignore_permissions=True)
+    frappe.db.commit()
+
+
 def _skip_setup_wizard():
     """Mark every installed app as set up so Desk opens instead of the setup wizard."""
     frappe.db.set_single_value(
