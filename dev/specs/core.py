@@ -310,6 +310,7 @@ SPECS = [
             ("start_date", "Start Date", "Date", None, "req,list"),
             ("end_date", "End Date", "Date", None, "list"),
             ("status", "Status", "Select", "Draft\nSubmitted\nCancelled", "default=Draft,ro,list,filter"),
+            ("workflow_state", "Approval", "Link", "Workflow State", "ro,nocopy,aos,list,filter"),
             ("sb", "Time Logs", "Section Break"),
             ("time_logs", "Time Logs", "Table", "PM Time Log", "req"),
             ("sb2", "Totals", "Section Break"),

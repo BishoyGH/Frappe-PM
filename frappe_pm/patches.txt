@@ -1,1 +1,2 @@
 frappe_pm.patches.add_task_workflow
+frappe_pm.patches.add_timesheet_workflow
