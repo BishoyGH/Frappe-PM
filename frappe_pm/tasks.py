@@ -3,9 +3,9 @@
 import json
 
 import frappe
-from frappe.utils import add_days, get_link_to_form, nowdate
+from frappe.utils import add_days, nowdate
 
-from frappe_pm.notifications import ALERTS, wants
+from frappe_pm.notifications import ALERTS, deliver, wants
 
 
 def daily():
@@ -55,17 +55,7 @@ def _notify(user, subject, task):
     }
     if frappe.db.exists("Notification Log", filters):
         return False
-    frappe.get_doc(
-        {
-            "doctype": "Notification Log",
-            "type": "Alert",
-            "for_user": user,
-            "subject": subject,
-            "document_type": "PM Task",
-            "document_name": task.name,
-            "email_content": get_link_to_form("PM Task", task.name, task.subject),
-        }
-    ).insert(ignore_permissions=True)
+    deliver(user, subject, task)
     return True
 
 

@@ -10,6 +10,7 @@ from frappe import _
 from frappe.utils import get_link_to_form
 
 PREF = "PM Notification Preference"
+EMAIL = "email_notifications"
 ALERTS = "notify_due_alerts"
 WATCHED = "notify_watched_changes"
 
@@ -18,6 +19,43 @@ def wants(user, field):
     """True unless the user opted out of ``field`` (default is opted in)."""
     value = frappe.db.get_value(PREF, {"user": user}, field)
     return value is None or bool(value)
+
+
+def deliver(user, subject, task, actor=None):
+    """Create the in-app notification and, unless the user opted out, queue the matching email.
+
+    The email goes through ``frappe.sendmail`` (Email Queue). Frappe's own Notification Log email is
+    switched off for the user first so the same alert is never emailed twice.
+    """
+    if frappe.db.get_value("Notification Settings", user, "enable_email_notifications") != 0:
+        if not frappe.db.exists("Notification Settings", user):
+            frappe.get_doc({"doctype": "Notification Settings", "user": user}).insert(ignore_permissions=True)
+        frappe.db.set_value("Notification Settings", user, "enable_email_notifications", 0)
+    link = get_link_to_form("PM Task", task.name, task.subject)
+    frappe.get_doc(
+        {
+            "doctype": "Notification Log",
+            "type": "Alert",
+            "for_user": user,
+            "from_user": actor,
+            "subject": subject,
+            "document_type": "PM Task",
+            "document_name": task.name,
+            "email_content": link,
+        }
+    ).insert(ignore_permissions=True)
+    if wants(user, EMAIL):
+        try:
+            frappe.sendmail(
+                recipients=[user],
+                subject=subject,
+                message=f"<p>{frappe.utils.escape_html(subject)}</p><p>{link}</p>",
+                reference_doctype="PM Task",
+                reference_name=task.name,
+            )
+        except frappe.OutgoingEmailError:
+            # no outgoing Email Account configured yet; the in-app notification still exists
+            frappe.log_error(title="PM notification email not sent")
 
 
 def watchers(doctype, name):
@@ -94,18 +132,7 @@ def notify_watchers(task, subject, actor=None):
     for user in task_watchers(task.name, task.project):
         if user == actor or not wants(user, WATCHED):
             continue
-        frappe.get_doc(
-            {
-                "doctype": "Notification Log",
-                "type": "Alert",
-                "for_user": user,
-                "from_user": actor,
-                "subject": subject,
-                "document_type": "PM Task",
-                "document_name": task.name,
-                "email_content": get_link_to_form("PM Task", task.name, task.subject),
-            }
-        ).insert(ignore_permissions=True)
+        deliver(user, subject, task, actor)
         sent.append(user)
     return sent
 

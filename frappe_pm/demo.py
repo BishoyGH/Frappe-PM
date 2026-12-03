@@ -7,6 +7,26 @@ from frappe.utils import add_days, nowdate
 CLIENT = "client@example.com"
 
 
+def ensure_outbound_email():
+    """Demo sites have no mail server; add a default outgoing account so emails reach the Email Queue."""
+    if frappe.db.exists("Email Account", {"default_outgoing": 1}):
+        return
+    frappe.flags.in_patch = True  # skip the live SMTP connection check
+    frappe.get_doc(
+        {
+            "doctype": "Email Account",
+            "email_id": "notifications@example.com",
+            "email_account_name": "PM Demo Outbound",
+            "enable_outgoing": 1,
+            "default_outgoing": 1,
+            "smtp_server": "localhost",
+            "smtp_port": 25,
+            "always_use_account_email_id_as_sender": 1,
+        }
+    ).insert(ignore_permissions=True)
+    frappe.flags.in_patch = False
+
+
 def seed():
     frappe.set_user("Administrator")
     _skip_setup_wizard()

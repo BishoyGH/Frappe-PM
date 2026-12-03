@@ -86,6 +86,7 @@ jobs:
           cd ~/frappe-bench
           bench --site test_site set-config host_name http://localhost:8000
           bench build
+          bench --site test_site execute frappe_pm.demo.ensure_outbound_email
           bench --site test_site execute frappe_pm.demo.seed
           bench --site test_site execute frappe_pm.tasks.send_due_alerts
           (bench --site test_site serve --port 8000 > ~/serve.log 2>&1 &)

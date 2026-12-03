@@ -316,6 +316,7 @@ SPECS += [
                 None,
                 "default=1,list",
             ),
+            ("email_notifications", "Also email me these notifications", "Check", None, "default=1,list"),
         ],
     ),
 ]
