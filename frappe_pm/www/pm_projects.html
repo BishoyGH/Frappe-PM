@@ -10,12 +10,12 @@
   .fui a.back { color: var(--ink-3); font-size: 13px; text-decoration: none; }
   .fui a.back:hover { color: var(--ink-1); }
   .fui .list { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-  .fui .row { display: grid; grid-template-columns: 1fr 120px 120px; gap: 12px; align-items: center;
+  .fui .tr { display: grid; grid-template-columns: 1fr 120px 170px; gap: 12px; align-items: center;
               padding: 10px 14px; border-top: 1px solid var(--line); font-size: 13px; }
-  .fui .row:first-child { border-top: 0; }
-  .fui .row.head { background: #fafafa; color: var(--ink-3); font-size: 12px; font-weight: 500; }
-  .fui .row a { color: var(--ink-1); font-weight: 500; text-decoration: none; }
-  .fui .row a:hover { text-decoration: underline; }
+  .fui .tr:first-child { border-top: 0; }
+  .fui .tr.head { background: #fafafa; color: var(--ink-3); font-size: 12px; font-weight: 500; }
+  .fui .tr a { color: var(--ink-1); font-weight: 500; text-decoration: none; }
+  .fui .tr a:hover { text-decoration: underline; }
   .fui .badge { display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 8px; border-radius: 6px;
                 font-size: 12px; font-weight: 500; background: var(--surface); color: var(--ink-2); width: fit-content; }
   .fui .badge.blue { background: #e6f3ff; color: #0b6fd1; }
@@ -33,7 +33,7 @@
   .fui button.solid { height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--ink-1); color: #fff; font-size: 13px; font-weight: 500; cursor: pointer; }
   .fui button.solid:hover { background: #2e2e2e; }
   .fui .empty { padding: 28px 14px; text-align: center; color: var(--ink-3); font-size: 13px; }
-  @media (max-width: 600px) { .fui .row { grid-template-columns: 1fr 90px; } .fui .row > :nth-child(3) { display: none; } }
+  @media (max-width: 600px) { .fui .tr { grid-template-columns: 1fr 90px; } .fui .tr > :nth-child(3) { display: none; } }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
 {% endblock %}
@@ -51,17 +51,17 @@
 
     <h2>{{ _("Milestones") }}</h2>
     <div class="list">
-      <div class="row head"><span>{{ _("Milestone") }}</span><span>{{ _("Status") }}</span><span>{{ _("Due") }}</span></div>
+      <div class="tr head"><span>{{ _("Milestone") }}</span><span>{{ _("Status") }}</span><span>{{ _("Due") }}</span></div>
       {% for m in project.milestones %}
-      <div class="row"><span>{{ m.milestone_name }}</span><span><span class="badge {{ theme_of.get(m.status, 'gray') }}">{{ _(m.status) }}</span></span><span class="muted">{{ frappe.format_date(m.due_date) if m.due_date else "" }}</span></div>
+      <div class="tr"><span>{{ m.milestone_name }}</span><span><span class="badge {{ theme_of.get(m.status, 'gray') }}">{{ _(m.status) }}</span></span><span class="muted">{{ frappe.format_date(m.due_date) if m.due_date else "" }}</span></div>
       {% else %}<div class="empty">{{ _("No milestones yet") }}</div>{% endfor %}
     </div>
 
     <h2>{{ _("Tasks") }}</h2>
     <div class="list">
-      <div class="row head"><span>{{ _("Task") }}</span><span>{{ _("Status") }}</span><span>{{ _("Due") }}</span></div>
+      <div class="tr head"><span>{{ _("Task") }}</span><span>{{ _("Status") }}</span><span>{{ _("Due") }}</span></div>
       {% for t in project.tasks %}
-      <div class="row"><span>{{ t.subject }}</span><span><span class="badge {{ theme_of.get(t.status, 'gray') }}">{{ _(t.status) }}</span></span><span class="muted">{{ frappe.format_date(t.due_date) if t.due_date else "" }}</span></div>
+      <div class="tr"><span>{{ t.subject }}</span><span><span class="badge {{ theme_of.get(t.status, 'gray') }}">{{ _(t.status) }}</span></span><span class="muted">{{ frappe.format_date(t.due_date) if t.due_date else "" }}</span></div>
       {% else %}<div class="empty">{{ _("No tasks yet") }}</div>{% endfor %}
     </div>
 
@@ -90,9 +90,9 @@
     <h1>{{ _("My Projects") }}</h1>
     <p class="muted" style="margin-bottom: 16px">{{ _("Projects you are a member of") }}</p>
     <div class="list">
-      <div class="row head"><span>{{ _("Project") }}</span><span>{{ _("Status") }}</span><span>{{ _("Progress") }}</span></div>
+      <div class="tr head"><span>{{ _("Project") }}</span><span>{{ _("Status") }}</span><span>{{ _("Progress") }}</span></div>
       {% for p in projects %}
-      <div class="row"><a href="/pm-projects?name={{ p.name|urlencode }}">{{ p.project_name }}</a><span><span class="badge {{ theme_of.get(p.status, 'gray') }}">{{ _(p.status) }}</span></span><span class="muted">{{ p.percent_complete|int }}%</span></div>
+      <div class="tr"><a href="/pm-projects?name={{ p.name|urlencode }}">{{ p.project_name }}</a><span><span class="badge {{ theme_of.get(p.status, 'gray') }}">{{ _(p.status) }}</span></span><span class="muted">{{ p.percent_complete|int }}%</span></div>
       {% else %}<div class="empty">{{ _("You have no projects yet") }}</div>{% endfor %}
     </div>
   {% endif %}
