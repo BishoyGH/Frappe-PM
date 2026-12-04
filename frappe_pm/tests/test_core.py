@@ -1392,3 +1392,55 @@ class TestMilestoneProgressRiskReports(FrappeTestCase):
         self.assertEqual(doc.report, "PM Milestone Status")
         with self.assertRaises(frappe.ValidationError):
             schedule_report_email("ToDo", "a@example.com")
+
+
+class TestProfitabilityAndMilestoneBilling(FrappeTestCase):
+    def test_revenue_and_profit(self):
+        from frappe_pm.frappe_pm.report.pm_project_profitability.pm_project_profitability import (
+            compute_revenue,
+            profit_figures,
+        )
+
+        self.assertEqual(compute_revenue("Fixed Price", 1000, 5, 7), 1000)
+        self.assertEqual(compute_revenue("Milestone", 1000, 5, 7), 5)
+        self.assertEqual(compute_revenue("Time & Materials", 1000, 5, 7), 7)
+        self.assertEqual(compute_revenue("Non-billable", 1000, 5, 7), 0)
+        self.assertEqual(profit_figures(200, 150), (50, 25.0))
+        self.assertEqual(profit_figures(0, 150), (-150, None))
+
+    def test_billing_trigger_and_dependency(self):
+        from frappe_pm.frappe_pm.report.pm_project_profitability.pm_project_profitability import execute
+
+        p = make_project(project_name="Billing Project", billing_type="Milestone")
+        a = frappe.get_doc(
+            {"doctype": "PM Milestone", "milestone_name": "A", "project": p.name, "billing_amount": 500}
+        ).insert()
+        b = frappe.get_doc(
+            {"doctype": "PM Milestone", "milestone_name": "B", "project": p.name, "depends_on": a.name}
+        ).insert()
+        self.assertEqual(a.billing_status, "Not Billable")
+        b.status = "Completed"
+        with self.assertRaises(frappe.ValidationError):
+            b.save()
+        a.status = "Completed"
+        a.save()
+        self.assertEqual(a.billing_status, "Ready to Bill")
+        b.reload()
+        b.status = "Completed"
+        b.save()
+        a.reload()
+        a.billing_status = "Billed"
+        a.save()
+        self.assertEqual(a.billing_status, "Billed")
+        a.depends_on = b.name
+        with self.assertRaises(frappe.ValidationError):
+            a.save()
+        rows = execute({"project": p.name})[1]
+        self.assertEqual(rows[0]["revenue"], 500)
+
+    def test_dependency_cycle_helper(self):
+        from frappe_pm.frappe_pm.doctype.pm_milestone.pm_milestone import has_cycle
+
+        graph = {"B": "A", "C": "B"}
+        self.assertTrue(has_cycle("A", "C", graph.get))
+        self.assertFalse(has_cycle("D", "C", graph.get))

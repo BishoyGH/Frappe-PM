@@ -101,12 +101,14 @@ def seed():
             "due_date": add_days(nowdate(), 21),
         }
     ).insert()
-    for title, due, status in [
-        ("Kick-off", -20, "Completed"),
-        ("Content freeze", -3, "Pending"),
-        ("Launch", 40, "Pending"),
+    frappe.db.set_value("PM Project", project.name, {"billing_type": "Milestone", "actual_cost": 14500})
+    kickoff = None
+    for title, due, status, amount in [
+        ("Kick-off", -20, "Completed", 10000),
+        ("Content freeze", -3, "Pending", 15000),
+        ("Launch", 40, "Pending", 25000),
     ]:
-        frappe.get_doc(
+        ms = frappe.get_doc(
             {
                 "doctype": "PM Milestone",
                 "milestone_name": title,
@@ -114,8 +116,11 @@ def seed():
                 "due_date": add_days(nowdate(), due),
                 "status": status,
                 "completed_on": add_days(nowdate(), due) if status == "Completed" else None,
+                "billing_amount": amount,
+                "depends_on": kickoff,
             }
         ).insert()
+        kickoff = kickoff or ms.name
     frappe.get_doc(
         {
             "doctype": "PM Risk",

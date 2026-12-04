@@ -319,5 +319,15 @@ async function login(page, usr, pwd) {
   } catch (e) {
     console.log("report screenshots failed:", String(e).slice(0, 400));
   }
+  // profitability, milestone billing and dependencies (features 157, 159, 175)
+  try {
+    await shot("51-project-profitability-report", "/app/query-report/PM Project Profitability");
+    await shot("52-milestone-billing-list", "/app/pm-milestone?project=" + encodeURIComponent(await page.evaluate(async () => {
+      const r = await fetch('/api/resource/PM Milestone?fields=["project"]&limit_page_length=1&order_by=creation asc');
+      return (await r.json()).data[0].project;
+    })));
+  } catch (e) {
+    console.log("profitability screenshots failed:", String(e).slice(0, 400));
+  }
   await browser.close();
 })();

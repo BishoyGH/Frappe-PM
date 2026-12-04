@@ -6,14 +6,14 @@ Source of truth for what is built. Feature numbers match [FEATURES.md](FEATURES.
 
 | Scope | Done | Partial | Open | Total | Progress |
 |---|---|---|---|---|---|
-| **All** | 209 | 21 | 152 | 382 | 57% |
+| **All** | 212 | 21 | 149 | 382 | 58% |
 | MVP | 148 | 0 | 0 | 148 | 100% |
-| P2 | 52 | 16 | 50 | 118 | 51% |
-| P3 | 9 | 5 | 102 | 116 | 10% |
+| P2 | 54 | 16 | 48 | 118 | 52% |
+| P3 | 10 | 5 | 101 | 116 | 11% |
 
 Progress counts a partial feature as half.
 
-Legend: `[x]` done, `[~]` partial (some of the feature exists, note says what is missing), `[ ]` open. PR numbers refer to merged pull requests; `native` means provided by Frappe itself and verified present, with no app code needed. Audited against `main`; last updated by PR #37.
+Legend: `[x]` done, `[~]` partial (some of the feature exists, note says what is missing), `[ ]` open. PR numbers refer to merged pull requests; `native` means provided by Frappe itself and verified present, with no app code needed. Audited against `main`; last updated by PR #38.
 
 ## 1. Projects
 
@@ -197,7 +197,7 @@ _7 done, 1 partial, 7 open of 15_
 
 ## 7. Budget, cost, and finance
 
-_6 done, 1 partial, 8 open of 15_
+_8 done, 1 partial, 6 open of 15_
 
 - [x] **151** Project budget DocType (by category) `P2` (#6)
 - [x] **152** Budget vs actual tracking `P2` (#25)
@@ -205,9 +205,9 @@ _6 done, 1 partial, 8 open of 15_
 - [ ] **154** Expense claims linked to project `P2`
 - [ ] **155** Purchase/vendor cost linking (ERPNext optional) `P3`
 - [x] **156** Billing types (fixed price, T&M, milestone) `P2` (#6)
-- [ ] **157** Milestone billing triggers `P3`
+- [x] **157** Milestone billing triggers `P3` (#38)
 - [ ] **158** Invoice generation from billable time `P3`
-- [ ] **159** Profitability report per project `P2`
+- [x] **159** Profitability report per project `P2` (#38)
 - [x] **160** Budget alerts at thresholds `P2` (#26)
 - [~] **161** Multi-currency support `P3` (#6) - currency field only
 - [ ] **162** Forecast at completion (EAC) calculation `P3`
@@ -217,7 +217,7 @@ _6 done, 1 partial, 8 open of 15_
 
 ## 8. Planning and scheduling
 
-_1 done, 1 partial, 9 open of 11_
+_2 done, 1 partial, 8 open of 11_
 
 - [ ] **166** Auto-scheduling by dependencies `P2`
 - [x] **167** Working-day aware date calculation `MVP` (#6)
@@ -228,7 +228,7 @@ _1 done, 1 partial, 9 open of 11_
 - [ ] **172** Rescheduling cascade with preview `P3`
 - [ ] **173** Deadline risk prediction (heuristic) `P3`
 - [ ] **174** Baseline vs actual schedule comparison `P3`
-- [ ] **175** Milestone dependency tracking `P2`
+- [x] **175** Milestone dependency tracking `P2` (#38)
 - [ ] **176** What-if scenario cloning `P3`
 
 ## 9. Collaboration and communication

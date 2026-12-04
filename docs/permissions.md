@@ -48,5 +48,5 @@ Only System Manager, PM Admin and Project Manager can read or edit these fields:
 
 | DocType | Fields |
 |---|---|
-| PM Project | Budget, Actual Cost |
+| PM Project | Budget, Actual Cost, Contract Value |
 | PM Resource Profile | Billing Rate, Costing Rate |

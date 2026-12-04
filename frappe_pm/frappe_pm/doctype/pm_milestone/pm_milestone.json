@@ -11,7 +11,11 @@
   "status",
   "due_date",
   "completed_on",
-  "description"
+  "description",
+  "sb_billing",
+  "depends_on",
+  "billing_amount",
+  "billing_status"
  ],
  "fields": [
   {
@@ -62,6 +66,33 @@
    "fieldname": "description",
    "fieldtype": "Small Text",
    "label": "Description"
+  },
+  {
+   "fieldname": "sb_billing",
+   "fieldtype": "Section Break",
+   "label": "Dependency and Billing"
+  },
+  {
+   "fieldname": "depends_on",
+   "fieldtype": "Link",
+   "label": "Depends On",
+   "options": "PM Milestone",
+   "description": "Cannot be completed until this milestone is completed"
+  },
+  {
+   "fieldname": "billing_amount",
+   "fieldtype": "Currency",
+   "label": "Billing Amount",
+   "description": "Invoiced when this milestone completes"
+  },
+  {
+   "fieldname": "billing_status",
+   "fieldtype": "Select",
+   "label": "Billing Status",
+   "options": "Not Billable\nReady to Bill\nBilled",
+   "default": "Not Billable",
+   "in_list_view": 1,
+   "in_standard_filter": 1
   }
  ],
  "index_web_pages_for_search": 0,
