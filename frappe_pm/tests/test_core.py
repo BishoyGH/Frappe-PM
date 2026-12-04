@@ -1328,3 +1328,67 @@ class TestProjectDepth(FrappeTestCase):
         b.reload()
         b.archive()
         self.assertEqual(program_rollup(prog.name)["projects"], 1)
+
+
+class TestMilestoneProgressRiskReports(FrappeTestCase):
+    def test_milestone_state(self):
+        from frappe_pm.frappe_pm.report.pm_milestone_status.pm_milestone_status import milestone_state as ms
+
+        self.assertEqual(ms("Pending", "2026-01-01", today="2026-02-01"), "Overdue")
+        self.assertEqual(ms("Pending", "2026-02-05", today="2026-02-01"), "Due Soon")
+        self.assertEqual(ms("Pending", "2026-03-01", today="2026-02-01"), "Upcoming")
+        self.assertEqual(ms("Completed", "2026-01-01", "2026-01-05"), "Late")
+        self.assertEqual(ms("Completed", "2026-01-05", "2026-01-01"), "Completed")
+
+    def test_planned_percent(self):
+        from frappe_pm.frappe_pm.report.pm_project_progress.pm_project_progress import planned_percent as pp
+
+        self.assertEqual(pp("2026-01-01", "2026-01-11", today="2026-01-06"), 50.0)
+        self.assertEqual(pp("2026-01-01", "2026-01-11", today="2025-12-01"), 0.0)
+        self.assertEqual(pp("2026-01-01", "2026-01-11", today="2026-03-01"), 100.0)
+        self.assertEqual(pp(None, None), 0.0)
+
+    def test_reports_run(self):
+        from frappe_pm.frappe_pm.report.pm_milestone_status.pm_milestone_status import execute as ms
+        from frappe_pm.frappe_pm.report.pm_project_progress.pm_project_progress import execute as pr
+        from frappe_pm.frappe_pm.report.pm_risk_issue_summary.pm_risk_issue_summary import execute as ri
+
+        p = make_project(project_name="Report Project")
+        frappe.get_doc(
+            {
+                "doctype": "PM Milestone",
+                "milestone_name": "Alpha",
+                "project": p.name,
+                "due_date": "2020-01-01",
+            }
+        ).insert()
+        frappe.get_doc(
+            {
+                "doctype": "PM Risk",
+                "title": "Vendor",
+                "project": p.name,
+                "probability": "High",
+                "impact": "High",
+            }
+        ).insert()
+        frappe.get_doc(
+            {"doctype": "PM Issue", "title": "Bug", "project": p.name, "priority": "Urgent"}
+        ).insert()
+        _c, rows, _m, _ch = ms({"project": p.name})
+        self.assertEqual(rows[0]["state"], "Overdue")
+        rows = pr({"project": p.name})[1]
+        self.assertEqual(rows[0]["name"], p.name)
+        r = ri({"project": p.name})[1][0]
+        self.assertEqual(
+            (r["open_risks"], r["high_risks"], r["open_issues"], r["urgent_issues"]), (1, 1, 1, 1)
+        )
+
+    def test_schedule_report_email(self):
+        from frappe_pm.api import schedule_report_email
+
+        name = schedule_report_email("PM Milestone Status", "a@example.com,b@example.com", "Weekly")
+        doc = frappe.get_doc("Auto Email Report", name)
+        self.assertEqual(doc.frequency, "Weekly")
+        self.assertEqual(doc.report, "PM Milestone Status")
+        with self.assertRaises(frappe.ValidationError):
+            schedule_report_email("ToDo", "a@example.com")

@@ -6,14 +6,14 @@ Source of truth for what is built. Feature numbers match [FEATURES.md](FEATURES.
 
 | Scope | Done | Partial | Open | Total | Progress |
 |---|---|---|---|---|---|
-| **All** | 205 | 21 | 156 | 382 | 56% |
+| **All** | 209 | 21 | 152 | 382 | 57% |
 | MVP | 148 | 0 | 0 | 148 | 100% |
-| P2 | 49 | 16 | 53 | 118 | 48% |
-| P3 | 8 | 5 | 103 | 116 | 9% |
+| P2 | 52 | 16 | 50 | 118 | 51% |
+| P3 | 9 | 5 | 102 | 116 | 10% |
 
 Progress counts a partial feature as half.
 
-Legend: `[x]` done, `[~]` partial (some of the feature exists, note says what is missing), `[ ]` open. PR numbers refer to merged pull requests; `native` means provided by Frappe itself and verified present, with no app code needed. Audited against `main`; last updated by PR #36.
+Legend: `[x]` done, `[~]` partial (some of the feature exists, note says what is missing), `[ ]` open. PR numbers refer to merged pull requests; `native` means provided by Frappe itself and verified present, with no app code needed. Audited against `main`; last updated by PR #37.
 
 ## 1. Projects
 
@@ -333,23 +333,22 @@ _6 done, 0 partial, 6 open of 12_
 - [x] **252** Notification when watched task changes `MVP` (#21)
 
 ## 14. Reports and analytics
-_12 done, 1 partial, 8 open of 21_
-_11 done, 2 partial, 8 open of 21_
+_16 done, 1 partial, 4 open of 21_
 
 - [x] **253** Project summary script report `MVP` (#6)
 - [x] **254** Task status distribution report `MVP` (#24)
 - [x] **255** Overdue tasks report `MVP` (#6)
 - [x] **256** Workload by user report `MVP` (#6)
-- [ ] **257** Milestone status report `P2`
-- [ ] **258** Project progress report (planned vs actual) `P2`
+- [x] **257** Milestone status report `P2` (this PR)
+- [x] **258** Project progress report (planned vs actual) `P2` (this PR)
 - [x] **259** Burndown/velocity dashboards `MVP` (#10/#13)
 - [x] **260** Timesheet utilization report `P2` (#25)
 - [x] **261** Budget variance report `P2` (#25)
-- [ ] **262** Risk and issue summary report `P3`
+- [x] **262** Risk and issue summary report `P3` (this PR)
 - [x] **263** Portfolio dashboard across projects `P2` (#24, this PR)
 - [x] **264** Custom dashboard charts (Frappe Dashboard Chart) `MVP` (#6)
 - [x] **265** Query reports with user-editable filters `MVP` (#6)
-- [ ] **266** Scheduled report emails (Auto Email Report) `P2`
+- [x] **266** Scheduled report emails (Auto Email Report) `P2` (this PR)
 - [x] **267** Report export to PDF/Excel `MVP` (#6 (native))
 - [ ] **268** Period-over-period comparison `P3`
 - [~] **269** Executive summary dashboard `P2` (#24) - project health dashboard; no executive summary

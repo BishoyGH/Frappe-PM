@@ -101,6 +101,47 @@ def seed():
             "due_date": add_days(nowdate(), 21),
         }
     ).insert()
+    for title, due, status in [
+        ("Kick-off", -20, "Completed"),
+        ("Content freeze", -3, "Pending"),
+        ("Launch", 40, "Pending"),
+    ]:
+        frappe.get_doc(
+            {
+                "doctype": "PM Milestone",
+                "milestone_name": title,
+                "project": project.name,
+                "due_date": add_days(nowdate(), due),
+                "status": status,
+                "completed_on": add_days(nowdate(), due) if status == "Completed" else None,
+            }
+        ).insert()
+    frappe.get_doc(
+        {
+            "doctype": "PM Risk",
+            "title": "Vendor delay",
+            "project": project.name,
+            "probability": "High",
+            "impact": "Critical",
+        }
+    ).insert()
+    frappe.get_doc(
+        {
+            "doctype": "PM Risk",
+            "title": "Scope creep",
+            "project": project.name,
+            "probability": "Medium",
+            "impact": "Medium",
+        }
+    ).insert()
+    frappe.get_doc(
+        {
+            "doctype": "PM Issue",
+            "title": "Checkout fails on Safari",
+            "project": project.name,
+            "priority": "Urgent",
+        }
+    ).insert()
     task_names = {}
     priorities = {
         "Create wireframes": "Low",

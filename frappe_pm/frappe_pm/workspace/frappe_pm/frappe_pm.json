@@ -267,6 +267,30 @@
   },
   {
    "type": "Link",
+   "label": "PM Milestone Status",
+   "link_to": "PM Milestone Status",
+   "link_type": "Report",
+   "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "PM Project Progress",
+   "link_to": "PM Project Progress",
+   "link_type": "Report",
+   "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "PM Risk Issue Summary",
+   "link_to": "PM Risk Issue Summary",
+   "link_type": "Report",
+   "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
    "label": "PM Task Status Distribution",
    "link_to": "PM Task Status Distribution",
    "link_type": "Report",
