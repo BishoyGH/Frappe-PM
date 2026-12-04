@@ -20,6 +20,7 @@
   "rgt",
   "old_parent",
   "epic",
+  "release",
   "sprint",
   "milestone",
   "sb_dates",
@@ -163,6 +164,12 @@
    "fieldtype": "Link",
    "label": "Epic",
    "options": "PM Epic"
+  },
+  {
+   "fieldname": "release",
+   "fieldtype": "Link",
+   "label": "Release",
+   "options": "PM Release"
   },
   {
    "fieldname": "sprint",

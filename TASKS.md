@@ -6,14 +6,14 @@ Source of truth for what is built. Feature numbers match [FEATURES.md](FEATURES.
 
 | Scope | Done | Partial | Open | Total | Progress |
 |---|---|---|---|---|---|
-| **All** | 231 | 22 | 129 | 382 | 63% |
+| **All** | 234 | 23 | 125 | 382 | 64% |
 | MVP | 148 | 0 | 0 | 148 | 100% |
-| P2 | 63 | 16 | 39 | 118 | 60% |
-| P3 | 20 | 6 | 90 | 116 | 20% |
+| P2 | 64 | 16 | 38 | 118 | 61% |
+| P3 | 22 | 7 | 87 | 116 | 22% |
 
 Progress counts a partial feature as half.
 
-Legend: `[x]` done, `[~]` partial (some of the feature exists, note says what is missing), `[ ]` open. PR numbers refer to merged pull requests; `native` means provided by Frappe itself and verified present, with no app code needed. Audited against `main`; last updated by the invoice PR.
+Legend: `[x]` done, `[~]` partial (some of the feature exists, note says what is missing), `[ ]` open. PR numbers refer to merged pull requests; `native` means provided by Frappe itself and verified present, with no app code needed. Audited against `main`; last updated by the roadmap and flow metrics PR.
 
 ## 1. Projects
 
@@ -92,7 +92,7 @@ _32 done, 2 partial, 6 open of 40_
 
 ## 3. Agile: backlog, sprints, boards
 
-_20 done, 2 partial, 8 open of 30_
+_22 done, 3 partial, 5 open of 30_
 
 - [x] **66** Product backlog list with prioritization `MVP` (#30)
 - [x] **67** Epic DocType with child stories rollup `P2` (#6)
@@ -109,12 +109,12 @@ _20 done, 2 partial, 8 open of 30_
 - [x] **78** Custom Kanban columns mapped to statuses `MVP` (#12)
 - [x] **79** Drag-and-drop card moves with status update `MVP` (#12)
 - [x] **80** WIP limits per column `P2` (#48)
-- [ ] **81** Swimlanes by assignee/epic/priority `P3`
+- [~] **81** Swimlanes by assignee/epic/priority `P3` (#49) - PM Board Swimlanes report (lane x status counts); the Kanban board itself has no swimlane rows
 - [x] **82** Board filters and quick search `MVP` (#12)
 - [ ] **83** Card cover colors and badges `P3`
 - [x] **84** Scrum board (sprint-scoped) `MVP` (#30)
-- [ ] **85** Cumulative flow diagram `P3`
-- [ ] **86** Cycle time and lead time reports `P3`
+- [x] **85** Cumulative flow diagram `P3` (#49)
+- [x] **86** Cycle time and lead time reports `P3` (#49)
 - [ ] **87** Definition of Done checklist `P3`
 - [x] **88** Release/version DocType (fix version) `P2` (#6)
 - [~] **89** Release notes generation `P3` (#6) - release_notes field; no generation
@@ -127,7 +127,7 @@ _20 done, 2 partial, 8 open of 30_
 
 ## 4. Views and visualization
 
-_11 done, 3 partial, 6 open of 20_
+_12 done, 3 partial, 5 open of 20_
 
 - [x] **96** List view with saved filters `MVP` (#6)
 - [x] **97** Report view with column picker `MVP` (#6)
@@ -136,7 +136,7 @@ _11 done, 3 partial, 6 open of 20_
 - [x] **100** Gantt drag to reschedule `P2` (#12)
 - [ ] **101** Gantt critical path highlighting `P3`
 - [ ] **102** Gantt baseline overlay `P3`
-- [ ] **103** Timeline/roadmap view by epic and release `P2`
+- [x] **103** Timeline/roadmap view by epic and release `P2` (#49)
 - [x] **104** Tree view of project/task hierarchy `MVP` (#6)
 - [x] **105** Group-by sidebar counts (assignee, status, tag) `MVP` (#6 (native))
 - [x] **106** Dashboard view with charts `MVP` (#24)

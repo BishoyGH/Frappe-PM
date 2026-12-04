@@ -337,6 +337,38 @@
   },
   {
    "type": "Link",
+   "label": "PM Roadmap",
+   "link_to": "PM Roadmap",
+   "link_type": "Report",
+   "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "PM Board Swimlanes",
+   "link_to": "PM Board Swimlanes",
+   "link_type": "Report",
+   "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "PM Cumulative Flow",
+   "link_to": "PM Cumulative Flow",
+   "link_type": "Report",
+   "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "PM Cycle Time",
+   "link_to": "PM Cycle Time",
+   "link_type": "Report",
+   "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
    "label": "PM Throughput Trend",
    "link_to": "PM Throughput Trend",
    "link_type": "Report",
