@@ -1217,9 +1217,12 @@ class TestTaskDepth(FrappeTestCase):
         t = make_task(p.name)
         t.status = "Completed"
         t.save()
+        t.reload()
         t.status = "Open"
         with self.assertRaises(frappe.ValidationError):
             t.save()
+        t.reload()
+        t.status = "Open"
         t.reopen_reason = "Missed a case"
         t.save()
         self.assertEqual(t.status, "Open")
