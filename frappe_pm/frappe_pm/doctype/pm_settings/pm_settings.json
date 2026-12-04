@@ -23,6 +23,12 @@
   "timesheet_sb",
   "lock_timesheets_after_days",
   "allow_overlapping_time",
+  "erpnext_sb",
+  "enable_erpnext",
+  "erpnext_company",
+  "erpnext_time_item",
+  "erpnext_expense_item",
+  "erpnext_supplier",
   "security_sb",
   "restrict_to_member_projects"
  ],
@@ -132,6 +138,44 @@
    "fieldtype": "Check",
    "label": "Allow Overlapping Time Logs",
    "default": "0"
+  },
+  {
+   "fieldname": "erpnext_sb",
+   "fieldtype": "Section Break",
+   "label": "ERPNext Integration"
+  },
+  {
+   "fieldname": "enable_erpnext",
+   "fieldtype": "Check",
+   "label": "Enable ERPNext Integration",
+   "default": "0",
+   "description": "Only takes effect when the ERPNext app is installed on this site"
+  },
+  {
+   "fieldname": "erpnext_company",
+   "fieldtype": "Data",
+   "label": "Company",
+   "depends_on": "eval:doc.enable_erpnext"
+  },
+  {
+   "fieldname": "erpnext_time_item",
+   "fieldtype": "Data",
+   "label": "Item for Billable Time",
+   "depends_on": "eval:doc.enable_erpnext",
+   "description": "ERPNext Item code used on sales invoice lines"
+  },
+  {
+   "fieldname": "erpnext_expense_item",
+   "fieldtype": "Data",
+   "label": "Item for Expenses",
+   "depends_on": "eval:doc.enable_erpnext",
+   "description": "ERPNext Item code used on purchase invoice lines"
+  },
+  {
+   "fieldname": "erpnext_supplier",
+   "fieldtype": "Data",
+   "label": "Default Expense Supplier",
+   "depends_on": "eval:doc.enable_erpnext"
   },
   {
    "fieldname": "security_sb",

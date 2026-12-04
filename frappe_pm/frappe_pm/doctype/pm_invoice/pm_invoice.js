@@ -9,6 +9,18 @@ frappe.ui.form.on("PM Invoice", {
 		if (["Draft", "Issued"].includes(frm.doc.status) && !frm.is_new()) {
 			frm.add_custom_button(__("Cancel Invoice"), () => frm.set_value("status", "Cancelled").then(() => frm.save()), __("Status"));
 		}
+		frappe_pm_erpnext(() => {
+			if (["Issued", "Paid"].includes(frm.doc.status) && !frm.doc.sales_invoice) {
+				frm.add_custom_button(__("Create ERPNext Sales Invoice"), () =>
+					frappe.xcall("frappe_pm.erpnext.create_sales_invoice", { invoice: frm.doc.name }).then((name) => {
+						frappe.show_alert({ message: __("Created Sales Invoice {0}", [name]), indicator: "green" });
+						frm.reload_doc();
+					}), __("ERPNext"));
+			}
+			if (frm.doc.sales_invoice) {
+				frm.add_custom_button(__("Open Sales Invoice"), () => frappe.set_route("Form", "Sales Invoice", frm.doc.sales_invoice), __("ERPNext"));
+			}
+		});
 		if (frm.doc.status === "Paid") frm.dashboard.set_headline_alert(__("Paid"), "green");
 	},
 	fetch_time(frm) {
@@ -26,3 +38,8 @@ frappe.ui.form.on("PM Invoice", {
 		});
 	},
 });
+
+// Runs cb only when the ERPNext app is installed and enabled; silently does nothing otherwise.
+function frappe_pm_erpnext(cb) {
+	frappe.xcall("frappe_pm.erpnext.get_status").then((st) => st.enabled && cb()).catch(() => {});
+}
