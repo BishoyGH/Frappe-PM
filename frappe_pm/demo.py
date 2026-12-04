@@ -222,6 +222,7 @@ def seed():
         }
     ).insert()
     apply_workflow(budget, "Submit for Approval")
+    seed_expenses_and_cost_metrics(project.name)
     if not frappe.db.exists("PM Resource Profile", {"user": "Administrator"}):
         frappe.get_doc(
             {"doctype": "PM Resource Profile", "user": "Administrator", "weekly_capacity_hours": 40}
@@ -435,3 +436,31 @@ def seed_program(shared_project):
         frappe.get_doc("PM Project", mobile).save()
     frappe.get_doc("PM Project", shared_project).save()
     return program.name
+
+
+def seed_expenses_and_cost_metrics(project):
+    """Approved expense claims plus a budget and progress so earned value shows real figures."""
+    from frappe_pm.utils import recalculate_project_cost
+
+    for desc, category, amount, status in [
+        ("Design tool licences", "Software", 2700, "Approved"),
+        ("Client workshop travel", "Travel", 400, "Approved"),
+        ("Stock photography", "Other", 650, "Draft"),
+    ]:
+        frappe.get_doc(
+            {
+                "doctype": "PM Expense Claim",
+                "project": project,
+                "description": desc,
+                "category": category,
+                "amount": amount,
+                "expense_date": nowdate(),
+                "status": status,
+            }
+        ).insert()
+    recalculate_project_cost(project)
+    cost = frappe.db.get_value("PM Project", project, "actual_cost") or 0
+    # labour cost from timesheets is small in the demo, so top up to a believable spend
+    frappe.db.set_value(
+        "PM Project", project, {"budget": 16000, "percent_complete": 40, "actual_cost": cost + 9000}
+    )

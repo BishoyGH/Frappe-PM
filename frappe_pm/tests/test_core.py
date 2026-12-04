@@ -1444,3 +1444,43 @@ class TestProfitabilityAndMilestoneBilling(FrappeTestCase):
         graph = {"B": "A", "C": "B"}
         self.assertTrue(has_cycle("A", "C", graph.get))
         self.assertFalse(has_cycle("D", "C", graph.get))
+
+
+class TestEarnedValue(FrappeTestCase):
+    def test_evm_figures(self):
+        from frappe_pm.frappe_pm.report.pm_earned_value.pm_earned_value import earned_value, planned_percent
+
+        self.assertEqual(planned_percent("2026-01-01", "2026-01-11", "2026-01-06"), 50.0)
+        self.assertEqual(planned_percent("2026-01-01", "2026-01-11", "2025-12-01"), 0.0)
+        self.assertEqual(planned_percent(None, None), 0.0)
+        m = earned_value(10000, 50, 40, 5000)
+        self.assertEqual((m["pv"], m["ev"], m["ac"]), (5000, 4000, 5000))
+        self.assertEqual((m["cpi"], m["spi"]), (0.8, 0.8))
+        self.assertEqual((m["eac"], m["etc"], m["vac"]), (12500.0, 7500.0, -2500.0))
+        self.assertIsNone(earned_value(10000, 0, 0, 0)["cpi"])
+
+    def test_expense_claim_updates_cost(self):
+        p = make_project(project_name="Expense Project", budget=1000)
+
+        def claim(amount, status="Draft"):
+            return frappe.get_doc(
+                {
+                    "doctype": "PM Expense Claim",
+                    "project": p.name,
+                    "description": "Taxi",
+                    "amount": amount,
+                    "expense_date": "2026-12-04",
+                    "status": status,
+                }
+            ).insert()
+
+        draft = claim(120)
+        self.assertEqual(frappe.db.get_value("PM Project", p.name, "actual_cost") or 0, 0)
+        draft.status = "Approved"
+        draft.save()
+        self.assertEqual(frappe.db.get_value("PM Project", p.name, "actual_cost"), 120)
+        self.assertEqual(draft.approved_by, "Administrator")
+        with self.assertRaises(frappe.ValidationError):
+            claim(0)
+        draft.delete()
+        self.assertEqual(frappe.db.get_value("PM Project", p.name, "actual_cost"), 0)

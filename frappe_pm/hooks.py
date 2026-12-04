@@ -50,6 +50,7 @@ _LINKED = [
     "PM Retrospective",
     "PM Announcement",
     "PM Project Budget",
+    "PM Expense Claim",
     "PM Resource Allocation",
 ]
 permission_query_conditions = {

@@ -92,3 +92,18 @@ def report_limit():
     except (TypeError, ValueError):
         return DEFAULT_REPORT_LIMIT
     return limit if limit > 0 else DEFAULT_REPORT_LIMIT
+
+
+def recalculate_project_cost(project):
+    """Actual cost = labour from submitted timesheets + approved expense claims."""
+    labour = frappe.db.sql(
+        """select coalesce(sum(tl.hours * tl.costing_rate),0) from `tabPM Time Log` tl
+		join `tabPM Timesheet` ts on ts.name = tl.parent
+		where ts.docstatus = 1 and tl.project = %s""",
+        project,
+    )[0][0]
+    expenses = frappe.db.sql(
+        "select coalesce(sum(amount),0) from `tabPM Expense Claim` where project = %s and status = 'Approved'",
+        project,
+    )[0][0]
+    frappe.db.set_value("PM Project", project, "actual_cost", labour + expenses, update_modified=False)

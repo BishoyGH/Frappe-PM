@@ -329,5 +329,12 @@ async function login(page, usr, pwd) {
   } catch (e) {
     console.log("profitability screenshots failed:", String(e).slice(0, 400));
   }
+  // expense claims and earned value (features 154, 162, 163)
+  try {
+    await shot("53-expense-claims", "/app/pm-expense-claim");
+    await shot("54-earned-value-report", "/app/query-report/PM Earned Value");
+  } catch (e) {
+    console.log("earned value screenshots failed:", String(e).slice(0, 400));
+  }
   await browser.close();
 })();

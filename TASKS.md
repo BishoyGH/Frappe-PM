@@ -6,14 +6,14 @@ Source of truth for what is built. Feature numbers match [FEATURES.md](FEATURES.
 
 | Scope | Done | Partial | Open | Total | Progress |
 |---|---|---|---|---|---|
-| **All** | 212 | 21 | 149 | 382 | 58% |
+| **All** | 215 | 21 | 146 | 382 | 59% |
 | MVP | 148 | 0 | 0 | 148 | 100% |
-| P2 | 54 | 16 | 48 | 118 | 52% |
-| P3 | 10 | 5 | 101 | 116 | 11% |
+| P2 | 55 | 16 | 47 | 118 | 53% |
+| P3 | 12 | 5 | 99 | 116 | 12% |
 
 Progress counts a partial feature as half.
 
-Legend: `[x]` done, `[~]` partial (some of the feature exists, note says what is missing), `[ ]` open. PR numbers refer to merged pull requests; `native` means provided by Frappe itself and verified present, with no app code needed. Audited against `main`; last updated by PR #38.
+Legend: `[x]` done, `[~]` partial (some of the feature exists, note says what is missing), `[ ]` open. PR numbers refer to merged pull requests; `native` means provided by Frappe itself and verified present, with no app code needed. Audited against `main`; last updated by PR #39.
 
 ## 1. Projects
 
@@ -197,12 +197,12 @@ _7 done, 1 partial, 7 open of 15_
 
 ## 7. Budget, cost, and finance
 
-_8 done, 1 partial, 6 open of 15_
+_11 done, 1 partial, 3 open of 15_
 
 - [x] **151** Project budget DocType (by category) `P2` (#6)
 - [x] **152** Budget vs actual tracking `P2` (#25)
 - [x] **153** Cost from timesheets (labor cost) `P2` (#6)
-- [ ] **154** Expense claims linked to project `P2`
+- [x] **154** Expense claims linked to project `P2` (#39)
 - [ ] **155** Purchase/vendor cost linking (ERPNext optional) `P3`
 - [x] **156** Billing types (fixed price, T&M, milestone) `P2` (#6)
 - [x] **157** Milestone billing triggers `P3` (#38)
@@ -210,8 +210,8 @@ _8 done, 1 partial, 6 open of 15_
 - [x] **159** Profitability report per project `P2` (#38)
 - [x] **160** Budget alerts at thresholds `P2` (#26)
 - [~] **161** Multi-currency support `P3` (#6) - currency field only
-- [ ] **162** Forecast at completion (EAC) calculation `P3`
-- [ ] **163** Earned value metrics (PV, EV, AC, CPI, SPI) `P3`
+- [x] **162** Forecast at completion (EAC) calculation `P3` (#39)
+- [x] **163** Earned value metrics (PV, EV, AC, CPI, SPI) `P3` (#39)
 - [x] **164** Budget approval workflow `P3` (#26)
 - [ ] **165** Cost center and accounting dimension mapping `P3`
 
