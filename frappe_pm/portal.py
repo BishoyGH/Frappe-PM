@@ -136,7 +136,12 @@ def on_milestone_update(doc, method=None):
     if doc.client_approval != "Awaiting Client" or not doc.has_value_changed("client_approval"):
         return
     for user in client_users(doc.project):
-        notify(user, _("Deliverable awaiting your approval: {0}").format(doc.milestone_name), "PM Milestone", doc.name)
+        notify(
+            user,
+            _("Deliverable awaiting your approval: {0}").format(doc.milestone_name),
+            "PM Milestone",
+            doc.name,
+        )
 
 
 def on_file_update(doc, method=None):
@@ -148,7 +153,9 @@ def on_file_update(doc, method=None):
     ):
         return
     for user in client_users(doc.attached_to_name):
-        notify(user, _("New file shared with you: {0}").format(doc.file_name), "PM Project", doc.attached_to_name)
+        notify(
+            user, _("New file shared with you: {0}").format(doc.file_name), "PM Project", doc.attached_to_name
+        )
 
 
 @frappe.whitelist()

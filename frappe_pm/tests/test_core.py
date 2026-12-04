@@ -1572,7 +1572,9 @@ class TestPortalFilesAndNotifications(FrappeTestCase):
 
         email = "pm-files-client@example.com"
         if not frappe.db.exists("User", email):
-            u = frappe.get_doc({"doctype": "User", "email": email, "first_name": "F", "send_welcome_email": 0})
+            u = frappe.get_doc(
+                {"doctype": "User", "email": email, "first_name": "F", "send_welcome_email": 0}
+            )
             u.append("roles", {"role": "PM Client"})
             u.insert(ignore_permissions=True)
         mine = frappe.get_doc(
