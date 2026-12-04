@@ -84,10 +84,7 @@ class PMTimesheet(Document):
                 task,
             )[0][0]
             frappe.db.set_value("PM Task", task, "actual_hours", total, update_modified=False)
+        from frappe_pm.utils import recalculate_project_cost
+
         for project in {r.project for r in self.time_logs if r.project}:
-            cost = frappe.db.sql(
-                """select coalesce(sum(tl.hours * tl.costing_rate),0) from `tabPM Time Log` tl join `tabPM Timesheet` ts on ts.name = tl.parent
-				where ts.docstatus = 1 and tl.project = %s""",
-                project,
-            )[0][0]
-            frappe.db.set_value("PM Project", project, "actual_cost", cost, update_modified=False)
+            recalculate_project_cost(project)
