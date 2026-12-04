@@ -1,5 +1,5 @@
 from frappe.model.document import Document
 
 
-class PmWipLimit(Document):
+class PMWIPLimit(Document):
     pass
