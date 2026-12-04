@@ -12,6 +12,7 @@
   "defaults_sb",
   "default_task_priority",
   "default_project_type",
+  "auto_close_parent_tasks",
   "enable_sprints",
   "enable_time_tracking",
   "enable_budgets",
@@ -66,6 +67,12 @@
    "fieldtype": "Link",
    "label": "Default Project Type",
    "options": "PM Project Type"
+  },
+  {
+   "fieldname": "auto_close_parent_tasks",
+   "fieldtype": "Check",
+   "label": "Auto-complete Parent When Subtasks Done",
+   "default": "1"
   },
   {
    "fieldname": "enable_sprints",

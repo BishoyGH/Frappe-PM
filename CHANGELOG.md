@@ -5,6 +5,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ## [Unreleased]
 
 ### Added
+- Task depth: blocked-by and blocking banners, linked tasks (relates to, duplicates, causes), move a task and its subtasks to another project, reopen with a required reason, and optional auto-completion of a parent when all subtasks are done.
 - Change request approval workflow, default project templates with an Install Default Templates wizard action, holiday-list aware working-day math and time zone aware overdue checks. All MVP features are now done.
 - Project Archive and Restore buttons, an Archived list indicator and a project Activity feed on the project form.
 - Coloured priority pills in the task list and a priority indicator on the task form.

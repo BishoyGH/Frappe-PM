@@ -6,14 +6,14 @@ Source of truth for what is built. Feature numbers match [FEATURES.md](FEATURES.
 
 | Scope | Done | Partial | Open | Total | Progress |
 |---|---|---|---|---|---|
-| **All** | 195 | 23 | 164 | 382 | 54% |
+| **All** | 200 | 22 | 160 | 382 | 55% |
 | MVP | 148 | 0 | 0 | 148 | 100% |
-| P2 | 39 | 18 | 61 | 118 | 41% |
+| P2 | 44 | 17 | 57 | 118 | 44% |
 | P3 | 8 | 5 | 103 | 116 | 9% |
 
 Progress counts a partial feature as half.
 
-Legend: `[x]` done, `[~]` partial (some of the feature exists, note says what is missing), `[ ]` open. PR numbers refer to merged pull requests; `native` means provided by Frappe itself and verified present, with no app code needed. Audited against `main`; last updated by PR #33.
+Legend: `[x]` done, `[~]` partial (some of the feature exists, note says what is missing), `[ ]` open. PR numbers refer to merged pull requests; `native` means provided by Frappe itself and verified present, with no app code needed. Audited against `main`; last updated by PR #34.
 
 ## 1. Projects
 
@@ -47,7 +47,7 @@ _16 done, 2 partial, 7 open of 25_
 
 ## 2. Tasks and work items
 
-_27 done, 3 partial, 10 open of 40_
+_32 done, 2 partial, 6 open of 40_
 
 - [x] **26** Task DocType with status, priority, assignee, dates, estimate `MVP` (#6)
 - [x] **27** Subtasks (nested tree view via is_group) `MVP` (#6)
@@ -62,7 +62,7 @@ _27 done, 3 partial, 10 open of 40_
 - [x] **36** Task comments with @mentions `MVP` (#6 (native))
 - [x] **37** Task activity timeline (version log) `MVP` (#6 (native))
 - [x] **38** Task dependencies (finish-to-start, SS, FF, SF) `MVP` (#6)
-- [~] **39** Task blocking/blocked-by indicators `P2` (#6) - Blocked status and auto-unblock; no blocking/blocked-by indicators
+- [x] **39** Task blocking/blocked-by indicators `P2` (#6, #34)
 - [x] **40** Task labels/tags `MVP` (#6 (native))
 - [x] **41** Task story points `MVP` (#6)
 - [x] **42** Task time estimates (hours) vs actuals `MVP` (#6)
@@ -70,14 +70,14 @@ _27 done, 3 partial, 10 open of 40_
 - [x] **44** Recurring tasks (daily/weekly/monthly/custom) `P2` (#6)
 - [~] **45** Task templates `P2` (#6) - project template tasks only; no standalone task templates
 - [x] **46** Task cloning `MVP` (#6 (native))
-- [ ] **47** Task move between projects `P2`
+- [x] **47** Task move between projects `P2` (#34)
 - [x] **48** Bulk edit tasks (list view) `MVP` (#6 (native))
 - [x] **49** Bulk assign/status change `MVP` (#6)
 - [x] **50** Task import from CSV/Excel (Data Import) `MVP` (#6)
 - [x] **51** Task export (CSV/Excel/PDF) `MVP` (#6 (native))
-- [ ] **52** Task linking (relates to, duplicates, causes) `P2`
+- [x] **52** Task linking (relates to, duplicates, causes) `P2` (#34)
 - [x] **53** Task progress percent (manual or computed from subtasks) `MVP` (#6)
-- [ ] **54** Auto-close parent when all subtasks done `P2`
+- [x] **54** Auto-close parent when all subtasks done `P2` (#34)
 - [~] **55** Task reminders `P2` (#19) - due-soon alerts only; no custom reminders
 - [x] **56** Task custom fields `MVP` (#6 (native))
 - [ ] **57** Task print format `P3`
@@ -86,7 +86,7 @@ _27 done, 3 partial, 10 open of 40_
 - [ ] **60** Task email-to-create (inbound email rule) `P3`
 - [ ] **61** Task voting/watch counts `P3`
 - [x] **62** Task acceptance criteria field `P2` (#6)
-- [ ] **63** Task reopen with reason `P2`
+- [x] **63** Task reopen with reason `P2` (#34)
 - [ ] **64** Task archiving `P3`
 - [x] **65** Task rank/ordering within backlog (drag reorder) `P2` (#30)
 

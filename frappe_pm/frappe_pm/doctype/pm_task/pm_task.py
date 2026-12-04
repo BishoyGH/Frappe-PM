@@ -23,6 +23,8 @@ class PMTask(NestedSet):
         self.validate_dates()
         self.validate_parent()
         self.validate_dependencies()
+        self.validate_links()
+        self.validate_reopen()
         self.sync_status_progress()
         self.is_overdue = int(
             bool(self.due_date) and self.status not in CLOSED and getdate(self.due_date) < user_today()
@@ -55,6 +57,27 @@ class PMTask(NestedSet):
         if has_cycle(edges, self.name):
             frappe.throw(_("Circular dependency detected"))
 
+    def validate_links(self):
+        seen = set()
+        for row in self.task_links:
+            if row.linked_task == self.name:
+                frappe.throw(_("A task cannot be linked to itself"))
+            key = (row.link_type, row.linked_task)
+            if key in seen:
+                frappe.throw(_("Row {0}: duplicate link to {1}").format(row.idx, row.linked_task))
+            seen.add(key)
+
+    def validate_reopen(self):
+        """Moving a closed task back to an active status needs a reason (feature 63)."""
+        self.flags.reopened = False
+        if self.is_new() or not self.has_value_changed("status"):
+            return
+        before = self.get_doc_before_save()
+        if before and before.status in CLOSED and self.status not in CLOSED:
+            if not (self.reopen_reason or "").strip():
+                frappe.throw(_("Please enter a Reopen Reason to reopen a {0} task").format(before.status))
+            self.flags.reopened = True
+
     def sync_status_progress(self):
         if self.status == "Completed":
             self.progress = 100
@@ -77,6 +100,9 @@ class PMTask(NestedSet):
         super().on_update()
         self.rollup_parent()
         self.refresh_project()
+        self.auto_close_parent()
+        if self.flags.reopened:
+            self.add_comment("Comment", _("Reopened: {0}").format(self.reopen_reason))
         if self.has_value_changed("status") and self.status == "Completed" and self.is_recurring:
             self.spawn_next_occurrence()
 
@@ -96,6 +122,19 @@ class PMTask(NestedSet):
             return
         progress = sum(s.progress or 0 for s in sibs) / len(sibs)
         frappe.db.set_value("PM Task", self.parent_pm_task, "progress", progress, update_modified=False)
+
+    def auto_close_parent(self):
+        """Complete a parent once all its subtasks are closed (feature 54)."""
+        if not self.parent_pm_task or self.status not in CLOSED:
+            return
+        if not frappe.db.get_single_value("PM Settings", "auto_close_parent_tasks"):
+            return
+        siblings = frappe.get_all("PM Task", filters={"parent_pm_task": self.parent_pm_task}, pluck="status")
+        if siblings and all(s in CLOSED for s in siblings) and any(s == "Completed" for s in siblings):
+            parent = frappe.get_doc("PM Task", self.parent_pm_task)
+            if parent.status not in CLOSED:
+                parent.status = "Completed"
+                parent.save(ignore_permissions=True)
 
     def refresh_project(self):
         if self.project and frappe.db.exists("PM Project", self.project):
@@ -152,6 +191,64 @@ def set_status(task, status):
     doc.status = status
     doc.save()
     return doc.status
+
+
+@frappe.whitelist()
+def move_to_project(task, project):
+    """Move a task (and its subtasks) to another project (feature 47)."""
+    doc = frappe.get_doc("PM Task", task)
+    doc.check_permission("write")
+    if doc.project == project:
+        frappe.throw(_("Task is already in {0}").format(project))
+    if not frappe.db.exists("PM Project", project):
+        frappe.throw(_("Project {0} not found").format(project))
+    if not frappe.has_permission("PM Project", "write", project):
+        frappe.throw(_("You need write access to the target project"), frappe.PermissionError)
+    old = doc.project
+    names = [task] + [d for d in _descendants(task)]
+    for name in names:
+        t = frappe.get_doc("PM Task", name)
+        t.project = project
+        t.sprint = t.epic = t.milestone = None
+        if name == task:
+            t.parent_pm_task = None
+        t.flags.ignore_permissions = True
+        t.save()
+    doc.add_comment("Comment", _("Moved from project {0} to {1}").format(old, project))
+    doc.reload()
+    doc.project = old
+    doc.refresh_project()
+    return {"moved": len(names), "project": project}
+
+
+def _descendants(task):
+    out = []
+    for child in frappe.get_all("PM Task", filters={"parent_pm_task": task}, pluck="name"):
+        out.append(child)
+        out.extend(_descendants(child))
+    return out
+
+
+@frappe.whitelist()
+def blocking_info(task):
+    """Tasks this one waits on, and tasks waiting on it (feature 39)."""
+    doc = frappe.get_doc("PM Task", task)
+    doc.check_permission("read")
+    blocked_by = frappe.db.sql(
+        """select t.name, t.subject, t.status from `tabPM Task Dependency` d
+        join `tabPM Task` t on t.name = d.depends_on_task
+        where d.parent = %s and d.parenttype = 'PM Task' and t.status not in ('Completed','Cancelled')""",
+        task,
+        as_dict=True,
+    )
+    blocking = frappe.db.sql(
+        """select t.name, t.subject, t.status from `tabPM Task Dependency` d
+        join `tabPM Task` t on t.name = d.parent
+        where d.depends_on_task = %s and d.parenttype = 'PM Task' and t.status not in ('Completed','Cancelled')""",
+        task,
+        as_dict=True,
+    )
+    return {"blocked_by": blocked_by, "blocking": blocking}
 
 
 def on_doctype_update():
