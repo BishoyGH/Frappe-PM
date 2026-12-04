@@ -406,5 +406,11 @@ async function login(page, usr, pwd) {
   } catch (e) {
     console.log("flow screenshots failed:", String(e).slice(0, 400));
   }
+  // gantt critical path, baseline overlay, auto-schedule (features 101, 102, 166, 168)
+  try {
+    await shot("75-gantt-critical-baseline", "/app/pm-task/view/gantt");
+  } catch (e) {
+    console.log("gantt screenshots failed:", String(e).slice(0, 400));
+  }
   await browser.close();
 })();

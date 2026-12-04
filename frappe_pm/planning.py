@@ -1,8 +1,10 @@
 """Backlog and sprint planning API (``/api/method/frappe_pm.planning.<name>``)."""
 
+import json
+
 import frappe
 from frappe import _
-from frappe.utils import cint
+from frappe.utils import cint, getdate
 
 BOARD_STATUSES = ["Open", "In Progress", "In Review", "Blocked", "Completed"]
 CLOSED = ("Completed", "Cancelled")
@@ -119,3 +121,103 @@ def get_board(sprint):
     for c in columns:
         c["points"] = _points(c["tasks"])
     return {"sprint": doc.name, "sprint_name": doc.sprint_name, "goal": doc.goal, "columns": columns}
+
+
+def _schedule_tasks(project):
+    from frappe.utils import date_diff
+
+    rows = frappe.get_all(
+        "PM Task",
+        filters={
+            "project": project,
+            "status": ["not in", ["Cancelled"]],
+            "start_date": ["is", "set"],
+            "due_date": ["is", "set"],
+        },
+        fields=["name", "subject", "start_date", "due_date", "status"],
+    )
+    names = {r.name for r in rows}
+    deps = {}
+    for d in frappe.get_all(
+        "PM Task Dependency",
+        filters={"parenttype": "PM Task", "parent": ["in", list(names) or [""]]},
+        fields=["parent", "depends_on_task", "lag_days"],
+    ):
+        deps.setdefault(d.parent, []).append((d.depends_on_task, cint(d.lag_days)))
+    return rows, deps, date_diff
+
+
+def _project_insights(project):
+    from frappe_pm.graph import critical_path
+
+    rows, deps, date_diff = _schedule_tasks(project)
+    tasks = {
+        r.name: {"duration": max(date_diff(r.due_date, r.start_date) + 1, 1), "deps": deps.get(r.name, [])}
+        for r in rows
+    }
+    slack = critical_path(tasks)
+    linked = {n for n in tasks if deps.get(n)} | {d for v in deps.values() for d, _l in v}
+    critical = [n for n in tasks if slack[n] == 0 and n in linked]
+    baseline = {}
+    snap = frappe.get_all(
+        "PM Baseline",
+        filters={"project": project},
+        fields=["name", "title", "snapshot"],
+        order_by="creation desc",
+        limit=1,
+    )
+    if snap:
+        for t in json.loads(snap[0].snapshot or "[]"):
+            if t.get("start_date") and t.get("due_date"):
+                baseline[t["name"]] = {"start": t["start_date"], "end": t["due_date"]}
+    return critical, baseline
+
+
+@frappe.whitelist()
+def gantt_insights(projects):
+    """Critical path task names and baseline dates per task, for the Gantt view."""
+    projects = frappe.parse_json(projects)
+    critical, baseline = [], {}
+    for project in projects[:20]:
+        if not frappe.has_permission("PM Project", "read", project):
+            continue
+        c, b = _project_insights(project)
+        critical += c
+        baseline.update(b)
+    return {"critical": critical, "baseline": baseline}
+
+
+@frappe.whitelist()
+def auto_schedule(project):
+    """Move open tasks later so they start after their predecessors finish. Returns moved tasks."""
+    from frappe.utils import add_days
+
+    from frappe_pm.graph import forward_schedule
+
+    rows, deps, date_diff = _schedule_tasks(project)
+    if not rows:
+        return []
+    origin = min(getdate(r.start_date) for r in rows)
+    info = {r.name: r for r in rows}
+    tasks = {
+        r.name: {
+            "start": date_diff(r.start_date, origin),
+            "duration": max(date_diff(r.due_date, r.start_date) + 1, 1),
+            "deps": deps.get(r.name, []),
+        }
+        for r in rows
+    }
+    moved = []
+    for name, new_start in forward_schedule(tasks).items():
+        r = info[name]
+        if r.status == "Completed":
+            continue
+        doc = frappe.get_doc("PM Task", name)
+        doc.check_permission("write")
+        doc.start_date = add_days(origin, new_start)
+        doc.due_date = add_days(doc.start_date, tasks[name]["duration"] - 1)
+        doc.save()
+        moved.append(
+            {"name": name, "subject": r.subject, "start_date": doc.start_date, "due_date": doc.due_date}
+        )
+    return moved

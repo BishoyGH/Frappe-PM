@@ -261,9 +261,41 @@ def seed():
     seed_archived_project()
     seed_change_request_and_holidays(project.name)
     seed_task_links(project.name)
+    seed_gantt_chain(project.name)
     seed_program(project.name)
     frappe.db.commit()
     return {"project": project.name, "sprint": sprint.name}
+
+
+def seed_gantt_chain(project):
+    """A dependency chain with a baseline, so the Gantt shows critical path and baseline overlay."""
+    spec = [
+        ("Gantt: Research", 1, 5, []),
+        ("Gantt: Build prototype", 6, 14, [0]),
+        ("Gantt: Write copy", 6, 8, [0]),
+        ("Gantt: Launch review", 15, 17, [1, 2]),
+    ]
+    tasks = []
+    for subject, s0, s1, deps in spec:
+        tasks.append(
+            frappe.get_doc(
+                {
+                    "doctype": "PM Task",
+                    "subject": subject,
+                    "project": project,
+                    "start_date": add_days(nowdate(), s0),
+                    "due_date": add_days(nowdate(), s1),
+                    "depends_on": [{"depends_on_task": tasks[i].name} for i in deps],
+                }
+            ).insert()
+        )
+    frappe.get_doc({"doctype": "PM Baseline", "title": "Gantt demo baseline", "project": project}).insert()
+    # the plan slips after the baseline was taken
+    for task, shift in ((tasks[1], 3), (tasks[3], 5)):
+        task.reload()
+        task.start_date = add_days(task.start_date, shift)
+        task.due_date = add_days(task.due_date, shift)
+        task.save()
 
 
 def seed_task_links(project):
