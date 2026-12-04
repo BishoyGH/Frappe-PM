@@ -33,12 +33,31 @@
   .fui button.solid { height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--ink-1); color: #fff; font-size: 13px; font-weight: 500; cursor: pointer; }
   .fui button.solid:hover { background: #2e2e2e; }
   .fui .empty { padding: 28px 14px; text-align: center; color: var(--ink-3); font-size: 13px; }
+  .fui .item { border-top: 1px solid var(--line); }
+  .fui .item:first-of-type { border-top: 0; }
+  .fui .item > .tr { border-top: 0; }
+  .fui .sub { padding: 0 14px 12px; font-size: 13px; }
+  .fui .approval { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #fafafa; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; }
+  .fui .approval textarea { flex: 1 1 240px; min-height: 28px; }
+  .fui button.sub-btn { height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--surface); color: var(--ink-1); font-size: 13px; font-weight: 500; cursor: pointer; }
+  .fui button.sub-btn:hover { background: #e2e2e2; }
+  .fui .cmt { padding: 6px 0; border-top: 1px solid var(--line); }
+  .fui .cmt:first-child { border-top: 0; }
+  .fui .cmt b { font-weight: 500; }
+  .fui .cform { display: flex; gap: 8px; margin-top: 6px; }
+  .fui .cform input { flex: 1; }
   @media (max-width: 600px) { .fui .tr { grid-template-columns: 1fr 90px; } .fui .tr > :nth-child(3) { display: none; } }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
 {% endblock %}
 {% block page_content %}
 {%- set theme_of = {"Active": "blue", "Open": "blue", "In Progress": "blue", "Completed": "green", "On Hold": "amber", "Blocked": "red", "Cancelled": "gray", "In Review": "violet", "Pending": "amber"} -%}
+{%- macro comments(doctype, row) -%}
+<div class="sub">
+  {% for c in row.comments %}<div class="cmt"><b>{{ c.comment_by }}</b> <span class="muted">{{ frappe.format_date(c.creation) }}</span><div>{{ c.content }}</div></div>{% endfor %}
+  <form class="cform" data-doctype="{{ doctype }}" data-name="{{ row.name }}"><input name="content" placeholder="{{ _('Add a comment') }}" required><button class="sub-btn" type="submit">{{ _("Comment") }}</button></form>
+</div>
+{%- endmacro -%}
 <div class="fui">
   {% if project %}
     <a href="/pm-projects" class="back">&larr; {{ _("All projects") }}</a>
@@ -53,7 +72,18 @@
     <div class="list">
       <div class="tr head"><span>{{ _("Milestone") }}</span><span>{{ _("Status") }}</span><span>{{ _("Due") }}</span></div>
       {% for m in project.milestones %}
-      <div class="tr"><span>{{ m.milestone_name }}</span><span><span class="badge {{ theme_of.get(m.status, 'gray') }}">{{ _(m.status) }}</span></span><span class="muted">{{ frappe.format_date(m.due_date) if m.due_date else "" }}</span></div>
+      <div class="item">
+      <div class="tr"><span>{{ m.milestone_name }}{% if m.client_approval in ("Approved", "Changes Requested") %} <span class="badge {{ 'green' if m.client_approval == 'Approved' else 'amber' }}">{{ _(m.client_approval) }}</span>{% endif %}</span><span><span class="badge {{ theme_of.get(m.status, 'gray') }}">{{ _(m.status) }}</span></span><span class="muted">{{ frappe.format_date(m.due_date) if m.due_date else "" }}</span></div>
+      {% if m.client_approval == "Awaiting Client" %}
+      <div class="sub"><div class="approval" data-milestone="{{ m.name }}">
+        <span class="badge violet">{{ _("Awaiting your approval") }}</span>
+        <textarea rows="1" placeholder="{{ _('Feedback (required to request changes)') }}"></textarea>
+        <button class="solid" data-decision="Approved">{{ _("Approve") }}</button>
+        <button class="sub-btn" data-decision="Changes Requested">{{ _("Request changes") }}</button>
+      </div></div>
+      {% elif m.client_feedback %}<div class="sub muted">{{ _("Your feedback") }}: {{ m.client_feedback }}</div>{% endif %}
+      {{ comments("PM Milestone", m) }}
+      </div>
       {% else %}<div class="empty">{{ _("No milestones yet") }}</div>{% endfor %}
     </div>
 
@@ -61,7 +91,10 @@
     <div class="list">
       <div class="tr head"><span>{{ _("Task") }}</span><span>{{ _("Status") }}</span><span>{{ _("Due") }}</span></div>
       {% for t in project.tasks %}
+      <div class="item">
       <div class="tr"><span>{{ t.subject }}</span><span><span class="badge {{ theme_of.get(t.status, 'gray') }}">{{ _(t.status) }}</span></span><span class="muted">{{ frappe.format_date(t.due_date) if t.due_date else "" }}</span></div>
+      {% if t.comments %}{{ comments("PM Task", t) }}{% endif %}
+      </div>
       {% else %}<div class="empty">{{ _("No tasks yet") }}</div>{% endfor %}
     </div>
 
@@ -80,6 +113,21 @@
       <div class="tr"><span>{{ i.name }} <span class="muted">{{ frappe.format_date(i.invoice_date) if i.invoice_date else "" }}</span></span><span><span class="badge {{ 'green' if i.status == 'Paid' else 'blue' }}">{{ _(i.status) }}</span></span><span class="muted">{{ "%.1f"|format(i.total_hours or 0) }} h &middot; {{ frappe.format_value(i.total_amount, {"fieldtype": "Currency"}) }}</span></div>
       {% else %}<div class="empty">{{ _("No invoices yet") }}</div>{% endfor %}
     </div>
+
+    <script>
+      document.querySelectorAll(".cform").forEach(function (f) {
+        f.addEventListener("submit", function (e) {
+          e.preventDefault();
+          frappe.call({ method: "frappe_pm.portal.add_comment", args: { doctype: f.dataset.doctype, name: f.dataset.name, content: f.content.value }, callback: function () { location.reload(); } });
+        });
+      });
+      document.querySelectorAll(".approval button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var box = b.closest(".approval");
+          frappe.call({ method: "frappe_pm.portal.respond_to_deliverable", args: { milestone: box.dataset.milestone, decision: b.dataset.decision, feedback: box.querySelector("textarea").value }, callback: function () { location.reload(); } });
+        });
+      });
+    </script>
 
     <h2>{{ _("Submit a request") }}</h2>
     <form id="pm-request">

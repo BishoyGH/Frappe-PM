@@ -15,7 +15,12 @@
   "sb_billing",
   "depends_on",
   "billing_amount",
-  "billing_status"
+  "billing_status",
+  "sb_client",
+  "client_approval",
+  "client_feedback",
+  "client_responded_by",
+  "client_responded_on"
  ],
  "fields": [
   {
@@ -93,6 +98,40 @@
    "default": "Not Billable",
    "in_list_view": 1,
    "in_standard_filter": 1
+  },
+  {
+   "fieldname": "sb_client",
+   "fieldtype": "Section Break",
+   "label": "Client Approval"
+  },
+  {
+   "fieldname": "client_approval",
+   "fieldtype": "Select",
+   "label": "Client Approval",
+   "options": "Not Requested\nAwaiting Client\nApproved\nChanges Requested",
+   "default": "Not Requested",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Set to Awaiting Client to let the client approve this deliverable on the portal"
+  },
+  {
+   "fieldname": "client_feedback",
+   "fieldtype": "Small Text",
+   "label": "Client Feedback",
+   "read_only": 1
+  },
+  {
+   "fieldname": "client_responded_by",
+   "fieldtype": "Link",
+   "label": "Responded By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "client_responded_on",
+   "fieldtype": "Datetime",
+   "label": "Responded On",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 0,

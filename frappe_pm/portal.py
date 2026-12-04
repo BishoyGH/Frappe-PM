@@ -32,7 +32,7 @@ def project_detail(project, user=None):
     doc["milestones"] = frappe.get_all(
         "PM Milestone",
         {"project": project},
-        ["name", "milestone_name", "status", "due_date"],
+        ["name", "milestone_name", "status", "due_date", "client_approval", "client_feedback"],
         order_by="due_date",
         ignore_permissions=True,
     )
@@ -43,6 +43,10 @@ def project_detail(project, user=None):
         order_by="due_date",
         ignore_permissions=True,
     )
+    for m in doc["milestones"]:
+        m["comments"] = client_comments("PM Milestone", m.name)
+    for t in doc["tasks"]:
+        t["comments"] = client_comments("PM Task", t.name)
     doc["time_summary"] = project_time_summary(project)
     doc["invoices"] = project_invoices(project)
     return doc
@@ -69,6 +73,81 @@ def project_invoices(project):
         order_by="invoice_date desc, creation desc",
         ignore_permissions=True,
     )
+
+
+CLIENT_COMMENT = "Client Portal"
+
+
+def client_comments(doctype, name):
+    """Comments posted through the portal; internal desk comments are never exposed."""
+    return frappe.get_all(
+        "Comment",
+        {
+            "reference_doctype": doctype,
+            "reference_name": name,
+            "comment_type": "Comment",
+            "subject": CLIENT_COMMENT,
+        },
+        ["comment_by", "content", "creation"],
+        order_by="creation",
+        ignore_permissions=True,
+    )
+
+
+def _project_of(doctype, name):
+    project = frappe.db.get_value(doctype, name, "project")
+    if not project or project not in {p.name for p in client_projects()}:
+        frappe.throw(_("You are not allowed to access this item"), frappe.PermissionError)
+    return project
+
+
+@frappe.whitelist()
+def add_comment(doctype, name, content):
+    """Client comment on a milestone or task of one of their projects."""
+    if doctype not in ("PM Milestone", "PM Task"):
+        frappe.throw(_("Comments are only allowed on milestones and tasks"))
+    _project_of(doctype, name)
+    content = (content or "").strip()
+    if not content:
+        frappe.throw(_("Comment cannot be empty"))
+    comment = frappe.get_doc(
+        {
+            "doctype": "Comment",
+            "comment_type": "Comment",
+            "subject": CLIENT_COMMENT,
+            "reference_doctype": doctype,
+            "reference_name": name,
+            "comment_email": frappe.session.user,
+            "comment_by": frappe.utils.get_fullname(frappe.session.user),
+            "content": frappe.utils.escape_html(content[:2000]),
+        }
+    )
+    comment.insert(ignore_permissions=True)
+    return comment.name
+
+
+@frappe.whitelist()
+def respond_to_deliverable(milestone, decision, feedback=None):
+    """Client approves a deliverable or requests changes (feedback required for changes)."""
+    if decision not in ("Approved", "Changes Requested"):
+        frappe.throw(_("Invalid decision"))
+    _project_of("PM Milestone", milestone)
+    if frappe.db.get_value("PM Milestone", milestone, "client_approval") != "Awaiting Client":
+        frappe.throw(_("This deliverable is not awaiting your approval"))
+    feedback = (feedback or "").strip()
+    if decision == "Changes Requested" and not feedback:
+        frappe.throw(_("Please tell us what needs to change"))
+    frappe.db.set_value(
+        "PM Milestone",
+        milestone,
+        {
+            "client_approval": decision,
+            "client_feedback": frappe.utils.escape_html(feedback[:1000]),
+            "client_responded_by": frappe.session.user,
+            "client_responded_on": frappe.utils.now_datetime(),
+        },
+    )
+    return decision
 
 
 @frappe.whitelist()

@@ -223,8 +223,25 @@ class TestPortal(FrappeTestCase):
         self.assertEqual(project_detail(mine.name, email)["time_summary"], [])
         with self.assertRaises(frappe.PermissionError):
             project_detail(other.name, email)
+        ms = frappe.get_doc({"doctype": "PM Milestone", "milestone_name": "Deliv", "project": mine.name}).insert()
+        oms = frappe.get_doc({"doctype": "PM Milestone", "milestone_name": "Theirs", "project": other.name}).insert()
         frappe.set_user(email)
         try:
+            from frappe_pm.portal import add_comment, respond_to_deliverable
+
+            add_comment("PM Milestone", ms.name, "Looks good <b>so far</b>")
+            with self.assertRaises(frappe.PermissionError):
+                add_comment("PM Milestone", oms.name, "hi")
+            with self.assertRaises(frappe.ValidationError):
+                respond_to_deliverable(ms.name, "Approved")  # not requested yet
+            frappe.db.set_value("PM Milestone", ms.name, "client_approval", "Awaiting Client")
+            with self.assertRaises(frappe.ValidationError):
+                respond_to_deliverable(ms.name, "Changes Requested")  # feedback required
+            respond_to_deliverable(ms.name, "Approved", "Nice")
+            self.assertEqual(frappe.db.get_value("PM Milestone", ms.name, "client_approval"), "Approved")
+            shown = project_detail(mine.name, email)["milestones"][0]["comments"]
+            self.assertEqual(len(shown), 1)
+            self.assertNotIn("<b>", shown[0].content)
             self.assertTrue(submit_request(mine.name, "Need change"))
             with self.assertRaises(frappe.PermissionError):
                 submit_request(other.name, "Nope")
