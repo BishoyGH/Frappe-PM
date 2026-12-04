@@ -43,7 +43,32 @@ def project_detail(project, user=None):
         order_by="due_date",
         ignore_permissions=True,
     )
+    doc["time_summary"] = project_time_summary(project)
+    doc["invoices"] = project_invoices(project)
     return doc
+
+
+def project_time_summary(project):
+    """Billable hours per person from submitted timesheets. No rates or costs are exposed."""
+    return frappe.db.sql(
+        """select ts.user, sum(tl.hours) as hours, max(date(tl.from_time)) as last_date
+        from `tabPM Time Log` tl join `tabPM Timesheet` ts on ts.name = tl.parent
+        where ts.docstatus = 1 and tl.project = %s and tl.billable = 1
+        group by ts.user order by hours desc""",
+        project,
+        as_dict=True,
+    )
+
+
+def project_invoices(project):
+    """Invoices already issued to the client; drafts and cancelled ones stay internal."""
+    return frappe.get_all(
+        "PM Invoice",
+        {"project": project, "status": ["in", ["Issued", "Paid"]]},
+        ["name", "invoice_date", "from_date", "to_date", "total_hours", "total_amount", "status"],
+        order_by="invoice_date desc, creation desc",
+        ignore_permissions=True,
+    )
 
 
 @frappe.whitelist()

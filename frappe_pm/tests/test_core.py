@@ -212,6 +212,14 @@ class TestPortal(FrappeTestCase):
         self.assertIn(mine.name, names)
         self.assertNotIn(other.name, names)
         self.assertEqual(project_detail(mine.name, email)["name"], mine.name)
+        for status in ("Draft", "Issued"):
+            frappe.get_doc(
+                {"doctype": "PM Invoice", "project": mine.name, "status": status, "invoice_date": frappe.utils.today(),
+                 "items": []}
+            ).insert(ignore_permissions=True)
+        seen = [i.status for i in project_detail(mine.name, email)["invoices"]]
+        self.assertEqual(seen, ["Issued"])
+        self.assertEqual(project_detail(mine.name, email)["time_summary"], [])
         with self.assertRaises(frappe.PermissionError):
             project_detail(other.name, email)
         frappe.set_user(email)
