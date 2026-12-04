@@ -1425,6 +1425,8 @@ class TestProfitabilityAndMilestoneBilling(FrappeTestCase):
         a.status = "Completed"
         a.save()
         self.assertEqual(a.billing_status, "Ready to Bill")
+        b.reload()
+        b.status = "Completed"
         b.save()
         a.reload()
         a.billing_status = "Billed"
