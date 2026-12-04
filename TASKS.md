@@ -352,9 +352,9 @@ _16 done, 1 partial, 4 open of 21_
 - [x] **267** Report export to PDF/Excel `MVP` (#6 (native))
 - [ ] **268** Period-over-period comparison `P3`
 - [~] **269** Executive summary dashboard `P2` (#24) - project health dashboard; no executive summary
-- [ ] **270** Throughput and completion trend `P2`
-- [ ] **271** Estimation accuracy report `P3`
-- [ ] **272** Team performance (non-punitive) insights `P3`
+- [x] **270** Throughput and completion trend `P2` (this PR)
+- [x] **271** Estimation accuracy report `P3` (this PR)
+- [x] **272** Team performance (non-punitive) insights `P3` (this PR)
 - [x] **273** Custom report builder (native) `MVP` (#6 (native))
 
 ## 15. Client portal

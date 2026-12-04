@@ -356,5 +356,13 @@ async function login(page, usr, pwd) {
   } catch (e) {
     console.log("erpnext screenshots failed:", String(e).slice(0, 400));
   }
+  // throughput, estimation accuracy and team insights (features 270-272)
+  try {
+    await shot("57-throughput-trend", "/app/query-report/PM Throughput Trend");
+    await shot("58-estimation-accuracy", "/app/query-report/PM Estimation Accuracy");
+    await shot("59-team-insights", "/app/query-report/PM Team Insights");
+  } catch (e) {
+    console.log("trend report screenshots failed:", String(e).slice(0, 400));
+  }
   await browser.close();
 })();
