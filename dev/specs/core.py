@@ -178,6 +178,14 @@ SPECS = [
             ),
             ("cloned_from", "Cloned From", "Link", "PM Project", "ro,nocopy"),
             ("phases", "Phases", "Table", "PM Project Phase"),
+            (
+                "sb_wip",
+                "WIP Limits",
+                "Section Break",
+                None,
+                "desc=Maximum tasks allowed in a status at once (Kanban work-in-progress limits)",
+            ),
+            ("wip_limits", "WIP Limits", "Table", "PM WIP Limit"),
         ],
     ),
     dict(

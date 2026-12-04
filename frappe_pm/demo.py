@@ -367,6 +367,27 @@ def seed_backlog(project, sprint2):
             "story_points": 3,
         }
     ).insert()
+    for subject, severity, priority in (
+        ("Checkout button unresponsive on Safari", "Critical", "Urgent"),
+        ("Footer links overlap on mobile", "Minor", "Low"),
+        ("Search returns stale results", "", "High"),
+    ):
+        frappe.get_doc(
+            {
+                "doctype": "PM Task",
+                "subject": subject,
+                "project": project,
+                "task_type": "Bug",
+                "status": "Open",
+                "severity": severity,
+                "priority": priority,
+            }
+        ).insert()
+    # WIP limit last so the seeded board is not rejected while it is being built
+    doc = frappe.get_doc("PM Project", project)
+    doc.append("wip_limits", {"status": "In Review", "wip_limit": 3})
+    doc.append("wip_limits", {"status": "In Progress", "wip_limit": 5})
+    doc.save()
 
 
 def seed_assignment_alerts():

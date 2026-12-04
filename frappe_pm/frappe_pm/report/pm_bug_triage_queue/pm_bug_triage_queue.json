@@ -1,0 +1,29 @@
+{
+ "add_total_row": 0,
+ "creation": "2026-12-04 00:00:00.000000",
+ "doctype": "Report",
+ "is_standard": "Yes",
+ "json": "{}",
+ "modified": "2026-12-04 00:00:00.000000",
+ "module": "Frappe PM",
+ "name": "PM Bug Triage Queue",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "ref_doctype": "PM Task",
+ "report_name": "PM Bug Triage Queue",
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "PM Admin"
+  },
+  {
+   "role": "Project Manager"
+  },
+  {
+   "role": "Team Member"
+  },
+  {
+   "role": "PM Viewer"
+  }
+ ]
+}

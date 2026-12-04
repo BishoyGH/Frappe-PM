@@ -380,5 +380,21 @@ async function login(page, usr, pwd) {
   } catch (e) {
     console.log("resource screenshots failed:", String(e).slice(0, 400));
   }
+  // sprint agile (features 70, 73, 80, 94)
+  try {
+    await shot("66-sprint-capacity", `/app/query-report/PM Sprint Capacity?sprint=${sprint}`);
+    await shot("67-sprint-burnup", `/app/query-report/PM Sprint Burnup?sprint=${sprint}`);
+    await shot("68-bug-triage-queue", "/app/query-report/PM Bug Triage Queue");
+    const proj = await page.evaluate(async () => {
+      const r = await fetch('/api/resource/PM Project?filters=[["project_name","=","Website Redesign"]]&fields=["name"]');
+      return (await r.json()).data[0].name;
+    });
+    await shot("69-project-wip-limits", `/app/pm-project/${proj}`);
+    await page.locator('[data-fieldname="wip_limits"]').scrollIntoViewIfNeeded().catch(() => {});
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${out}/69-project-wip-limits.png` });
+  } catch (e) {
+    console.log("agile screenshots failed:", String(e).slice(0, 400));
+  }
   await browser.close();
 })();

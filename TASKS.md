@@ -6,9 +6,9 @@ Source of truth for what is built. Feature numbers match [FEATURES.md](FEATURES.
 
 | Scope | Done | Partial | Open | Total | Progress |
 |---|---|---|---|---|---|
-| **All** | 227 | 22 | 133 | 382 | 62% |
+| **All** | 231 | 22 | 129 | 382 | 63% |
 | MVP | 148 | 0 | 0 | 148 | 100% |
-| P2 | 59 | 16 | 43 | 118 | 57% |
+| P2 | 63 | 16 | 39 | 118 | 60% |
 | P3 | 20 | 6 | 90 | 116 | 20% |
 
 Progress counts a partial feature as half.
@@ -92,23 +92,23 @@ _32 done, 2 partial, 6 open of 40_
 
 ## 3. Agile: backlog, sprints, boards
 
-_16 done, 2 partial, 12 open of 30_
+_20 done, 2 partial, 8 open of 30_
 
 - [x] **66** Product backlog list with prioritization `MVP` (#30)
 - [x] **67** Epic DocType with child stories rollup `P2` (#6)
 - [x] **68** Sprint DocType (goal, start, end, capacity) `MVP` (#6)
 - [x] **69** Sprint planning view (drag from backlog) `MVP` (#30)
-- [ ] **70** Sprint capacity planning per member `P2`
+- [x] **70** Sprint capacity planning per member `P2` (#48)
 - [x] **71** Sprint start/complete actions with carry-over `MVP` (#7)
 - [x] **72** Sprint burndown chart `MVP` (#13)
-- [ ] **73** Sprint burnup chart `P2`
+- [x] **73** Sprint burnup chart `P2` (#48)
 - [x] **74** Velocity chart across sprints `P2` (#10)
 - [x] **75** Sprint report (completed, incomplete, added) `P2` (#10)
 - [x] **76** Sprint retrospective DocType (went well, improve, actions) `P3` (#6)
 - [x] **77** Kanban board per project (Frappe Kanban Board) `MVP` (#12)
 - [x] **78** Custom Kanban columns mapped to statuses `MVP` (#12)
 - [x] **79** Drag-and-drop card moves with status update `MVP` (#12)
-- [ ] **80** WIP limits per column `P2`
+- [x] **80** WIP limits per column `P2` (#48)
 - [ ] **81** Swimlanes by assignee/epic/priority `P3`
 - [x] **82** Board filters and quick search `MVP` (#12)
 - [ ] **83** Card cover colors and badges `P3`
@@ -122,7 +122,7 @@ _16 done, 2 partial, 12 open of 30_
 - [ ] **91** Backlog grooming flags `P3`
 - [~] **92** User story template with As-a/I-want/So-that fields `P2` (#6) - acceptance criteria field; no As-a/I-want/So-that fields
 - [x] **93** Bug tracking fields (severity, steps, environment) `MVP` (#6)
-- [ ] **94** Bug triage queue `P2`
+- [x] **94** Bug triage queue `P2` (#48)
 - [ ] **95** Sprint auto-creation on schedule `P3`
 
 ## 4. Views and visualization
