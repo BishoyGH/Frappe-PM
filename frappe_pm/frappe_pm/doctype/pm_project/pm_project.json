@@ -39,7 +39,11 @@
   "members",
   "sb_desc",
   "description",
-  "template"
+  "template",
+  "sb_hier",
+  "parent_project",
+  "cloned_from",
+  "phases"
  ],
  "fields": [
   {
@@ -260,6 +264,33 @@
    "options": "PM Project Template",
    "read_only": 1,
    "no_copy": 1
+  },
+  {
+   "fieldname": "sb_hier",
+   "fieldtype": "Section Break",
+   "label": "Program and Phases"
+  },
+  {
+   "fieldname": "parent_project",
+   "fieldtype": "Link",
+   "label": "Parent Project / Program",
+   "options": "PM Project",
+   "in_standard_filter": 1,
+   "description": "Group projects under a program or portfolio"
+  },
+  {
+   "fieldname": "cloned_from",
+   "fieldtype": "Link",
+   "label": "Cloned From",
+   "options": "PM Project",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "phases",
+   "fieldtype": "Table",
+   "label": "Phases",
+   "options": "PM Project Phase"
   }
  ],
  "index_web_pages_for_search": 0,

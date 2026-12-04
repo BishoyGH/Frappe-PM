@@ -6,33 +6,33 @@ Source of truth for what is built. Feature numbers match [FEATURES.md](FEATURES.
 
 | Scope | Done | Partial | Open | Total | Progress |
 |---|---|---|---|---|---|
-| **All** | 200 | 22 | 160 | 382 | 55% |
+| **All** | 204 | 22 | 156 | 382 | 56% |
 | MVP | 148 | 0 | 0 | 148 | 100% |
-| P2 | 44 | 17 | 57 | 118 | 44% |
+| P2 | 48 | 17 | 53 | 118 | 47% |
 | P3 | 8 | 5 | 103 | 116 | 9% |
 
 Progress counts a partial feature as half.
 
-Legend: `[x]` done, `[~]` partial (some of the feature exists, note says what is missing), `[ ]` open. PR numbers refer to merged pull requests; `native` means provided by Frappe itself and verified present, with no app code needed. Audited against `main`; last updated by PR #34.
+Legend: `[x]` done, `[~]` partial (some of the feature exists, note says what is missing), `[ ]` open. PR numbers refer to merged pull requests; `native` means provided by Frappe itself and verified present, with no app code needed. Audited against `main`; last updated by PR #35.
 
 ## 1. Projects
 
-_16 done, 2 partial, 7 open of 25_
+_20 done, 2 partial, 3 open of 25_
 
 - [x] **1** Project DocType with status, priority, dates, owner, department `MVP` (#6)
 - [x] **2** Project templates with prebuilt task trees `MVP` (#6)
 - [x] **3** Project types (internal, client, R&D, support) `MVP` (#6)
 - [x] **4** Project health indicator (RAG status, auto-computed) `MVP` (#6)
-- [ ] **5** Project hierarchy: programs and portfolios (parent/child) `P2`
+- [x] **5** Project hierarchy: programs and portfolios (parent/child) `P2` (#35)
 - [x] **6** Project members child table with project roles `MVP` (#6)
 - [x] **7** Project stakeholders register `P2` (#6)
 - [x] **8** Project milestones DocType with due dates and completion `MVP` (#6)
-- [ ] **9** Project phases/stages `P2`
-- [ ] **10** Project cloning/duplication with date shifting `P2`
+- [x] **9** Project phases/stages `P2` (#35)
+- [x] **10** Project cloning/duplication with date shifting `P2` (#35)
 - [x] **11** Project archive and restore `MVP` (#6, #32)
 - [x] **12** Project custom fields via Frappe Custom Field support `MVP` (#6 (native))
 - [x] **13** Project tags and categories `MVP` (#6 (native))
-- [ ] **14** Project favourites/pinning for each user `P2`
+- [x] **14** Project favourites/pinning for each user `P2` (#35)
 - [x] **15** Project status updates (periodic posts with RAG) `P2` (#6)
 - [~] **16** Project charter/brief document section `P2` (#6) - description field only; no charter section
 - [x] **17** Project risk register (probability, impact, mitigation) `P2` (#6)

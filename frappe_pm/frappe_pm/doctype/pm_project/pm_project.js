@@ -11,7 +11,51 @@ frappe.ui.form.on("PM Project", {
 				);
 			});
 		}
+		frm.trigger("render_favourite");
+		frm.trigger("render_hierarchy");
+		frm.add_custom_button(__("Clone Project"), () => frm.trigger("clone_dialog"), __("Actions"));
 		frm.trigger("render_activity");
+	},
+	render_favourite(frm) {
+		frappe.xcall("frappe_pm.frappe_pm.doctype.pm_project.pm_project.my_favourites").then((favs) => {
+			const on = favs.includes(frm.doc.name);
+			frm.add_custom_button(on ? __("★ Favourite") : __("☆ Add to Favourites"), () =>
+				frappe.xcall("frappe_pm.frappe_pm.doctype.pm_project.pm_project.toggle_favourite", { project: frm.doc.name }).then((state) => {
+					frappe.show_alert({ message: state ? __("Added to favourites") : __("Removed from favourites"), indicator: "green" });
+					frm.reload_doc();
+				})
+			);
+		});
+	},
+	render_hierarchy(frm) {
+		frappe.db.get_list("PM Project", { filters: { parent_project: frm.doc.name }, fields: ["name", "project_name", "status"] }).then((kids) => {
+			if (!kids.length) return;
+			const esc = frappe.utils.escape_html;
+			const rows = kids
+				.map((k) => `<a class="btn btn-xs btn-default" style="margin:0 6px 6px 0" href="/app/pm-project/${encodeURIComponent(k.name)}">${esc(k.project_name)} <span class="text-muted">· ${esc(__(k.status))}</span></a>`)
+				.join("");
+			frm.dashboard.add_section(`<div>${rows}</div>`, __("Sub-projects"));
+			frm.dashboard.show();
+		});
+	},
+	clone_dialog(frm) {
+		const d = new frappe.ui.Dialog({
+			title: __("Clone Project"),
+			fields: [
+				{ fieldname: "project_name", label: __("New Project Name"), fieldtype: "Data", reqd: 1, default: __("{0} (Copy)", [frm.doc.project_name]) },
+				{ fieldname: "start_date", label: __("New Start Date"), fieldtype: "Date", reqd: 1, default: frappe.datetime.get_today(), description: __("All task, phase and project dates shift by the same amount") },
+				{ fieldname: "include_tasks", label: __("Include Tasks"), fieldtype: "Check", default: 1 },
+				{ fieldname: "include_members", label: __("Include Members"), fieldtype: "Check", default: 1 },
+			],
+			primary_action_label: __("Clone"),
+			primary_action(values) {
+				frappe.xcall("frappe_pm.frappe_pm.doctype.pm_project.pm_project.clone_project", { project: frm.doc.name, ...values }).then((name) => {
+					d.hide();
+					frappe.set_route("Form", "PM Project", name);
+				});
+			},
+		});
+		d.show();
 	},
 	toggle_archive(frm) {
 		const method = frm.doc.is_archived ? "restore" : "archive";

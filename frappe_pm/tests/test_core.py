@@ -1259,3 +1259,52 @@ class TestTaskDepth(FrappeTestCase):
         b.append("task_links", {"link_type": "Relates To", "linked_task": b.name})
         with self.assertRaises(frappe.ValidationError):
             b.save()
+
+
+class TestProjectDepth(FrappeTestCase):
+    def test_clone_shifts_dates_and_keeps_hierarchy(self):
+        from frappe_pm.frappe_pm.doctype.pm_project.pm_project import clone_project
+
+        p = make_project(
+            start_date="2026-01-05",
+            end_date="2026-02-05",
+            phases=[{"phase_name": "Design", "start_date": "2026-01-05", "end_date": "2026-01-20"}],
+        )
+        parent = make_task(
+            p.name, subject="Parent", is_group=1, start_date="2026-01-05", due_date="2026-01-30"
+        )
+        make_task(
+            p.name,
+            subject="Child",
+            parent_pm_task=parent.name,
+            phase="Design",
+            start_date="2026-01-06",
+            due_date="2026-01-10",
+        )
+        new = frappe.get_doc("PM Project", clone_project(p.name, "Clone", "2026-03-05"))
+        self.assertEqual(str(new.start_date), "2026-03-05")
+        self.assertEqual(str(new.end_date), "2026-04-05")
+        self.assertEqual(str(new.phases[0].end_date), "2026-03-20")
+        self.assertEqual(new.cloned_from, p.name)
+        child = frappe.get_all(
+            "PM Task", {"project": new.name, "subject": "Child"}, ["parent_pm_task", "due_date", "phase"]
+        )[0]
+        self.assertEqual(str(child.due_date), "2026-03-10")
+        self.assertEqual(child.phase, "Design")
+        self.assertEqual(frappe.db.get_value("PM Task", child.parent_pm_task, "subject"), "Parent")
+
+    def test_parent_cycle_blocked(self):
+        a = make_project(project_name="Program A")
+        b = make_project(project_name="Sub B", parent_project=a.name)
+        a.parent_project = b.name
+        with self.assertRaises(frappe.ValidationError):
+            a.save()
+
+    def test_favourite_toggle(self):
+        from frappe_pm.frappe_pm.doctype.pm_project.pm_project import my_favourites, toggle_favourite
+
+        p = make_project()
+        self.assertEqual(toggle_favourite(p.name), 1)
+        self.assertIn(p.name, my_favourites())
+        self.assertEqual(toggle_favourite(p.name), 0)
+        self.assertNotIn(p.name, my_favourites())
