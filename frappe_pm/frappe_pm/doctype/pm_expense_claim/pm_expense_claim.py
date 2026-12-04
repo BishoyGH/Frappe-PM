@@ -5,7 +5,7 @@ from frappe.model.document import Document
 APPROVERS = {"System Manager", "PM Admin", "Project Manager"}
 
 
-class PmExpenseClaim(Document):
+class PMExpenseClaim(Document):
     def validate(self):
         if (self.amount or 0) <= 0:
             frappe.throw(_("Amount must be greater than zero"))
