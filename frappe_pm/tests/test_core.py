@@ -1496,9 +1496,27 @@ class TestInvoice(FrappeTestCase):
                 "doctype": "PM Timesheet",
                 "user": "Administrator",
                 "time_logs": [
-                    {"project": p.name, "from_time": "2026-03-02 09:00:00", "to_time": "2026-03-02 11:00:00", "billable": 1, "billing_rate": 100},
-                    {"project": p.name, "from_time": "2026-03-03 09:00:00", "to_time": "2026-03-03 10:00:00", "billable": 0, "billing_rate": 100},
-                    {"project": p.name, "from_time": "2026-03-04 09:00:00", "to_time": "2026-03-04 10:30:00", "billable": 1, "billing_rate": 80},
+                    {
+                        "project": p.name,
+                        "from_time": "2026-03-02 09:00:00",
+                        "to_time": "2026-03-02 11:00:00",
+                        "billable": 1,
+                        "billing_rate": 100,
+                    },
+                    {
+                        "project": p.name,
+                        "from_time": "2026-03-03 09:00:00",
+                        "to_time": "2026-03-03 10:00:00",
+                        "billable": 0,
+                        "billing_rate": 100,
+                    },
+                    {
+                        "project": p.name,
+                        "from_time": "2026-03-04 09:00:00",
+                        "to_time": "2026-03-04 10:30:00",
+                        "billable": 1,
+                        "billing_rate": 80,
+                    },
                 ],
             }
         ).insert()
