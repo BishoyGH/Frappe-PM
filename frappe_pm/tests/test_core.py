@@ -214,8 +214,15 @@ class TestPortal(FrappeTestCase):
         self.assertEqual(project_detail(mine.name, email)["name"], mine.name)
         for status in ("Draft", "Issued"):
             frappe.get_doc(
-                {"doctype": "PM Invoice", "project": mine.name, "status": status, "invoice_date": frappe.utils.today(),
-                 "items": []}
+                {
+                    "doctype": "PM Invoice",
+                    "project": mine.name,
+                    "status": status,
+                    "invoice_date": frappe.utils.today(),
+                    "from_date": frappe.utils.today(),
+                    "to_date": frappe.utils.today(),
+                    "items": [],
+                }
             ).insert(ignore_permissions=True)
         seen = [i.status for i in project_detail(mine.name, email)["invoices"]]
         self.assertEqual(seen, ["Issued"])
