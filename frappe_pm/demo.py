@@ -121,6 +121,20 @@ def seed():
             }
         ).insert()
         kickoff = kickoff or ms.name
+        if title == "Content freeze":
+            ms.db_set("client_approval", "Awaiting Client")
+            frappe.get_doc(
+                {
+                    "doctype": "Comment",
+                    "comment_type": "Comment",
+                    "subject": "Client Portal",
+                    "reference_doctype": "PM Milestone",
+                    "reference_name": ms.name,
+                    "comment_email": "client@example.com",
+                    "comment_by": "Demo Client",
+                    "content": "Can we get one more review round on the homepage copy?",
+                }
+            ).insert(ignore_permissions=True)
     frappe.get_doc(
         {
             "doctype": "PM Risk",

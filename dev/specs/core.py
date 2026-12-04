@@ -260,6 +260,17 @@ SPECS = [
                 "Not Billable\nReady to Bill\nBilled",
                 "default=Not Billable,list,filter",
             ),
+            ("sb_client", "Client Approval", "Section Break"),
+            (
+                "client_approval",
+                "Client Approval",
+                "Select",
+                "Not Requested\nAwaiting Client\nApproved\nChanges Requested",
+                "default=Not Requested,list,filter,desc=Set to Awaiting Client to let the client approve this deliverable on the portal",
+            ),
+            ("client_feedback", "Client Feedback", "Small Text", None, "ro"),
+            ("client_responded_by", "Responded By", "Link", "User", "ro"),
+            ("client_responded_on", "Responded On", "Datetime", None, "ro"),
         ],
     ),
     dict(

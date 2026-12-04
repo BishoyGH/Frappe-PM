@@ -193,6 +193,7 @@ async function login(page, usr, pwd) {
     await portal.waitForLoadState("networkidle");
     await portal.screenshot({ path: `${out}/09-portal-project.png`, fullPage: true });
     await portal.screenshot({ path: `${out}/58-portal-time-invoices.png`, fullPage: true });
+    await portal.screenshot({ path: `${out}/59-portal-approval-comments.png`, fullPage: true });
   } else {
     console.log("portal: no project link found; url=" + portal.url());
   }

@@ -6,10 +6,10 @@ Source of truth for what is built. Feature numbers match [FEATURES.md](FEATURES.
 
 | Scope | Done | Partial | Open | Total | Progress |
 |---|---|---|---|---|---|
-| **All** | 218 | 22 | 142 | 382 | 60% |
+| **All** | 220 | 22 | 140 | 382 | 60% |
 | MVP | 148 | 0 | 0 | 148 | 100% |
 | P2 | 56 | 16 | 46 | 118 | 54% |
-| P3 | 14 | 6 | 96 | 116 | 14% |
+| P3 | 16 | 6 | 94 | 116 | 16% |
 
 Progress counts a partial feature as half.
 
@@ -359,14 +359,14 @@ _16 done, 1 partial, 4 open of 21_
 
 ## 15. Client portal
 
-_4 done, 0 partial, 6 open of 10_
+_6 done, 0 partial, 4 open of 10_
 
 - [x] **274** Customer portal listing their projects `P2` (#8)
 - [x] **275** Portal task/milestone view with read-only status `P2` (#8)
-- [ ] **276** Client feedback and approval on deliverables `P3`
+- [x] **276** Client feedback and approval on deliverables `P3` (#43)
 - [x] **277** Client ticket/request submission web form `P2` (#8)
 - [ ] **278** Portal file sharing with clients `P3`
-- [ ] **279** Portal comments visible to client `P3`
+- [x] **279** Portal comments visible to client `P3` (#43)
 - [ ] **280** Branded portal with logo and colors `P3`
 - [ ] **281** Public project status page (optional share link) `P3`
 - [ ] **282** Portal notifications `P3`
@@ -396,7 +396,7 @@ _4 done, 0 partial, 13 open of 17_
 
 ## 17. REST API and developer features
 
-_4 done, 0 partial, 6 open of 10_
+_6 done, 0 partial, 4 open of 10_
 
 - [x] **301** Whitelisted API methods for projects/tasks/sprints `MVP` (#6)
 - [x] **302** Standard Frappe REST resources for all DocTypes `MVP` (#6)
