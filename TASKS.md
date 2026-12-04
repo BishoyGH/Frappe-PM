@@ -6,10 +6,10 @@ Source of truth for what is built. Feature numbers match [FEATURES.md](FEATURES.
 
 | Scope | Done | Partial | Open | Total | Progress |
 |---|---|---|---|---|---|
-| **All** | 216 | 21 | 145 | 382 | 59% |
+| **All** | 218 | 22 | 142 | 382 | 60% |
 | MVP | 148 | 0 | 0 | 148 | 100% |
-| P2 | 55 | 16 | 47 | 118 | 53% |
-| P3 | 13 | 5 | 98 | 116 | 13% |
+| P2 | 56 | 16 | 46 | 118 | 54% |
+| P3 | 14 | 6 | 96 | 116 | 14% |
 
 Progress counts a partial feature as half.
 
@@ -173,7 +173,7 @@ _11 done, 1 partial, 8 open of 20_
 - [ ] **132** Overtime flags and thresholds `P3`
 - [ ] **133** Mobile-friendly timer widget `P2`
 - [ ] **134** Time entry from calendar drag `P3`
-- [ ] **135** Timesheet to sales invoice generation (ERPNext optional) `P3`
+- [x] **135** Timesheet to sales invoice generation (ERPNext optional) `P3`
 
 ## 6. Resource management
 
@@ -203,7 +203,7 @@ _12 done, 1 partial, 2 open of 15_
 - [x] **152** Budget vs actual tracking `P2` (#25)
 - [x] **153** Cost from timesheets (labor cost) `P2` (#6)
 - [x] **154** Expense claims linked to project `P2` (#39)
-- [ ] **155** Purchase/vendor cost linking (ERPNext optional) `P3`
+- [~] **155** Purchase/vendor cost linking (ERPNext optional) `P3`
 - [x] **156** Billing types (fixed price, T&M, milestone) `P2` (#6)
 - [x] **157** Milestone billing triggers `P3` (#38)
 - [x] **158** Invoice generation from billable time `P3` (PM Invoice: draft from uninvoiced billable time, issue/paid/cancel, time released on cancel)
@@ -381,7 +381,7 @@ _4 done, 0 partial, 13 open of 17_
 - [ ] **286** Google Calendar sync (Frappe native) `P2`
 - [ ] **287** Google Drive file linking `P3`
 - [ ] **288** Slack integration `P3`
-- [ ] **289** ERPNext integration (customers, invoices, expenses) `P2`
+- [x] **289** ERPNext integration (customers, invoices, expenses) `P2`
 - [ ] **290** HRMS integration (employees, leave) `P3`
 - [ ] **291** Frappe Helpdesk integration (ticket to task) `P3`
 - [ ] **292** Frappe CRM integration (deal to project) `P3`

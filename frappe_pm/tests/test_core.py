@@ -1539,3 +1539,19 @@ def create_and_count(project):
     from frappe_pm.frappe_pm.doctype.pm_invoice.pm_invoice import billable_rows
 
     return billable_rows(project, "2026-03-01", "2026-03-31")
+
+
+class TestErpnextIntegration(FrappeTestCase):
+    """CI runs plain Frappe, so these cover the graceful-degradation path."""
+
+    def test_degrades_without_erpnext(self):
+        from frappe_pm import erpnext
+
+        if erpnext.installed():
+            self.skipTest("ERPNext is installed; fallback path not applicable")
+        self.assertEqual(erpnext.get_status(), {"installed": False, "enabled": False})
+        self.assertEqual(erpnext.list_customers("a"), [])
+        with self.assertRaises(frappe.ValidationError):
+            erpnext.create_sales_invoice("does-not-matter")
+        with self.assertRaises(frappe.ValidationError):
+            erpnext.create_purchase_invoice("does-not-matter")

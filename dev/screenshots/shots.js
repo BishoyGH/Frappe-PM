@@ -347,5 +347,11 @@ async function login(page, usr, pwd) {
   } catch (e) {
     console.log("invoice screenshots failed:", String(e).slice(0, 400));
   }
+  // optional ERPNext integration settings (feature 289)
+  try {
+    await shot("57-erpnext-integration-settings", "/app/pm-settings");
+  } catch (e) {
+    console.log("erpnext screenshots failed:", String(e).slice(0, 400));
+  }
   await browser.close();
 })();

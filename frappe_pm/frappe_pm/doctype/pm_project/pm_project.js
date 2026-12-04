@@ -17,6 +17,27 @@ frappe.ui.form.on("PM Project", {
 		frm.add_custom_button(__("Clone Project"), () => frm.trigger("clone_dialog"), __("Actions"));
 		frm.add_custom_button(__("Invoice Billable Time"), () => frm.trigger("invoice_dialog"), __("Actions"));
 		frm.trigger("render_activity");
+		frappe.xcall("frappe_pm.erpnext.get_status").then((st) => {
+			if (!st.enabled) return;
+			frm.add_custom_button(__("Pick ERPNext Customer"), () => frm.trigger("erpnext_customer_dialog"), __("ERPNext"));
+		}).catch(() => {});
+	},
+	erpnext_customer_dialog(frm) {
+		const d = new frappe.ui.Dialog({
+			title: __("Pick ERPNext Customer"),
+			fields: [{
+				fieldname: "customer", label: __("Customer"), fieldtype: "Autocomplete", reqd: 1,
+				options: [],
+			}],
+			primary_action_label: __("Set Customer"),
+			primary_action: (v) => frm.set_value("customer", v.customer).then(() => { d.hide(); frm.save(); }),
+		});
+		const load = (txt) => frappe.xcall("frappe_pm.erpnext.list_customers", { txt }).then((rows) => {
+			d.fields_dict.customer.set_data(rows.map((r) => ({ label: r.customer_name, value: r.name })));
+		});
+		d.show();
+		load("");
+		d.fields_dict.customer.$input.on("input", frappe.utils.debounce((e) => load(e.target.value), 300));
 	},
 	invoice_dialog(frm) {
 		frappe.prompt(

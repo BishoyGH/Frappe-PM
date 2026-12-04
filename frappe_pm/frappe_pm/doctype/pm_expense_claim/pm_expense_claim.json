@@ -15,6 +15,7 @@
   "status",
   "claimed_by",
   "approved_by",
+  "purchase_invoice",
   "notes"
  ],
  "fields": [
@@ -91,6 +92,13 @@
    "fieldtype": "Link",
    "label": "Approved By",
    "options": "User",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "purchase_invoice",
+   "fieldtype": "Data",
+   "label": "ERPNext Purchase Invoice",
    "read_only": 1,
    "no_copy": 1
   },
