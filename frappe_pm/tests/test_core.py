@@ -223,8 +223,12 @@ class TestPortal(FrappeTestCase):
         self.assertEqual(project_detail(mine.name, email)["time_summary"], [])
         with self.assertRaises(frappe.PermissionError):
             project_detail(other.name, email)
-        ms = frappe.get_doc({"doctype": "PM Milestone", "milestone_name": "Deliv", "project": mine.name}).insert()
-        oms = frappe.get_doc({"doctype": "PM Milestone", "milestone_name": "Theirs", "project": other.name}).insert()
+        ms = frappe.get_doc(
+            {"doctype": "PM Milestone", "milestone_name": "Deliv", "project": mine.name}
+        ).insert()
+        oms = frappe.get_doc(
+            {"doctype": "PM Milestone", "milestone_name": "Theirs", "project": other.name}
+        ).insert()
         frappe.set_user(email)
         try:
             from frappe_pm.portal import add_comment, respond_to_deliverable
