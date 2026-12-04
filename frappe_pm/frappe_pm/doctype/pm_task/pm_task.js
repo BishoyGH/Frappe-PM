@@ -20,10 +20,10 @@ frappe.ui.form.on("PM Task", {
 		frappe.call("frappe_pm.frappe_pm.doctype.pm_task.pm_task.blocking_info", { task: frm.doc.name }).then((r) => {
 			const { blocked_by, blocking } = r.message;
 			const link = (t) => `<a href="/app/pm-task/${t.name}">${frappe.utils.escape_html(t.subject)}</a>`;
-			if (blocked_by.length)
-				frm.dashboard.add_comment(__("Blocked by: {0}", [blocked_by.map(link).join(", ")]), "red", true);
-			if (blocking.length)
-				frm.dashboard.add_comment(__("Blocking: {0}", [blocking.map(link).join(", ")]), "orange", true);
+			const parts = [];
+			if (blocked_by.length) parts.push(__("Blocked by: {0}", [blocked_by.map(link).join(", ")]));
+			if (blocking.length) parts.push(__("Blocking: {0}", [blocking.map(link).join(", ")]));
+			if (parts.length) frm.set_intro(parts.join("<br>"), blocked_by.length ? "red" : "orange");
 		});
 		frm.add_custom_button(__("Move to Project"), () => {
 			frappe.prompt(

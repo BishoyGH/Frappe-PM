@@ -262,9 +262,12 @@ async function login(page, usr, pwd) {
       return (await r.json()).data[0].name;
     });
     await shot("41-task-blocking-links", `/app/pm-task/${t}`);
-    await page.click('.menu-btn-group button, .standard-actions .menu-btn-group-label').catch(() => {});
-    await page.waitForTimeout(500);
-    await page.getByText("Move to Project").first().click().catch((e) => console.log("menu click failed", String(e).slice(0, 150)));
+    await page.waitForSelector(".form-message", { timeout: 10000 }).catch(() => console.log("no blocking banner"));
+    await page.getByText("Linked Tasks").first().click().catch(() => {});
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `${out}/41-task-blocking-links.png`, fullPage: true });
+    await page.locator(".page-head .custom-actions button:has-text('Menu'), .page-head .inner-group-button button:has-text('Menu')").first().click().catch((e) => console.log("menu click failed", String(e).slice(0, 150)));
+    await page.getByText("Move to Project").first().click().catch((e) => console.log("move click failed", String(e).slice(0, 150)));
     await page.waitForTimeout(1200);
     await page.screenshot({ path: `${out}/42-task-move-project.png` });
   } catch (e) {
