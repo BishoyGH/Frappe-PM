@@ -14,6 +14,7 @@
   "billable",
   "billing_rate",
   "costing_rate",
+  "invoice",
   "notes"
  ],
  "fields": [
@@ -74,6 +75,15 @@
    "fieldname": "costing_rate",
    "fieldtype": "Currency",
    "label": "Costing Rate"
+  },
+  {
+   "fieldname": "invoice",
+   "fieldtype": "Link",
+   "label": "Invoice",
+   "options": "PM Invoice",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
   },
   {
    "fieldname": "notes",

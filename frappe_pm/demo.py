@@ -223,6 +223,7 @@ def seed():
     ).insert()
     apply_workflow(budget, "Submit for Approval")
     seed_expenses_and_cost_metrics(project.name)
+    seed_invoice(project.name)
     if not frappe.db.exists("PM Resource Profile", {"user": "Administrator"}):
         frappe.get_doc(
             {"doctype": "PM Resource Profile", "user": "Administrator", "weekly_capacity_hours": 40}
@@ -464,3 +465,26 @@ def seed_expenses_and_cost_metrics(project):
     frappe.db.set_value(
         "PM Project", project, {"budget": 16000, "percent_complete": 40, "actual_cost": cost + 9000}
     )
+
+
+def seed_invoice(project):
+    """Draft an invoice from the demo project's submitted billable time, if there is any."""
+    from frappe_pm.frappe_pm.doctype.pm_invoice.pm_invoice import billable_rows
+
+    dates = frappe.db.sql(
+        """select min(date(tl.from_time)), max(date(tl.from_time)) from `tabPM Time Log` tl
+		join `tabPM Timesheet` ts on ts.name = tl.parent
+		where ts.docstatus = 1 and tl.project = %s and tl.billable = 1""",
+        project,
+    )[0]
+    if not dates[0] or not billable_rows(project, dates[0], dates[1]):
+        return
+    frappe.get_doc(
+        {
+            "doctype": "PM Invoice",
+            "project": project,
+            "from_date": dates[0],
+            "to_date": dates[1],
+            "items": billable_rows(project, dates[0], dates[1]),
+        }
+    ).insert()

@@ -336,5 +336,16 @@ async function login(page, usr, pwd) {
   } catch (e) {
     console.log("earned value screenshots failed:", String(e).slice(0, 400));
   }
+  // invoices from billable time (feature 158)
+  try {
+    const inv = await page.evaluate(async () => {
+      const r = await fetch("/api/resource/PM Invoice?limit_page_length=1");
+      return (await r.json()).data[0]?.name;
+    });
+    await shot("55-invoice-list", "/app/pm-invoice");
+    if (inv) await shot("56-invoice-from-billable-time", "/app/pm-invoice/" + encodeURIComponent(inv));
+  } catch (e) {
+    console.log("invoice screenshots failed:", String(e).slice(0, 400));
+  }
   await browser.close();
 })();

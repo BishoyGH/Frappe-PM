@@ -6,14 +6,14 @@ Source of truth for what is built. Feature numbers match [FEATURES.md](FEATURES.
 
 | Scope | Done | Partial | Open | Total | Progress |
 |---|---|---|---|---|---|
-| **All** | 215 | 21 | 146 | 382 | 59% |
+| **All** | 216 | 21 | 145 | 382 | 59% |
 | MVP | 148 | 0 | 0 | 148 | 100% |
 | P2 | 55 | 16 | 47 | 118 | 53% |
-| P3 | 12 | 5 | 99 | 116 | 12% |
+| P3 | 13 | 5 | 98 | 116 | 13% |
 
 Progress counts a partial feature as half.
 
-Legend: `[x]` done, `[~]` partial (some of the feature exists, note says what is missing), `[ ]` open. PR numbers refer to merged pull requests; `native` means provided by Frappe itself and verified present, with no app code needed. Audited against `main`; last updated by PR #39.
+Legend: `[x]` done, `[~]` partial (some of the feature exists, note says what is missing), `[ ]` open. PR numbers refer to merged pull requests; `native` means provided by Frappe itself and verified present, with no app code needed. Audited against `main`; last updated by the invoice PR.
 
 ## 1. Projects
 
@@ -197,7 +197,7 @@ _7 done, 1 partial, 7 open of 15_
 
 ## 7. Budget, cost, and finance
 
-_11 done, 1 partial, 3 open of 15_
+_12 done, 1 partial, 2 open of 15_
 
 - [x] **151** Project budget DocType (by category) `P2` (#6)
 - [x] **152** Budget vs actual tracking `P2` (#25)
@@ -206,7 +206,7 @@ _11 done, 1 partial, 3 open of 15_
 - [ ] **155** Purchase/vendor cost linking (ERPNext optional) `P3`
 - [x] **156** Billing types (fixed price, T&M, milestone) `P2` (#6)
 - [x] **157** Milestone billing triggers `P3` (#38)
-- [ ] **158** Invoice generation from billable time `P3`
+- [x] **158** Invoice generation from billable time `P3` (PM Invoice: draft from uninvoiced billable time, issue/paid/cancel, time released on cancel)
 - [x] **159** Profitability report per project `P2` (#38)
 - [x] **160** Budget alerts at thresholds `P2` (#26)
 - [~] **161** Multi-currency support `P3` (#6) - currency field only

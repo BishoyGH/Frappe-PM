@@ -1484,3 +1484,40 @@ class TestEarnedValue(FrappeTestCase):
             claim(0)
         draft.delete()
         self.assertEqual(frappe.db.get_value("PM Project", p.name, "actual_cost"), 0)
+
+
+class TestInvoice(FrappeTestCase):
+    def test_invoice_from_billable_time(self):
+        from frappe_pm.frappe_pm.doctype.pm_invoice.pm_invoice import create_invoice
+
+        p = make_project(project_name="Invoice Project")
+        ts = frappe.get_doc(
+            {
+                "doctype": "PM Timesheet",
+                "user": "Administrator",
+                "time_logs": [
+                    {"project": p.name, "from_time": "2026-03-02 09:00:00", "to_time": "2026-03-02 11:00:00", "billable": 1, "billing_rate": 100},
+                    {"project": p.name, "from_time": "2026-03-03 09:00:00", "to_time": "2026-03-03 10:00:00", "billable": 0, "billing_rate": 100},
+                    {"project": p.name, "from_time": "2026-03-04 09:00:00", "to_time": "2026-03-04 10:30:00", "billable": 1, "billing_rate": 80},
+                ],
+            }
+        ).insert()
+        with self.assertRaises(frappe.ValidationError):
+            create_invoice(p.name, "2026-03-01", "2026-03-31")  # timesheet not submitted yet
+        ts.submit()
+        name = create_invoice(p.name, "2026-03-01", "2026-03-31")
+        inv = frappe.get_doc("PM Invoice", name)
+        self.assertEqual((len(inv.items), inv.total_hours, inv.total_amount), (2, 3.5, 320))
+        with self.assertRaises(frappe.ValidationError):
+            create_invoice(p.name, "2026-03-01", "2026-03-31")  # already invoiced
+        inv.status = "Issued"
+        inv.save()
+        inv.status = "Cancelled"
+        inv.save()
+        self.assertEqual(len(create_and_count(p.name)), 2)  # time released again
+
+
+def create_and_count(project):
+    from frappe_pm.frappe_pm.doctype.pm_invoice.pm_invoice import billable_rows
+
+    return billable_rows(project, "2026-03-01", "2026-03-31")

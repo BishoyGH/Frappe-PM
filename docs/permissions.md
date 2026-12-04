@@ -15,6 +15,7 @@ Notification preferences are personal: everyone except System Manager and PM Adm
 | PM Epic | RWCD | RWCD | RWCD | RWC | R | - |
 | PM Expense Claim | RWCD | RWCD | RWCD | RWC | R | - |
 | PM Holiday List | RWCD | RWCD | RWCD | RWC | R | - |
+| PM Invoice | RWCD | RWCD | RWCD | RWC | R | - |
 | PM Issue | RWCD | RWCD | RWCD | RWC | R | - |
 | PM Meeting Note | RWCD | RWCD | RWCD | RWC | R | - |
 | PM Milestone | RWCD | RWCD | RWCD | RWC | R | - |
