@@ -46,6 +46,10 @@
   .fui .cmt b { font-weight: 500; }
   .fui .cform { display: flex; gap: 8px; margin-top: 6px; }
   .fui .cform input { flex: 1; }
+  .fui .notes { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 16px; background: #fafafa; }
+  .fui .notes-h { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; font-size: 13px; }
+  .fui .note { display: block; padding: 8px 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-1); text-decoration: none; }
+  .fui .note:hover { background: #f3f3f3; }
   @media (max-width: 600px) { .fui .tr { grid-template-columns: 1fr 90px; } .fui .tr > :nth-child(3) { display: none; } }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
@@ -59,6 +63,17 @@
 </div>
 {%- endmacro -%}
 <div class="fui">
+  {% if notifications %}
+  <div class="notes" id="pm-notes">
+    <div class="notes-h"><b>{{ _("Notifications") }}</b><button class="sub-btn" id="pm-notes-read">{{ _("Mark all as read") }}</button></div>
+    {% for n in notifications %}<a class="note" href="{{ '/pm-projects?name=' ~ n.document_name if n.document_type == 'PM Project' else '#' }}">{{ n.subject }} <span class="muted">{{ frappe.format_date(n.creation) }}</span></a>{% endfor %}
+  </div>
+  <script>
+    document.getElementById("pm-notes-read").addEventListener("click", function () {
+      frappe.call({ method: "frappe_pm.portal.mark_notifications_read", callback: function () { location.reload(); } });
+    });
+  </script>
+  {% endif %}
   {% if project %}
     <a href="/pm-projects" class="back">&larr; {{ _("All projects") }}</a>
     <h1 style="margin-top: 12px">{{ project.project_name }}</h1>
@@ -112,6 +127,14 @@
       {% for i in project.invoices %}
       <div class="tr"><span>{{ i.name }} <span class="muted">{{ frappe.format_date(i.invoice_date) if i.invoice_date else "" }}</span></span><span><span class="badge {{ 'green' if i.status == 'Paid' else 'blue' }}">{{ _(i.status) }}</span></span><span class="muted">{{ "%.1f"|format(i.total_hours or 0) }} h &middot; {{ frappe.format_value(i.total_amount, {"fieldtype": "Currency"}) }}</span></div>
       {% else %}<div class="empty">{{ _("No invoices yet") }}</div>{% endfor %}
+    </div>
+
+    <h2>{{ _("Shared files") }}</h2>
+    <div class="list">
+      <div class="tr head"><span>{{ _("File") }}</span><span>{{ _("Size") }}</span><span>{{ _("Shared") }}</span></div>
+      {% for f in project.files %}
+      <div class="tr"><span><a href="/api/method/frappe_pm.portal.download_file?file={{ f.name | urlencode }}">{{ f.file_name }}</a></span><span class="muted">{{ ((f.file_size or 0) / 1024) | round(1) }} KB</span><span class="muted">{{ frappe.format_date(f.creation) }}</span></div>
+      {% else %}<div class="empty">{{ _("No files shared yet") }}</div>{% endfor %}
     </div>
 
     <script>

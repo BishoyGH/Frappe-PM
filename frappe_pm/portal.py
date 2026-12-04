@@ -49,6 +49,7 @@ def project_detail(project, user=None):
         t["comments"] = client_comments("PM Task", t.name)
     doc["time_summary"] = project_time_summary(project)
     doc["invoices"] = project_invoices(project)
+    doc["files"] = shared_files(project)
     return doc
 
 
@@ -73,6 +74,107 @@ def project_invoices(project):
         order_by="invoice_date desc, creation desc",
         ignore_permissions=True,
     )
+
+
+def shared_files(project):
+    """Attachments the team ticked 'Shared with Client'; only these are ever listed or downloadable."""
+    return frappe.get_all(
+        "File",
+        {"attached_to_doctype": "PM Project", "attached_to_name": project, "pm_shared_with_client": 1},
+        ["name", "file_name", "file_size", "creation"],
+        order_by="creation desc",
+        ignore_permissions=True,
+    )
+
+
+@frappe.whitelist()
+def download_file(file):
+    """Stream a shared project file to a client who is a member of that project."""
+    row = frappe.db.get_value(
+        "File",
+        file,
+        ["attached_to_doctype", "attached_to_name", "pm_shared_with_client"],
+        as_dict=True,
+    )
+    if (
+        not row
+        or row.attached_to_doctype != "PM Project"
+        or not row.pm_shared_with_client
+        or row.attached_to_name not in {p.name for p in client_projects()}
+    ):
+        frappe.throw(_("You are not allowed to access this file"), frappe.PermissionError)
+    doc = frappe.get_doc("File", file)
+    frappe.local.response.filename = doc.file_name
+    frappe.local.response.filecontent = doc.get_content()
+    frappe.local.response.type = "download"
+
+
+def client_users(project):
+    """Portal users of a project: members holding the PM Client role."""
+    members = frappe.get_all(
+        "PM Project Member", {"parent": project, "parenttype": "PM Project"}, pluck="user"
+    )
+    return [u for u in members if "PM Client" in frappe.get_roles(u)]
+
+
+def notify(user, subject, doctype, name):
+    frappe.get_doc(
+        {
+            "doctype": "Notification Log",
+            "type": "Alert",
+            "for_user": user,
+            "from_user": frappe.session.user,
+            "subject": subject,
+            "document_type": doctype,
+            "document_name": name,
+        }
+    ).insert(ignore_permissions=True)
+
+
+def on_milestone_update(doc, method=None):
+    """Tell the client a deliverable is waiting for their approval."""
+    if doc.client_approval != "Awaiting Client" or not doc.has_value_changed("client_approval"):
+        return
+    for user in client_users(doc.project):
+        notify(user, _("Deliverable awaiting your approval: {0}").format(doc.milestone_name), "PM Milestone", doc.name)
+
+
+def on_file_update(doc, method=None):
+    """Tell clients when a file is newly shared with them."""
+    if (
+        doc.attached_to_doctype != "PM Project"
+        or not doc.pm_shared_with_client
+        or not doc.has_value_changed("pm_shared_with_client")
+    ):
+        return
+    for user in client_users(doc.attached_to_name):
+        notify(user, _("New file shared with you: {0}").format(doc.file_name), "PM Project", doc.attached_to_name)
+
+
+@frappe.whitelist()
+def my_notifications():
+    """Unread portal notifications for the signed-in client (newest first)."""
+    if frappe.session.user == "Guest":
+        return []
+    return frappe.get_all(
+        "Notification Log",
+        {"for_user": frappe.session.user, "read": 0, "document_type": ["in", ["PM Milestone", "PM Project"]]},
+        ["name", "subject", "document_type", "document_name", "creation"],
+        order_by="creation desc",
+        limit=20,
+        ignore_permissions=True,
+    )
+
+
+@frappe.whitelist()
+def mark_notifications_read():
+    for name in frappe.get_all(
+        "Notification Log",
+        {"for_user": frappe.session.user, "read": 0, "document_type": ["in", ["PM Milestone", "PM Project"]]},
+        pluck="name",
+        ignore_permissions=True,
+    ):
+        frappe.db.set_value("Notification Log", name, "read", 1)
 
 
 CLIENT_COMMENT = "Client Portal"
