@@ -359,7 +359,7 @@ _16 done, 1 partial, 4 open of 21_
 
 ## 15. Client portal
 
-_3 done, 0 partial, 7 open of 10_
+_4 done, 0 partial, 6 open of 10_
 
 - [x] **274** Customer portal listing their projects `P2` (#8)
 - [x] **275** Portal task/milestone view with read-only status `P2` (#8)
@@ -370,7 +370,7 @@ _3 done, 0 partial, 7 open of 10_
 - [ ] **280** Branded portal with logo and colors `P3`
 - [ ] **281** Public project status page (optional share link) `P3`
 - [ ] **282** Portal notifications `P3`
-- [ ] **283** Client timesheet/invoice visibility `P3`
+- [x] **283** Client timesheet/invoice visibility `P3` (#42)
 
 ## 16. Integrations
 

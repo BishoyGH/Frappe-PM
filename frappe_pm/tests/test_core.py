@@ -212,6 +212,15 @@ class TestPortal(FrappeTestCase):
         self.assertIn(mine.name, names)
         self.assertNotIn(other.name, names)
         self.assertEqual(project_detail(mine.name, email)["name"], mine.name)
+        for status in ("Draft", "Issued"):
+            frappe.db.sql(
+                "insert into `tabPM Invoice` (name, project, status, invoice_date, creation, modified, docstatus)"
+                " values (%s, %s, %s, %s, now(), now(), 0)",
+                (f"PMT-{status}-{mine.name}", mine.name, status, frappe.utils.today()),
+            )
+        seen = [i.status for i in project_detail(mine.name, email)["invoices"]]
+        self.assertEqual(seen, ["Issued"])
+        self.assertEqual(project_detail(mine.name, email)["time_summary"], [])
         with self.assertRaises(frappe.PermissionError):
             project_detail(other.name, email)
         frappe.set_user(email)

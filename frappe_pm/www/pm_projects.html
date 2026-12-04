@@ -65,6 +65,22 @@
       {% else %}<div class="empty">{{ _("No tasks yet") }}</div>{% endfor %}
     </div>
 
+    <h2>{{ _("Time logged") }}</h2>
+    <div class="list">
+      <div class="tr head"><span>{{ _("Team member") }}</span><span>{{ _("Billable hours") }}</span><span>{{ _("Last entry") }}</span></div>
+      {% for t in project.time_summary %}
+      <div class="tr"><span>{{ frappe.get_cached_value("User", t.user, "full_name") or t.user }}</span><span>{{ "%.1f"|format(t.hours) }} h</span><span class="muted">{{ frappe.format_date(t.last_date) if t.last_date else "" }}</span></div>
+      {% else %}<div class="empty">{{ _("No approved time logged yet") }}</div>{% endfor %}
+    </div>
+
+    <h2>{{ _("Invoices") }}</h2>
+    <div class="list">
+      <div class="tr head"><span>{{ _("Invoice") }}</span><span>{{ _("Status") }}</span><span>{{ _("Hours / Amount") }}</span></div>
+      {% for i in project.invoices %}
+      <div class="tr"><span>{{ i.name }} <span class="muted">{{ frappe.format_date(i.invoice_date) if i.invoice_date else "" }}</span></span><span><span class="badge {{ 'green' if i.status == 'Paid' else 'blue' }}">{{ _(i.status) }}</span></span><span class="muted">{{ "%.1f"|format(i.total_hours or 0) }} h &middot; {{ frappe.format_value(i.total_amount, {"fieldtype": "Currency"}) }}</span></div>
+      {% else %}<div class="empty">{{ _("No invoices yet") }}</div>{% endfor %}
+    </div>
+
     <h2>{{ _("Submit a request") }}</h2>
     <form id="pm-request">
       <div class="field"><label>{{ _("Title") }}</label><input name="title" required></div>

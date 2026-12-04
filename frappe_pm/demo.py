@@ -486,5 +486,7 @@ def seed_invoice(project):
             "from_date": dates[0],
             "to_date": dates[1],
             "items": billable_rows(project, dates[0], dates[1]),
+            "status": "Issued",
+            "invoice_date": frappe.utils.today(),
         }
     ).insert()
