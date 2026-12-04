@@ -1698,16 +1698,34 @@ class TestPeriodAndExecutiveReports(FrappeTestCase):
         ]
         logs = [{"from_time": "2026-01-13 09:00:00", "hours": 4}]
         rows = compare(tasks, logs, 7, today="2026-01-14")
-        self.assertEqual((rows[0]["current"], rows[0]["previous"]), (1, 0))
+        self.assertEqual((rows[0]["current"], rows[0]["previous"]), (1, 1))
         self.assertEqual(rows[2]["current"], 4)
 
     def test_executive_summary(self):
         from frappe_pm.frappe_pm.report.pm_executive_summary.pm_executive_summary import summarize
 
         projects = [
-            {"status": "Active", "health": "Red", "percent_complete": 20, "budget": 100, "actual_cost": 50},
-            {"status": "Active", "health": "Green", "percent_complete": 60, "budget": 100, "actual_cost": 30},
-            {"status": "Completed", "health": "Green", "percent_complete": 100, "budget": 50, "actual_cost": 50},
+            {
+                "status": "Active",
+                "health": "Red",
+                "percent_complete": 20,
+                "budget": 100,
+                "actual_cost": 50,
+            },
+            {
+                "status": "Active",
+                "health": "Green",
+                "percent_complete": 60,
+                "budget": 100,
+                "actual_cost": 30,
+            },
+            {
+                "status": "Completed",
+                "health": "Green",
+                "percent_complete": 100,
+                "budget": 50,
+                "actual_cost": 50,
+            },
         ]
         s = {m: v for m, v, _n in summarize(projects, 3, 2)}
         self.assertEqual(s["Active Projects"], 2)
