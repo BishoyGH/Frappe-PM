@@ -267,6 +267,14 @@
   },
   {
    "type": "Link",
+   "label": "PM Project Profitability",
+   "link_to": "PM Project Profitability",
+   "link_type": "Report",
+   "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
    "label": "PM Milestone Status",
    "link_to": "PM Milestone Status",
    "link_type": "Report",
