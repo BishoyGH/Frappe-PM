@@ -25,6 +25,7 @@ def after_install():
             frappe.get_doc({"doctype": "PM Project Type", "project_type": name}).insert(
                 ignore_permissions=True
             )
+    create_client_file_field()
     create_default_boards()
     create_task_workflow()
     create_timesheet_workflow()
@@ -34,6 +35,24 @@ def after_install():
     create_project_health_dashboard()
     create_assignment_rule_preset()
     frappe.db.commit()
+
+
+def create_client_file_field():
+    """Checkbox on File: attachments of a project ticked here are listed on the client portal."""
+    from frappe.custom.doctype.custom_field.custom_field import create_custom_field
+
+    if frappe.db.exists("Custom Field", {"dt": "File", "fieldname": "pm_shared_with_client"}):
+        return
+    create_custom_field(
+        "File",
+        {
+            "fieldname": "pm_shared_with_client",
+            "label": "Shared with Client",
+            "fieldtype": "Check",
+            "insert_after": "is_private",
+            "description": "Show this attachment to clients on the project portal (PM Project attachments only)",
+        },
+    )
 
 
 STATUS_COLUMNS = (

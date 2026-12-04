@@ -78,6 +78,8 @@ doc_events = {
         ],
     },
     "Comment": {"after_insert": "frappe_pm.notifications.on_comment"},
+    "PM Milestone": {"on_update": "frappe_pm.portal.on_milestone_update"},
+    "File": {"on_update": "frappe_pm.portal.on_file_update"},
     "ToDo": {
         "on_update": "frappe_pm.notifications.on_assignment",
     },

@@ -7,3 +7,4 @@ frappe_pm.patches.add_assignment_rule_preset
 frappe_pm.patches.add_change_request_workflow
 frappe_pm.patches.add_default_templates
 frappe_pm.patches.add_holiday_list
+frappe_pm.patches.add_client_file_field

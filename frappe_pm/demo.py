@@ -101,6 +101,17 @@ def seed():
             "due_date": add_days(nowdate(), 21),
         }
     ).insert()
+    frappe.get_doc(
+        {
+            "doctype": "File",
+            "file_name": "Brand-guidelines.txt",
+            "content": b"Brand guidelines v1",
+            "attached_to_doctype": "PM Project",
+            "attached_to_name": project.name,
+            "is_private": 1,
+            "pm_shared_with_client": 1,
+        }
+    ).insert(ignore_permissions=True)
     frappe.db.set_value("PM Project", project.name, {"billing_type": "Milestone", "actual_cost": 14500})
     kickoff = None
     for title, due, status, amount in [
@@ -122,7 +133,8 @@ def seed():
         ).insert()
         kickoff = kickoff or ms.name
         if title == "Content freeze":
-            ms.db_set("client_approval", "Awaiting Client")
+            ms.client_approval = "Awaiting Client"
+            ms.save()
             frappe.get_doc(
                 {
                     "doctype": "Comment",

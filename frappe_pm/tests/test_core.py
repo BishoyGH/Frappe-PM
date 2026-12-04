@@ -246,6 +246,7 @@ class TestPortal(FrappeTestCase):
             shown = project_detail(mine.name, email)["milestones"][0]["comments"]
             self.assertEqual(len(shown), 1)
             self.assertNotIn("<b>", shown[0].content)
+            self.assertEqual(project_detail(mine.name, email)["files"], [])
             self.assertTrue(submit_request(mine.name, "Need change"))
             with self.assertRaises(frappe.PermissionError):
                 submit_request(other.name, "Nope")
@@ -1563,6 +1564,56 @@ class TestInvoice(FrappeTestCase):
         inv.status = "Cancelled"
         inv.save()
         self.assertEqual(len(create_and_count(p.name)), 2)  # time released again
+
+
+class TestPortalFilesAndNotifications(FrappeTestCase):
+    def test_shared_files_and_notifications(self):
+        from frappe_pm.portal import download_file, my_notifications, shared_files
+
+        email = "pm-files-client@example.com"
+        if not frappe.db.exists("User", email):
+            u = frappe.get_doc(
+                {"doctype": "User", "email": email, "first_name": "F", "send_welcome_email": 0}
+            )
+            u.append("roles", {"role": "PM Client"})
+            u.insert(ignore_permissions=True)
+        mine = frappe.get_doc(
+            {"doctype": "PM Project", "project_name": "Files P", "members": [{"user": email}]}
+        ).insert()
+        other = frappe.get_doc({"doctype": "PM Project", "project_name": "Files Q"}).insert()
+
+        def attach(project, name, shared):
+            return frappe.get_doc(
+                {
+                    "doctype": "File",
+                    "file_name": name,
+                    "content": b"hello",
+                    "attached_to_doctype": "PM Project",
+                    "attached_to_name": project.name,
+                    "is_private": 1,
+                    "pm_shared_with_client": shared,
+                }
+            ).insert(ignore_permissions=True)
+
+        shared = attach(mine, "plan.txt", 1)
+        hidden = attach(mine, "internal.txt", 0)
+        theirs = attach(other, "theirs.txt", 1)
+        self.assertEqual([f.file_name for f in shared_files(mine.name)], ["plan.txt"])
+        ms = frappe.get_doc({"doctype": "PM Milestone", "milestone_name": "M", "project": mine.name}).insert()
+        ms.client_approval = "Awaiting Client"
+        ms.save()
+        frappe.set_user(email)
+        try:
+            subjects = [n.subject for n in my_notifications()]
+            self.assertEqual(len(subjects), 2)
+            self.assertTrue(any("plan.txt" in s for s in subjects))
+            self.assertTrue(any("awaiting" in s for s in subjects))
+            download_file(shared.name)
+            for f in (hidden, theirs):
+                with self.assertRaises(frappe.PermissionError):
+                    download_file(f.name)
+        finally:
+            frappe.set_user("Administrator")
 
 
 def create_and_count(project):
