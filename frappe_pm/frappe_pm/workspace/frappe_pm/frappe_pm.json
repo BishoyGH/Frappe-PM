@@ -314,6 +314,22 @@
   },
   {
    "type": "Link",
+   "label": "PM Period Comparison",
+   "link_to": "PM Period Comparison",
+   "link_type": "Report",
+   "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "PM Executive Summary",
+   "link_to": "PM Executive Summary",
+   "link_type": "Report",
+   "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
    "label": "PM Estimation Accuracy",
    "link_to": "PM Estimation Accuracy",
    "link_type": "Report",

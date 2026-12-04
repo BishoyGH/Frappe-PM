@@ -364,5 +364,12 @@ async function login(page, usr, pwd) {
   } catch (e) {
     console.log("trend report screenshots failed:", String(e).slice(0, 400));
   }
+  // period comparison and executive summary (features 268-269)
+  try {
+    await shot("60-period-comparison", "/app/query-report/PM Period Comparison");
+    await shot("61-executive-summary", "/app/query-report/PM Executive Summary");
+  } catch (e) {
+    console.log("summary report screenshots failed:", String(e).slice(0, 400));
+  }
   await browser.close();
 })();
