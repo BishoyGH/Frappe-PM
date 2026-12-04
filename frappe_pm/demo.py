@@ -104,8 +104,8 @@ def seed():
     frappe.get_doc(
         {
             "doctype": "File",
-            "file_name": "Brand-guidelines.pdf",
-            "content": b"%PDF-1.4 demo",
+            "file_name": "Brand-guidelines.txt",
+            "content": b"Brand guidelines v1",
             "attached_to_doctype": "PM Project",
             "attached_to_name": project.name,
             "is_private": 1,
