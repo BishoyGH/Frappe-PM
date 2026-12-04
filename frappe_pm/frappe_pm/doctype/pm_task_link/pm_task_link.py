@@ -1,5 +1,5 @@
 from frappe.model.document import Document
 
 
-class PmTaskLink(Document):
+class PMTaskLink(Document):
     pass
