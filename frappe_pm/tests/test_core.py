@@ -1218,14 +1218,14 @@ class TestTaskDepth(FrappeTestCase):
         t.status = "Completed"
         t.save()
         t.reload()
-        t.status = "Open"
+        t.status = "In Progress"
         with self.assertRaises(frappe.ValidationError):
             t.save()
         t.reload()
-        t.status = "Open"
+        t.status = "In Progress"
         t.reopen_reason = "Missed a case"
         t.save()
-        self.assertEqual(t.status, "Open")
+        self.assertEqual(t.status, "In Progress")
 
     def test_auto_close_parent(self):
         p = make_project()
