@@ -128,7 +128,12 @@ def _schedule_tasks(project):
 
     rows = frappe.get_all(
         "PM Task",
-        filters={"project": project, "status": ["not in", ["Cancelled"]], "start_date": ["is", "set"], "due_date": ["is", "set"]},
+        filters={
+            "project": project,
+            "status": ["not in", ["Cancelled"]],
+            "start_date": ["is", "set"],
+            "due_date": ["is", "set"],
+        },
         fields=["name", "subject", "start_date", "due_date", "status"],
     )
     names = {r.name for r in rows}
@@ -155,7 +160,11 @@ def _project_insights(project):
     critical = [n for n in tasks if slack[n] == 0 and n in linked]
     baseline = {}
     snap = frappe.get_all(
-        "PM Baseline", filters={"project": project}, fields=["name", "title", "snapshot"], order_by="creation desc", limit=1
+        "PM Baseline",
+        filters={"project": project},
+        fields=["name", "title", "snapshot"],
+        order_by="creation desc",
+        limit=1,
     )
     if snap:
         for t in json.loads(snap[0].snapshot or "[]"):
@@ -208,5 +217,7 @@ def auto_schedule(project):
         doc.start_date = add_days(origin, new_start)
         doc.due_date = add_days(doc.start_date, tasks[name]["duration"] - 1)
         doc.save()
-        moved.append({"name": name, "subject": r.subject, "start_date": doc.start_date, "due_date": doc.due_date})
+        moved.append(
+            {"name": name, "subject": r.subject, "start_date": doc.start_date, "due_date": doc.due_date}
+        )
     return moved

@@ -269,7 +269,12 @@ def seed():
 
 def seed_gantt_chain(project):
     """A dependency chain with a baseline, so the Gantt shows critical path and baseline overlay."""
-    spec = [("Gantt: Research", 1, 5, []), ("Gantt: Build prototype", 6, 14, [0]), ("Gantt: Write copy", 6, 8, [0]), ("Gantt: Launch review", 15, 17, [1, 2])]
+    spec = [
+        ("Gantt: Research", 1, 5, []),
+        ("Gantt: Build prototype", 6, 14, [0]),
+        ("Gantt: Write copy", 6, 8, [0]),
+        ("Gantt: Launch review", 15, 17, [1, 2]),
+    ]
     tasks = []
     for subject, s0, s1, deps in spec:
         tasks.append(
