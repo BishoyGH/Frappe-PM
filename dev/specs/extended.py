@@ -358,4 +358,12 @@ SPECS += [
             ("holidays", "Holidays", "Table", "PM Holiday"),
         ],
     ),
+    dict(
+        name="PM WIP Limit",
+        table=True,
+        fields=[
+            ("status", "Status", "Select", "Backlog\nOpen\nIn Progress\nIn Review\nBlocked", "req,list"),
+            ("wip_limit", "Limit", "Int", None, "req,list"),
+        ],
+    ),
 ]

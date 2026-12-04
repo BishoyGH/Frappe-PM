@@ -25,6 +25,7 @@ class PMTask(NestedSet):
         self.validate_dependencies()
         self.validate_links()
         self.validate_reopen()
+        self.validate_wip_limit()
         self.sync_status_progress()
         self.is_overdue = int(
             bool(self.due_date) and self.status not in CLOSED and getdate(self.due_date) < user_today()
@@ -77,6 +78,30 @@ class PMTask(NestedSet):
             if not (self.reopen_reason or "").strip():
                 frappe.throw(_("Please enter a Reopen Reason to reopen a {0} task").format(before.status))
             self.flags.reopened = True
+
+    def validate_wip_limit(self):
+        """Block moving a task into a status whose project WIP limit is already full (feature 80)."""
+        if not self.project or not self.status or self.status in CLOSED:
+            return
+        if not self.is_new() and not (self.has_value_changed("status") or self.has_value_changed("project")):
+            return
+        limit = frappe.db.get_value(
+            "PM WIP Limit",
+            {"parent": self.project, "parenttype": "PM Project", "status": self.status},
+            "wip_limit",
+        )
+        if not limit:
+            return
+        count = frappe.db.count(
+            "PM Task", {"project": self.project, "status": self.status, "name": ["!=", self.name or ""]}
+        )
+        if count >= limit:
+            frappe.throw(
+                _("WIP limit reached: {0} allows at most {1} tasks in {2}").format(
+                    self.project, limit, self.status
+                ),
+                title=_("WIP Limit"),
+            )
 
     def sync_status_progress(self):
         if self.status == "Completed":

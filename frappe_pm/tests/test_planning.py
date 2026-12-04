@@ -82,3 +82,59 @@ class TestPlanning(FrappeTestCase):
         self.assertEqual([t.name for t in cols["In Progress"]["tasks"]], [t1.name])
         self.assertEqual(cols["Open"]["points"], 1)
         self.assertEqual([c["status"] for c in board["columns"]], planning.BOARD_STATUSES)
+
+
+class TestAgile(FrappeTestCase):
+    def setUp(self):
+        self.p = make_project(project_name="Agile")
+        self.s = make_sprint(self.p.name, sprint_name="A1", capacity_points=10)
+
+    def test_wip_limit_blocks_new_entries(self):
+        self.p.append("wip_limits", {"status": "In Review", "wip_limit": 1})
+        self.p.save()
+        make_task(self.p.name, status="In Review")
+        with self.assertRaises(frappe.ValidationError):
+            make_task(self.p.name, subject="Second", status="In Review")
+        other = make_task(self.p.name, subject="Third", status="Open")
+        other.status = "In Review"
+        with self.assertRaises(frappe.ValidationError):
+            other.save()
+        other.status = "In Progress"
+        other.save()
+
+    def test_wip_limit_allows_editing_task_already_in_column(self):
+        self.p.append("wip_limits", {"status": "In Progress", "wip_limit": 1})
+        self.p.save()
+        t = make_task(self.p.name, status="In Progress")
+        t.priority = "High"
+        t.save()
+
+    def test_capacity_and_burnup_reports(self):
+        from frappe_pm.frappe_pm.report.pm_sprint_burnup.pm_sprint_burnup import execute as burnup
+        from frappe_pm.frappe_pm.report.pm_sprint_capacity.pm_sprint_capacity import execute as capacity
+
+        t = make_task(self.p.name, sprint=self.s.name, story_points=4, estimated_hours=8)
+        frappe.get_doc(
+            {
+                "doctype": "ToDo",
+                "allocated_to": "Administrator",
+                "reference_type": "PM Task",
+                "reference_name": t.name,
+                "description": "x",
+            }
+        ).insert(ignore_permissions=True)
+        cols, rows, *_ = capacity({"sprint": self.s.name})
+        mine = [r for r in rows if r["user"] == "Administrator"]
+        self.assertEqual(mine[0]["committed_hours"], 8)
+        cols, rows, *_ = burnup({"sprint": self.s.name})
+        self.assertEqual(rows[0]["scope"], 4)
+        self.assertEqual(rows[0]["completed"], 0)
+
+    def test_bug_triage_queue_orders_untriaged_first(self):
+        from frappe_pm.frappe_pm.report.pm_bug_triage_queue.pm_bug_triage_queue import execute
+
+        make_task(self.p.name, subject="Sev", task_type="Bug", severity="Critical")
+        make_task(self.p.name, subject="Raw", task_type="Bug")
+        make_task(self.p.name, subject="Not a bug")
+        _cols, rows = execute({"project": self.p.name})
+        self.assertEqual([r["subject"] for r in rows], ["Raw", "Sev"])

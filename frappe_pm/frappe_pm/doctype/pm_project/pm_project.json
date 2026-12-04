@@ -44,7 +44,9 @@
   "sb_hier",
   "parent_project",
   "cloned_from",
-  "phases"
+  "phases",
+  "sb_wip",
+  "wip_limits"
  ],
  "fields": [
   {
@@ -300,6 +302,18 @@
    "fieldtype": "Table",
    "label": "Phases",
    "options": "PM Project Phase"
+  },
+  {
+   "fieldname": "sb_wip",
+   "fieldtype": "Section Break",
+   "label": "WIP Limits",
+   "description": "Maximum tasks allowed in a status at once (Kanban work-in-progress limits)"
+  },
+  {
+   "fieldname": "wip_limits",
+   "fieldtype": "Table",
+   "label": "WIP Limits",
+   "options": "PM WIP Limit"
   }
  ],
  "index_web_pages_for_search": 0,
