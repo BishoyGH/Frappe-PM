@@ -26,7 +26,7 @@ class PMExpenseClaim(Document):
     def on_update(self):
         self.refresh_project_cost()
 
-    def on_trash(self):
+    def after_delete(self):
         self.refresh_project_cost()
 
     def refresh_project_cost(self):
