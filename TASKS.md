@@ -350,8 +350,8 @@ _16 done, 1 partial, 4 open of 21_
 - [x] **265** Query reports with user-editable filters `MVP` (#6)
 - [x] **266** Scheduled report emails (Auto Email Report) `P2` (this PR)
 - [x] **267** Report export to PDF/Excel `MVP` (#6 (native))
-- [ ] **268** Period-over-period comparison `P3`
-- [~] **269** Executive summary dashboard `P2` (#24) - project health dashboard; no executive summary
+- [x] **268** Period-over-period comparison `P3` (this PR)
+- [x] **269** Executive summary dashboard `P2` (this PR)
 - [x] **270** Throughput and completion trend `P2` (this PR)
 - [x] **271** Estimation accuracy report `P3` (this PR)
 - [x] **272** Team performance (non-punitive) insights `P3` (this PR)

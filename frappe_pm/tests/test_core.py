@@ -1677,3 +1677,50 @@ class TestReportingTrends(FrappeTestCase):
             cols, rows, _m, chart = fn({"project": p.name})
             self.assertTrue(cols)
             self.assertIn("data", chart)
+
+
+class TestPeriodAndExecutiveReports(FrappeTestCase):
+    def test_period_helpers(self):
+        from frappe_pm.frappe_pm.report.pm_period_comparison.pm_period_comparison import (
+            compare,
+            pct_change,
+            trend,
+        )
+
+        self.assertEqual(pct_change(15, 10), 50.0)
+        self.assertIsNone(pct_change(5, 0))
+        self.assertEqual(trend(5, 3), "Improving")
+        self.assertEqual(trend(3, 5), "Declining")
+        self.assertEqual(trend(3, 3), "Flat")
+        tasks = [
+            {"creation": "2026-01-14", "completed_on": "2026-01-14"},
+            {"creation": "2026-01-02", "completed_on": None},
+        ]
+        logs = [{"from_time": "2026-01-13 09:00:00", "hours": 4}]
+        rows = compare(tasks, logs, 7, today="2026-01-14")
+        self.assertEqual((rows[0]["current"], rows[0]["previous"]), (1, 0))
+        self.assertEqual(rows[2]["current"], 4)
+
+    def test_executive_summary(self):
+        from frappe_pm.frappe_pm.report.pm_executive_summary.pm_executive_summary import summarize
+
+        projects = [
+            {"status": "Active", "health": "Red", "percent_complete": 20, "budget": 100, "actual_cost": 50},
+            {"status": "Active", "health": "Green", "percent_complete": 60, "budget": 100, "actual_cost": 30},
+            {"status": "Completed", "health": "Green", "percent_complete": 100, "budget": 50, "actual_cost": 50},
+        ]
+        s = {m: v for m, v, _n in summarize(projects, 3, 2)}
+        self.assertEqual(s["Active Projects"], 2)
+        self.assertEqual(s["At Risk (Red)"], 1)
+        self.assertEqual(s["Average Progress %"], 40.0)
+        self.assertEqual(s["Budget Used %"], 40.0)
+
+    def test_reports_run(self):
+        from frappe_pm.frappe_pm.report.pm_executive_summary.pm_executive_summary import execute as ex
+        from frappe_pm.frappe_pm.report.pm_period_comparison.pm_period_comparison import execute as pc
+
+        cols, rows, _m, chart = pc({"period": "Last 7 days"})
+        self.assertEqual(len(rows), 3)
+        out = ex({})
+        self.assertEqual(len(out), 5)
+        self.assertEqual(len(out[1]), 7)
