@@ -13,6 +13,7 @@ frappe.ui.form.on("PM Project", {
 		}
 		frm.trigger("render_favourite");
 		frm.trigger("render_hierarchy");
+		frm.trigger("render_rollup");
 		frm.add_custom_button(__("Clone Project"), () => frm.trigger("clone_dialog"), __("Actions"));
 		frm.trigger("render_activity");
 	},
@@ -25,6 +26,21 @@ frappe.ui.form.on("PM Project", {
 					frm.reload_doc();
 				})
 			);
+		});
+	},
+	render_rollup(frm) {
+		frappe.xcall("frappe_pm.frappe_pm.doctype.pm_project.pm_project.program_rollup", { project: frm.doc.name }).then((r) => {
+			if (!r.projects) return;
+			const fmt = (v) => frappe.format(v, { fieldtype: "Currency", options: frm.doc.currency });
+			const cell = (label, value, sub) => `<div class="col-sm-3" style="margin-bottom:8px"><div class="text-muted small">${label}</div><div class="h4" style="margin:2px 0">${value}</div><div class="text-muted small">${sub || "&nbsp;"}</div></div>`;
+			const bar = `<div class="progress" style="height:6px;margin:0 0 12px"><div class="progress-bar bg-success" style="width:${r.percent_complete}%"></div></div>`;
+			const html = bar + `<div class="row">` +
+				cell(__("Progress"), `${r.percent_complete}%`, __("{0} of {1} tasks done", [r.completed_tasks, r.total_tasks])) +
+				cell(__("Hours"), `${flt(r.actual_hours).toFixed(1)}`, __("of {0} estimated", [flt(r.estimated_hours).toFixed(1)])) +
+				cell(__("Budget"), fmt(r.budget), r.budget_used_pct == null ? "" : __("{0}% used", [r.budget_used_pct])) +
+				cell(__("Actual Cost"), fmt(r.actual_cost), __("{0} sub-projects", [r.projects])) + `</div>`;
+			frm.dashboard.add_section(html, __("Program Rollup"));
+			frm.dashboard.show();
 		});
 	},
 	render_hierarchy(frm) {

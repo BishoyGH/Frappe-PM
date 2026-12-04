@@ -1,7 +1,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import add_days, cint, date_diff, getdate, nowdate
+from frappe.utils import add_days, cint, date_diff, flt, getdate, nowdate
 
 
 class PMProject(Document):
@@ -211,3 +211,62 @@ def clone_project(project, project_name, start_date=None, include_tasks=1, inclu
             if parent in id_map:
                 frappe.db.set_value("PM Task", new_name, "parent_pm_task", id_map[parent])
     return new.name
+
+
+def _descendants(project):
+    """All sub-projects below a program, at any depth (cycles are blocked on save)."""
+    found, queue = [], [project]
+    while queue:
+        kids = frappe.get_all("PM Project", {"parent_project": ["in", queue]}, pluck="name")
+        kids = [k for k in kids if k not in found and k != project]
+        found += kids
+        queue = kids
+    return found
+
+
+@frappe.whitelist()
+def program_rollup(project):
+    """Combined progress, budget and hours of a program's sub-projects (all depths, archived excluded)."""
+    frappe.has_permission("PM Project", "read", project, throw=True)
+    names = [
+        n
+        for n in _descendants(project)
+        if frappe.has_permission("PM Project", "read", n)
+        and not frappe.db.get_value("PM Project", n, "is_archived")
+    ]
+    out = {
+        "projects": len(names),
+        "total_tasks": 0,
+        "completed_tasks": 0,
+        "estimated_hours": 0.0,
+        "actual_hours": 0.0,
+        "budget": 0.0,
+        "actual_cost": 0.0,
+        "health": None,
+    }
+    if names:
+        rows = frappe.get_all(
+            "PM Project",
+            {"name": ["in", names]},
+            [
+                "total_tasks",
+                "completed_tasks",
+                "estimated_hours",
+                "actual_hours",
+                "budget",
+                "actual_cost",
+                "health",
+            ],
+        )
+        for r in rows:
+            for key in ("total_tasks", "completed_tasks"):
+                out[key] += cint(r[key])
+            for key in ("estimated_hours", "actual_hours", "budget", "actual_cost"):
+                out[key] += flt(r[key])
+        healths = {r.health for r in rows}
+        out["health"] = next((h for h in ("Red", "Amber", "Green") if h in healths), None)
+    out["percent_complete"] = (
+        round(out["completed_tasks"] / out["total_tasks"] * 100, 1) if out["total_tasks"] else 0
+    )
+    out["budget_used_pct"] = round(out["actual_cost"] / out["budget"] * 100, 1) if out["budget"] else None
+    return out

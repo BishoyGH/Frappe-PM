@@ -5,6 +5,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ## [Unreleased]
 
 ### Added
+- Program rollups: a Program Rollup section on parent projects and a PM Program Rollup report showing the combined progress, hours and budget of all sub-projects, linked from the Portfolio workspace.
 - Project depth: favourite projects with a My Favourites list filter, Clone Project with date shifting (tasks, phases and members), project phases with a task phase field, and parent projects (programs) with a sub-projects list and cycle protection.
 - Task depth: blocked-by and blocking banners, linked tasks (relates to, duplicates, causes), move a task and its subtasks to another project, reopen with a required reason, and optional auto-completion of a parent when all subtasks are done.
 - Change request approval workflow, default project templates with an Install Default Templates wizard action, holiday-list aware working-day math and time zone aware overdue checks. All MVP features are now done.

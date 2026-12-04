@@ -1308,3 +1308,23 @@ class TestProjectDepth(FrappeTestCase):
         self.assertIn(p.name, my_favourites())
         self.assertEqual(toggle_favourite(p.name), 0)
         self.assertNotIn(p.name, my_favourites())
+
+    def test_program_rollup(self):
+        from frappe_pm.frappe_pm.doctype.pm_project.pm_project import program_rollup
+
+        prog = make_project(project_name="Program")
+        a = make_project(project_name="A", parent_project=prog.name, budget=1000)
+        b = make_project(project_name="B", parent_project=a.name, budget=500)
+        for proj, done in ((a, True), (b, False)):
+            t = make_task(proj.name, estimated_hours=4)
+            if done:
+                t.status = "Completed"
+                t.save()
+        r = program_rollup(prog.name)
+        self.assertEqual((r["projects"], r["total_tasks"], r["completed_tasks"]), (2, 2, 1))
+        self.assertEqual(r["percent_complete"], 50)
+        self.assertEqual(r["budget"], 1500)
+        self.assertEqual(r["estimated_hours"], 8)
+        b.reload()
+        b.archive()
+        self.assertEqual(program_rollup(prog.name)["projects"], 1)
