@@ -6,14 +6,14 @@ Source of truth for what is built. Feature numbers match [FEATURES.md](FEATURES.
 
 | Scope | Done | Partial | Open | Total | Progress |
 |---|---|---|---|---|---|
-| **All** | 204 | 22 | 156 | 382 | 56% |
+| **All** | 205 | 21 | 156 | 382 | 56% |
 | MVP | 148 | 0 | 0 | 148 | 100% |
-| P2 | 48 | 17 | 53 | 118 | 47% |
+| P2 | 49 | 16 | 53 | 118 | 48% |
 | P3 | 8 | 5 | 103 | 116 | 9% |
 
 Progress counts a partial feature as half.
 
-Legend: `[x]` done, `[~]` partial (some of the feature exists, note says what is missing), `[ ]` open. PR numbers refer to merged pull requests; `native` means provided by Frappe itself and verified present, with no app code needed. Audited against `main`; last updated by PR #35.
+Legend: `[x]` done, `[~]` partial (some of the feature exists, note says what is missing), `[ ]` open. PR numbers refer to merged pull requests; `native` means provided by Frappe itself and verified present, with no app code needed. Audited against `main`; last updated by PR #36.
 
 ## 1. Projects
 
@@ -333,7 +333,7 @@ _6 done, 0 partial, 6 open of 12_
 - [x] **252** Notification when watched task changes `MVP` (#21)
 
 ## 14. Reports and analytics
-
+_12 done, 1 partial, 8 open of 21_
 _11 done, 2 partial, 8 open of 21_
 
 - [x] **253** Project summary script report `MVP` (#6)
@@ -346,7 +346,7 @@ _11 done, 2 partial, 8 open of 21_
 - [x] **260** Timesheet utilization report `P2` (#25)
 - [x] **261** Budget variance report `P2` (#25)
 - [ ] **262** Risk and issue summary report `P3`
-- [~] **263** Portfolio dashboard across projects `P2` (#24) - project health dashboard; no portfolio rollup
+- [x] **263** Portfolio dashboard across projects `P2` (#24, this PR)
 - [x] **264** Custom dashboard charts (Frappe Dashboard Chart) `MVP` (#6)
 - [x] **265** Query reports with user-editable filters `MVP` (#6)
 - [ ] **266** Scheduled report emails (Auto Email Report) `P2`

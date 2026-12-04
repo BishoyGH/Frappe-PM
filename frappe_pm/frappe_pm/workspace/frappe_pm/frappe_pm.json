@@ -306,6 +306,14 @@
   },
   {
    "type": "Link",
+   "label": "PM Program Rollup",
+   "link_to": "PM Program Rollup",
+   "link_type": "Report",
+   "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
    "label": "PM Budget Variance",
    "link_to": "PM Budget Variance",
    "link_type": "Report",

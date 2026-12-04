@@ -185,6 +185,7 @@ def seed():
     seed_archived_project()
     seed_change_request_and_holidays(project.name)
     seed_task_links(project.name)
+    seed_program(project.name)
     frappe.db.commit()
     return {"project": project.name, "sprint": sprint.name}
 
@@ -374,3 +375,17 @@ def seed_permissions(shared_project):
             "members": [{"user": "Administrator"}],
         }
     ).insert()
+
+
+def seed_program(shared_project):
+    """A program grouping two sub-projects so the portfolio rollup has data."""
+    program = frappe.get_doc(
+        {"doctype": "PM Project", "project_name": "Digital Transformation Program", "status": "Active"}
+    ).insert()
+    frappe.db.set_value("PM Project", shared_project, "parent_project", program.name)
+    mobile = frappe.db.get_value("PM Project", {"project_name": "Mobile App"})
+    if mobile:
+        frappe.db.set_value("PM Project", mobile, "parent_project", program.name)
+        frappe.get_doc("PM Project", mobile).save()
+    frappe.get_doc("PM Project", shared_project).save()
+    return program.name

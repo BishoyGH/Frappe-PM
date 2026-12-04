@@ -292,5 +292,16 @@ async function login(page, usr, pwd) {
     console.log("clone screenshots failed:", String(e).slice(0, 400));
     await page.screenshot({ path: `${out}/44-project-clone-debug.png` });
   }
+  // program rollup (feature 263)
+  try {
+    await shot("45-program-rollup-report", "/app/query-report/PM Program Rollup");
+    const prog = await page.evaluate(async () => {
+      const r = await fetch('/api/resource/PM Project?filters=[["project_name","=","Digital Transformation Program"]]&fields=["name"]');
+      return (await r.json()).data[0].name;
+    });
+    await shot("46-program-rollup-form", `/app/pm-project/${prog}`);
+  } catch (e) {
+    console.log("program rollup screenshots failed:", String(e).slice(0, 400));
+  }
   await browser.close();
 })();
