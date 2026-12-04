@@ -421,6 +421,7 @@ SPECS = [
             ("rgt", "Right", "Int", None, "hidden,nocopy"),
             ("old_parent", "Old Parent", "Link", "PM Task", "hidden,nocopy"),
             ("epic", "Epic", "Link", "PM Epic", None),
+            ("release", "Release", "Link", "PM Release", None),
             ("sprint", "Sprint", "Link", "PM Sprint", "filter"),
             ("milestone", "Milestone", "Link", "PM Milestone"),
             ("sb_dates", "Schedule", "Section Break"),

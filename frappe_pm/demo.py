@@ -256,6 +256,7 @@ def seed():
         ).insert()
     seed_resource_planning(project.name)
     seed_backlog(project.name, sprint2.name)
+    seed_roadmap(project.name)
     seed_permissions(project.name)
     seed_archived_project()
     seed_change_request_and_holidays(project.name)
@@ -538,6 +539,37 @@ def seed_invoice(project):
             "invoice_date": frappe.utils.today(),
         }
     ).insert()
+
+
+def seed_roadmap(project):
+    """Epics and releases with scheduled tasks so the roadmap and swimlane reports have data."""
+    epics = [
+        frappe.get_doc({"doctype": "PM Epic", "epic_name": n, "project": project, "status": "Open"}).insert()
+        for n in ("Brand Refresh", "Checkout Experience")
+    ]
+    releases = [
+        frappe.get_doc(
+            {
+                "doctype": "PM Release",
+                "version": v,
+                "project": project,
+                "status": "Planned",
+                "release_date": add_days(nowdate(), days),
+            }
+        ).insert()
+        for v, days in (("v1.0", 30), ("v1.1", 55))
+    ]
+    tasks = frappe.get_all(
+        "PM Task", {"project": project, "task_type": ["!=", "Epic"]}, pluck="name", order_by="creation asc"
+    )
+    for i, name in enumerate(tasks):
+        task = frappe.get_doc("PM Task", name)
+        task.epic = epics[i % 2].name
+        task.release = releases[0].name if i % 3 else releases[1].name
+        if not task.start_date:
+            task.start_date = add_days(nowdate(), i * 3)
+            task.due_date = add_days(nowdate(), i * 3 + 10)
+        task.save()
 
 
 def seed_resource_planning(project):

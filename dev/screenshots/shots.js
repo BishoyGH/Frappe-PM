@@ -396,5 +396,15 @@ async function login(page, usr, pwd) {
   } catch (e) {
     console.log("agile screenshots failed:", String(e).slice(0, 400));
   }
+  // roadmap, swimlanes and flow metrics (features 81, 85, 86, 103)
+  try {
+    await shot("70-roadmap-by-epic", "/app/query-report/PM Roadmap?group_by=Epic");
+    await shot("71-roadmap-by-release", "/app/query-report/PM Roadmap?group_by=Release");
+    await shot("72-board-swimlanes", "/app/query-report/PM Board Swimlanes?group_by=Assignee");
+    await shot("73-cumulative-flow", "/app/query-report/PM Cumulative Flow?days=30");
+    await shot("74-cycle-time", "/app/query-report/PM Cycle Time");
+  } catch (e) {
+    console.log("flow screenshots failed:", String(e).slice(0, 400));
+  }
   await browser.close();
 })();
