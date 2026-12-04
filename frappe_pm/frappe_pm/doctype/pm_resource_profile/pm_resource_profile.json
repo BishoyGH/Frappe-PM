@@ -9,6 +9,7 @@
   "job_title",
   "team",
   "weekly_capacity_hours",
+  "rate_card",
   "billing_rate",
   "costing_rate",
   "is_external",
@@ -43,6 +44,12 @@
    "label": "Weekly Capacity (hours)",
    "default": "40",
    "in_list_view": 1
+  },
+  {
+   "fieldname": "rate_card",
+   "fieldtype": "Link",
+   "label": "Rate Card (role)",
+   "options": "PM Rate Card"
   },
   {
    "fieldname": "billing_rate",

@@ -3,6 +3,8 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import add_days, get_datetime, getdate, nowdate, time_diff_in_hours
 
+from frappe_pm.resources import user_rates
+
 
 class PMTimesheet(Document):
     def validate(self):
@@ -34,6 +36,10 @@ class PMTimesheet(Document):
                 if at:
                     row.billing_rate = at.billing_rate
                     row.costing_rate = row.costing_rate or at.costing_rate
+            if self.get("user") and not (row.billing_rate and row.costing_rate):
+                bill, cost = user_rates(self.user)
+                row.billing_rate = row.billing_rate or bill
+                row.costing_rate = row.costing_rate or cost
             total += row.hours
             if row.billable:
                 billable += row.hours

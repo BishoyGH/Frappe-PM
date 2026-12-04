@@ -6,10 +6,10 @@ Source of truth for what is built. Feature numbers match [FEATURES.md](FEATURES.
 
 | Scope | Done | Partial | Open | Total | Progress |
 |---|---|---|---|---|---|
-| **All** | 222 | 22 | 138 | 382 | 61% |
+| **All** | 227 | 22 | 133 | 382 | 62% |
 | MVP | 148 | 0 | 0 | 148 | 100% |
-| P2 | 56 | 16 | 46 | 118 | 54% |
-| P3 | 18 | 6 | 92 | 116 | 18% |
+| P2 | 59 | 16 | 43 | 118 | 57% |
+| P3 | 20 | 6 | 90 | 116 | 20% |
 
 Progress counts a partial feature as half.
 
@@ -177,23 +177,23 @@ _11 done, 1 partial, 8 open of 20_
 
 ## 6. Resource management
 
-_7 done, 1 partial, 7 open of 15_
+_12 done, 1 partial, 2 open of 15_
 
 - [x] **136** Resource profile (skills, role, cost rate, capacity) `P2` (#6)
 - [x] **137** Skills master and proficiency levels `P2` (#6)
 - [x] **138** Resource allocation DocType (project, user, %, dates) `P2` (#6)
-- [ ] **139** Resource capacity calendar `P2`
-- [ ] **140** Over-allocation warnings `P2`
-- [ ] **141** Resource availability finder by skill `P3`
+- [x] **139** Resource capacity calendar `P2` (#47)
+- [x] **140** Over-allocation warnings `P2` (#47)
+- [x] **141** Resource availability finder by skill `P3` (#47)
 - [x] **142** Team DocType with members and lead `MVP` (#6)
 - [x] **143** Utilization report (billable vs capacity) `P2` (#25)
 - [x] **144** Holiday list integration for working-day math `MVP` (#6, #33)
 - [x] **145** Working hours and weekends configuration `MVP` (#6)
-- [ ] **146** Resource forecasting heatmap `P3`
+- [x] **146** Resource forecasting heatmap `P3` (#47)
 - [ ] **147** Resource requests/booking workflow `P3`
 - [ ] **148** Equipment/asset allocation to projects `P3`
 - [~] **149** External contractor/vendor resources `P3` (#6) - is_external flag on resource profile only
-- [ ] **150** Role-based rate cards `P2`
+- [x] **150** Role-based rate cards `P2` (#47)
 
 ## 7. Budget, cost, and finance
 

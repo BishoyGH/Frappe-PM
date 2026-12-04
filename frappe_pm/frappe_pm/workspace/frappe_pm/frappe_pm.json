@@ -225,6 +225,37 @@
   },
   {
    "type": "Link",
+   "label": "PM Rate Card",
+   "link_to": "PM Rate Card",
+   "link_type": "DocType",
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "PM Resource Capacity Calendar",
+   "link_to": "PM Resource Capacity Calendar",
+   "link_type": "Report",
+   "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "PM Over Allocation",
+   "link_to": "PM Over Allocation",
+   "link_type": "Report",
+   "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "PM Resource Availability",
+   "link_to": "PM Resource Availability",
+   "link_type": "Report",
+   "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
    "label": "PM Skill",
    "link_to": "PM Skill",
    "link_type": "DocType",

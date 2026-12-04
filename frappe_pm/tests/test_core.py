@@ -1742,3 +1742,67 @@ class TestPeriodAndExecutiveReports(FrappeTestCase):
         out = ex({})
         self.assertEqual(len(out), 5)
         self.assertEqual(len(out[1]), 7)
+
+
+class TestResourcePlanning(FrappeTestCase):
+    def test_weekly_load_and_status(self):
+        from frappe_pm.resources import load_status, week_starts, weekly_load
+
+        weeks = week_starts("2026-03-02", "2026-03-15")
+        self.assertEqual(len(weeks), 2)
+        allocs = [
+            {"allocation_percent": 60, "start_date": "2026-03-02", "end_date": "2026-03-15"},
+            {"allocation_percent": 50, "start_date": "2026-03-09", "end_date": "2026-03-20"},
+        ]
+        self.assertEqual(weekly_load(allocs, weeks), [60, 110])
+        self.assertEqual(load_status(110), "Over")
+        self.assertEqual(load_status(85), "Full")
+        self.assertEqual(load_status(30), "Available")
+
+    def test_rate_card_fallback_and_reports(self):
+        from frappe_pm.frappe_pm.report.pm_over_allocation.pm_over_allocation import execute as over
+        from frappe_pm.frappe_pm.report.pm_resource_availability.pm_resource_availability import (
+            execute as avail,
+        )
+        from frappe_pm.frappe_pm.report.pm_resource_capacity_calendar.pm_resource_capacity_calendar import (
+            execute as cal,
+        )
+        from frappe_pm.resources import user_rates
+
+        if not frappe.db.exists("PM Rate Card", "Senior Dev"):
+            frappe.get_doc(
+                {
+                    "doctype": "PM Rate Card",
+                    "role_name": "Senior Dev",
+                    "billing_rate": 120,
+                    "costing_rate": 70,
+                }
+            ).insert()
+        if frappe.db.exists("PM Resource Profile", "Administrator"):
+            frappe.db.set_value(
+                "PM Resource Profile",
+                "Administrator",
+                {"rate_card": "Senior Dev", "billing_rate": 0, "costing_rate": 0},
+            )
+        else:
+            frappe.get_doc(
+                {"doctype": "PM Resource Profile", "user": "Administrator", "rate_card": "Senior Dev"}
+            ).insert()
+        self.assertEqual(user_rates("Administrator"), (120, 70))
+        p = make_project()
+        for pct in (70, 60):
+            frappe.get_doc(
+                {
+                    "doctype": "PM Resource Allocation",
+                    "user": "Administrator",
+                    "project": p.name,
+                    "start_date": nowdate(),
+                    "end_date": add_days(nowdate(), 6),
+                    "allocation_percent": pct,
+                }
+            ).insert()
+        cols, rows = cal({})
+        mine = [r for r in rows if r["user"] == "Administrator"][0]
+        self.assertEqual(mine["w0"] + mine.get("w1", 0) >= 130, True)
+        self.assertTrue(any(r["user"] == "Administrator" for r in over({})[1]))
+        self.assertIsInstance(avail({"skill": "none-such"})[1], list)

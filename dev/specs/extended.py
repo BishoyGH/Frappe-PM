@@ -178,6 +178,16 @@ SPECS += [
         fields=[("skill_name", "Skill", "Data", None, "req,unique,list")],
     ),
     dict(
+        name="PM Rate Card",
+        autoname="field:role_name",
+        fields=[
+            ("role_name", "Role", "Data", None, "req,unique,list"),
+            ("billing_rate", "Billing Rate (per hour)", "Currency", None, "list"),
+            ("costing_rate", "Costing Rate (per hour)", "Currency", None, "list"),
+            ("description", "Description", "Small Text"),
+        ],
+    ),
+    dict(
         name="PM Resource Skill",
         table=True,
         fields=[
@@ -199,6 +209,7 @@ SPECS += [
             ("job_title", "Job Title", "Data", None, "list"),
             ("team", "Team", "Link", "PM Team", "filter"),
             ("weekly_capacity_hours", "Weekly Capacity (hours)", "Float", None, "default=40,list"),
+            ("rate_card", "Rate Card (role)", "Link", "PM Rate Card"),
             ("billing_rate", "Billing Rate", "Currency", None, "perm=1"),
             ("costing_rate", "Costing Rate", "Currency", None, "perm=1"),
             ("is_external", "External Contractor", "Check"),

@@ -371,5 +371,14 @@ async function login(page, usr, pwd) {
   } catch (e) {
     console.log("summary report screenshots failed:", String(e).slice(0, 400));
   }
+  // resource planning (features 139, 140, 141, 146, 150)
+  try {
+    await shot("62-capacity-calendar", "/app/query-report/PM Resource Capacity Calendar");
+    await shot("63-over-allocation", "/app/query-report/PM Over Allocation");
+    await shot("64-resource-availability", "/app/query-report/PM Resource Availability");
+    await shot("65-rate-card", "/app/pm-rate-card");
+  } catch (e) {
+    console.log("resource screenshots failed:", String(e).slice(0, 400));
+  }
   await browser.close();
 })();

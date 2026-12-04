@@ -254,6 +254,7 @@ def seed():
         frappe.get_doc(
             {"doctype": "PM Resource Profile", "user": "Administrator", "weekly_capacity_hours": 40}
         ).insert()
+    seed_resource_planning(project.name)
     seed_backlog(project.name, sprint2.name)
     seed_permissions(project.name)
     seed_archived_project()
@@ -516,3 +517,35 @@ def seed_invoice(project):
             "invoice_date": frappe.utils.today(),
         }
     ).insert()
+
+
+def seed_resource_planning(project):
+    """Rate card, a skill and overlapping allocations so the capacity reports have data."""
+    if not frappe.db.exists("PM Rate Card", "Senior Developer"):
+        frappe.get_doc(
+            {
+                "doctype": "PM Rate Card",
+                "role_name": "Senior Developer",
+                "billing_rate": 120,
+                "costing_rate": 70,
+            }
+        ).insert()
+    if not frappe.db.exists("PM Skill", "Python"):
+        frappe.get_doc({"doctype": "PM Skill", "skill_name": "Python"}).insert()
+    prof = frappe.get_doc("PM Resource Profile", "Administrator")
+    prof.rate_card = "Senior Developer"
+    prof.job_title = "Senior Developer"
+    if not prof.skills:
+        prof.append("skills", {"skill": "Python", "proficiency": "Expert"})
+    prof.save()
+    for pct, offset, length in ((70, 0, 27), (60, 14, 27)):
+        frappe.get_doc(
+            {
+                "doctype": "PM Resource Allocation",
+                "user": "Administrator",
+                "project": project,
+                "start_date": add_days(nowdate(), offset),
+                "end_date": add_days(nowdate(), offset + length),
+                "allocation_percent": pct,
+            }
+        ).insert()
