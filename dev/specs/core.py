@@ -131,6 +131,34 @@ SPECS = [
             ("sb_desc", "Description", "Section Break"),
             ("description", "Description", "Text Editor"),
             ("template", "Created From Template", "Link", "PM Project Template", "ro,nocopy"),
+            ("sb_hier", "Program and Phases", "Section Break"),
+            (
+                "parent_project",
+                "Parent Project / Program",
+                "Link",
+                "PM Project",
+                "filter,desc=Group projects under a program or portfolio",
+            ),
+            ("cloned_from", "Cloned From", "Link", "PM Project", "ro,nocopy"),
+            ("phases", "Phases", "Table", "PM Project Phase"),
+        ],
+    ),
+    dict(
+        name="PM Project Phase",
+        table=True,
+        fields=[
+            ("phase_name", "Phase", "Data", None, "req,list"),
+            ("status", "Status", "Select", "Planned\nIn Progress\nCompleted", "default=Planned,list"),
+            ("start_date", "Start Date", "Date", None, "list"),
+            ("end_date", "End Date", "Date", None, "list"),
+        ],
+    ),
+    dict(
+        name="PM Project Favourite",
+        autoname="hash",
+        fields=[
+            ("user", "User", "Link", "User", "req,list,filter"),
+            ("project", "Project", "Link", "PM Project", "req,list,filter"),
         ],
     ),
     dict(
@@ -284,6 +312,7 @@ SPECS = [
             ),
             ("col1", "", "Column Break"),
             ("parent_pm_task", "Parent Task", "Link", "PM Task", None),
+            ("phase", "Phase", "Data", None, "filter"),
             ("is_group", "Is Group", "Check", None, "default=0"),
             ("lft", "Left", "Int", None, "hidden,nocopy"),
             ("rgt", "Right", "Int", None, "hidden,nocopy"),

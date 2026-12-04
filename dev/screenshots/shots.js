@@ -273,5 +273,24 @@ async function login(page, usr, pwd) {
   } catch (e) {
     console.log("task depth screenshots failed:", String(e).slice(0, 400));
   }
+  // project favourites, phases and cloning dialog (features 9, 10, 14)
+  try {
+    const wr = await page.evaluate(async () => {
+      const r = await fetch('/api/resource/PM Project?filters=[["project_name","=","Website Redesign"]]&fields=["name"]');
+      return (await r.json()).data[0].name;
+    });
+    await shot("43-project-favourite-phases", `/app/pm-project/${wr}`);
+    await page.getByText("Program and Phases").first().click().catch(() => {});
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `${out}/43-project-favourite-phases.png`, fullPage: true });
+    await page.locator(".page-head .custom-actions button:has-text('Actions'), .page-head .inner-group-button button:has-text('Actions')").first().click();
+    await page.getByText("Clone Project").first().click();
+    await page.waitForSelector(".modal.show .modal-title", { timeout: 10000 });
+    await page.waitForTimeout(1000);
+    await page.screenshot({ path: `${out}/44-project-clone-dialog.png` });
+  } catch (e) {
+    console.log("clone screenshots failed:", String(e).slice(0, 400));
+    await page.screenshot({ path: `${out}/44-project-clone-debug.png` });
+  }
   await browser.close();
 })();

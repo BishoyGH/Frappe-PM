@@ -1,14 +1,34 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cint, getdate, nowdate
+from frappe.utils import add_days, cint, date_diff, getdate, nowdate
 
 
 class PMProject(Document):
     def validate(self):
         self.validate_dates()
         self.validate_members()
+        self.validate_hierarchy()
+        self.validate_phases()
         self.update_rollups()
+
+    def validate_hierarchy(self):
+        seen = {self.name}
+        parent = self.parent_project
+        while parent:
+            if parent in seen:
+                frappe.throw(_("A project cannot be its own parent or sit under one of its sub-projects"))
+            seen.add(parent)
+            parent = frappe.db.get_value("PM Project", parent, "parent_project")
+
+    def validate_phases(self):
+        names = set()
+        for ph in self.phases:
+            if ph.phase_name in names:
+                frappe.throw(_("Phase {0} is added more than once").format(ph.phase_name))
+            names.add(ph.phase_name)
+            if ph.start_date and ph.end_date and getdate(ph.end_date) < getdate(ph.start_date):
+                frappe.throw(_("Phase {0}: end date cannot be before start date").format(ph.phase_name))
 
     def validate_dates(self):
         if self.start_date and self.end_date and getdate(self.end_date) < getdate(self.start_date):
@@ -101,3 +121,91 @@ def create_from_template(template, project_name, start_date=None):
             }
         ).insert()
     return project.name
+
+
+@frappe.whitelist()
+def toggle_favourite(project):
+    """Star or un-star a project for the current user. Returns the new state."""
+    frappe.has_permission("PM Project", "read", project, throw=True)
+    existing = frappe.db.get_value("PM Project Favourite", {"user": frappe.session.user, "project": project})
+    if existing:
+        frappe.delete_doc("PM Project Favourite", existing, ignore_permissions=True)
+        return 0
+    frappe.get_doc(
+        {"doctype": "PM Project Favourite", "user": frappe.session.user, "project": project}
+    ).insert(ignore_permissions=True)
+    return 1
+
+
+@frappe.whitelist()
+def my_favourites():
+    return frappe.get_all(
+        "PM Project Favourite", {"user": frappe.session.user}, pluck="project", ignore_permissions=True
+    )
+
+
+@frappe.whitelist()
+def clone_project(project, project_name, start_date=None, include_tasks=1, include_members=1):
+    """Duplicate a project with its phases, tasks and members, shifting every date by the same offset."""
+    frappe.has_permission("PM Project", "create", throw=True)
+    src = frappe.get_doc("PM Project", project)
+    src.check_permission("read")
+    delta = date_diff(start_date, src.start_date) if start_date and src.start_date else 0
+
+    def shift(d):
+        return add_days(d, delta) if d else None
+
+    new = frappe.get_doc(
+        {
+            "doctype": "PM Project",
+            "project_name": project_name,
+            "status": "Planning",
+            "priority": src.priority,
+            "project_type": src.project_type,
+            "project_manager": src.project_manager,
+            "customer": src.customer,
+            "parent_project": src.parent_project,
+            "description": src.description,
+            "start_date": shift(src.start_date) if src.start_date else start_date,
+            "end_date": shift(src.end_date),
+            "cloned_from": src.name,
+            "phases": [
+                {
+                    "phase_name": ph.phase_name,
+                    "status": "Planned",
+                    "start_date": shift(ph.start_date),
+                    "end_date": shift(ph.end_date),
+                }
+                for ph in src.phases
+            ],
+            "members": [{"user": m.user, "project_role": m.project_role} for m in src.members] if cint(include_members) else [],
+        }
+    ).insert()
+    if cint(include_tasks):
+        id_map = {}
+        tasks = frappe.get_all(
+            "PM Task", {"project": src.name, "status": ["!=", "Cancelled"]}, pluck="name", order_by="creation"
+        )
+        for name in tasks:
+            t = frappe.get_doc("PM Task", name)
+            copy = frappe.get_doc(
+                {
+                    "doctype": "PM Task",
+                    "subject": t.subject,
+                    "project": new.name,
+                    "task_type": t.task_type,
+                    "priority": t.priority,
+                    "is_group": t.is_group,
+                    "phase": t.phase,
+                    "description": t.description,
+                    "estimated_hours": t.estimated_hours,
+                    "start_date": shift(t.start_date),
+                    "due_date": shift(t.due_date),
+                }
+            ).insert()
+            id_map[name] = copy.name
+        for old, new_name in id_map.items():
+            parent = frappe.db.get_value("PM Task", old, "parent_pm_task")
+            if parent in id_map:
+                frappe.db.set_value("PM Task", new_name, "parent_pm_task", id_map[parent])
+    return new.name

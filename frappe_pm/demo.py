@@ -48,8 +48,16 @@ def seed():
             "start_date": nowdate(),
             "end_date": add_days(nowdate(), 60),
             "members": [{"user": CLIENT}, {"user": "Administrator"}],
+            "phases": [
+                {"phase_name": "Discovery", "status": "Completed", "start_date": nowdate(), "end_date": add_days(nowdate(), 14)},
+                {"phase_name": "Design", "status": "In Progress", "start_date": add_days(nowdate(), 15), "end_date": add_days(nowdate(), 35)},
+                {"phase_name": "Build", "status": "Planned", "start_date": add_days(nowdate(), 36), "end_date": add_days(nowdate(), 60)},
+            ],
         }
     ).insert()
+    frappe.get_doc({"doctype": "PM Project Favourite", "user": "Administrator", "project": project.name}).insert(
+        ignore_permissions=True
+    )
     sprint = frappe.get_doc(
         {
             "doctype": "PM Sprint",
