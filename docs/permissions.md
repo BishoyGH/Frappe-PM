@@ -25,6 +25,7 @@ Notification preferences are personal: everyone except System Manager and PM Adm
 | PM Project Favourite | RWCD | RWCD | RWCD | RWC | R | - |
 | PM Project Template | RWCD | RWCD | RWCD | RWC | R | - |
 | PM Project Type | RWCD | RWCD | RWCD | RWC | R | - |
+| PM Rate Card | RWCD | RWCD | RWCD | - | - | - |
 | PM Release | RWCD | RWCD | RWCD | RWC | R | - |
 | PM Resource Allocation | RWCD | RWCD | RWCD | RWC | R | - |
 | PM Resource Profile | RWCD | RWCD | RWCD | RWC | R | - |

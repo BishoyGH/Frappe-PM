@@ -180,6 +180,10 @@ SPECS += [
     dict(
         name="PM Rate Card",
         autoname="field:role_name",
+        perms={
+            "PM Admin": dict(create=1, delete=1, export=1, print=1, read=1, report=1, write=1),
+            "Project Manager": dict(create=1, delete=1, export=1, print=1, read=1, report=1, write=1),
+        },
         fields=[
             ("role_name", "Role", "Data", None, "req,unique,list"),
             ("billing_rate", "Billing Rate (per hour)", "Currency", None, "list"),

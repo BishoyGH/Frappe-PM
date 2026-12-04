@@ -1,5 +1,5 @@
 from frappe.model.document import Document
 
 
-class PmRateCard(Document):
+class PMRateCard(Document):
     pass
