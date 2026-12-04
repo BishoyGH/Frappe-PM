@@ -1270,14 +1270,25 @@ class TestProjectDepth(FrappeTestCase):
             end_date="2026-02-05",
             phases=[{"phase_name": "Design", "start_date": "2026-01-05", "end_date": "2026-01-20"}],
         )
-        parent = make_task(p.name, subject="Parent", is_group=1, start_date="2026-01-05", due_date="2026-01-30")
-        make_task(p.name, subject="Child", parent_pm_task=parent.name, phase="Design", start_date="2026-01-06", due_date="2026-01-10")
+        parent = make_task(
+            p.name, subject="Parent", is_group=1, start_date="2026-01-05", due_date="2026-01-30"
+        )
+        make_task(
+            p.name,
+            subject="Child",
+            parent_pm_task=parent.name,
+            phase="Design",
+            start_date="2026-01-06",
+            due_date="2026-01-10",
+        )
         new = frappe.get_doc("PM Project", clone_project(p.name, "Clone", "2026-03-05"))
         self.assertEqual(str(new.start_date), "2026-03-05")
         self.assertEqual(str(new.end_date), "2026-04-05")
         self.assertEqual(str(new.phases[0].end_date), "2026-03-20")
         self.assertEqual(new.cloned_from, p.name)
-        child = frappe.get_all("PM Task", {"project": new.name, "subject": "Child"}, ["parent_pm_task", "due_date", "phase"])[0]
+        child = frappe.get_all(
+            "PM Task", {"project": new.name, "subject": "Child"}, ["parent_pm_task", "due_date", "phase"]
+        )[0]
         self.assertEqual(str(child.due_date), "2026-03-10")
         self.assertEqual(child.phase, "Design")
         self.assertEqual(frappe.db.get_value("PM Task", child.parent_pm_task, "subject"), "Parent")

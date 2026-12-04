@@ -20,6 +20,7 @@ Notification preferences are personal: everyone except System Manager and PM Adm
 | PM Notification Preference | RWCD | RWCD | RWCD | RWC | R | - |
 | PM Project | RWCD | RWCD | RWCD | RWC | R | - |
 | PM Project Budget | RWCD | RWCD | RWCD | RWC | R | - |
+| PM Project Favourite | RWCD | RWCD | RWCD | RWC | R | - |
 | PM Project Template | RWCD | RWCD | RWCD | RWC | R | - |
 | PM Project Type | RWCD | RWCD | RWCD | RWC | R | - |
 | PM Release | RWCD | RWCD | RWCD | RWC | R | - |

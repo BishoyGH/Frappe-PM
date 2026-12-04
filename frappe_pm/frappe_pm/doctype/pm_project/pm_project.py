@@ -178,7 +178,9 @@ def clone_project(project, project_name, start_date=None, include_tasks=1, inclu
                 }
                 for ph in src.phases
             ],
-            "members": [{"user": m.user, "project_role": m.project_role} for m in src.members] if cint(include_members) else [],
+            "members": [{"user": m.user, "project_role": m.project_role} for m in src.members]
+            if cint(include_members)
+            else [],
         }
     ).insert()
     if cint(include_tasks):
