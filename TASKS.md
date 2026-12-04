@@ -134,8 +134,8 @@ _12 done, 3 partial, 5 open of 20_
 - [x] **98** Calendar view of tasks and milestones `MVP` (#12)
 - [x] **99** Gantt view (Frappe Gantt) with dependencies `MVP` (#12)
 - [x] **100** Gantt drag to reschedule `P2` (#12)
-- [ ] **101** Gantt critical path highlighting `P3`
-- [ ] **102** Gantt baseline overlay `P3`
+- [x] **101** Gantt critical path highlighting `P3` (#50)
+- [x] **102** Gantt baseline overlay `P3` (#50)
 - [x] **103** Timeline/roadmap view by epic and release `P2` (#49)
 - [x] **104** Tree view of project/task hierarchy `MVP` (#6)
 - [x] **105** Group-by sidebar counts (assignee, status, tag) `MVP` (#6 (native))
@@ -219,15 +219,15 @@ _12 done, 1 partial, 2 open of 15_
 
 _2 done, 1 partial, 8 open of 11_
 
-- [ ] **166** Auto-scheduling by dependencies `P2`
+- [x] **166** Auto-scheduling by dependencies `P2` (#50)
 - [x] **167** Working-day aware date calculation `MVP` (#6)
-- [ ] **168** Critical path computation `P3`
+- [x] **168** Critical path computation `P3` (#50)
 - [ ] **169** Slack/float calculation `P3`
 - [~] **170** Lag and lead on dependencies `P3` (#6) - lag_days field stored; no scheduling use
 - [ ] **171** Schedule conflict detection `P2`
 - [ ] **172** Rescheduling cascade with preview `P3`
 - [ ] **173** Deadline risk prediction (heuristic) `P3`
-- [ ] **174** Baseline vs actual schedule comparison `P3`
+- [~] **174** Baseline vs actual schedule comparison `P3` (#50) - Gantt overlay; no variance report
 - [x] **175** Milestone dependency tracking `P2` (#38)
 - [ ] **176** What-if scenario cloning `P3`
 
