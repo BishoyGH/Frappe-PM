@@ -306,6 +306,30 @@
   },
   {
    "type": "Link",
+   "label": "PM Throughput Trend",
+   "link_to": "PM Throughput Trend",
+   "link_type": "Report",
+   "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "PM Estimation Accuracy",
+   "link_to": "PM Estimation Accuracy",
+   "link_type": "Report",
+   "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "PM Team Insights",
+   "link_to": "PM Team Insights",
+   "link_type": "Report",
+   "is_query_report": 1,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
    "label": "PM Risk Issue Summary",
    "link_to": "PM Risk Issue Summary",
    "link_type": "Report",

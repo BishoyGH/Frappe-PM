@@ -1636,3 +1636,44 @@ class TestErpnextIntegration(FrappeTestCase):
             erpnext.create_sales_invoice("does-not-matter")
         with self.assertRaises(frappe.ValidationError):
             erpnext.create_purchase_invoice("does-not-matter")
+
+
+class TestReportingTrends(FrappeTestCase):
+    def test_bucket_weeks(self):
+        from frappe_pm.frappe_pm.report.pm_throughput_trend.pm_throughput_trend import bucket_weeks
+
+        rows = bucket_weeks(
+            ["2026-01-05", "2026-01-06"], ["2026-01-07", "2026-01-13"], today="2026-01-14", weeks=3
+        )
+        self.assertEqual(len(rows), 3)
+        self.assertEqual([(r["created"], r["completed"]) for r in rows], [(0, 0), (2, 1), (0, 1)])
+        self.assertEqual(rows[1]["net"], -1)
+
+    def test_estimation_accuracy(self):
+        from frappe_pm.frappe_pm.report.pm_estimation_accuracy.pm_estimation_accuracy import accuracy
+
+        self.assertEqual(accuracy(10, 10), (100.0, "Accurate"))
+        self.assertEqual(accuracy(10, 20), (200.0, "Over"))
+        self.assertEqual(accuracy(10, 5), (50.0, "Under"))
+        self.assertEqual(accuracy(0, 5), (None, "No Estimate"))
+
+    def test_team_insight_is_supportive(self):
+        from frappe_pm.frappe_pm.report.pm_team_insights.pm_team_insights import insight
+
+        self.assertEqual(insight(15, 0), "Heavy load - consider rebalancing")
+        self.assertEqual(insight(1, 3), "Has capacity for more work")
+        self.assertEqual(insight(5, 1), "Healthy load")
+
+    def test_trend_reports_run(self):
+        from frappe_pm.frappe_pm.report.pm_estimation_accuracy.pm_estimation_accuracy import execute as ea
+        from frappe_pm.frappe_pm.report.pm_team_insights.pm_team_insights import execute as ti
+        from frappe_pm.frappe_pm.report.pm_throughput_trend.pm_throughput_trend import execute as tt
+
+        p = make_project(project_name="Trend Project")
+        t = make_task(p.name, estimated_hours=8)
+        t.status = "Completed"
+        t.save()
+        for fn in (tt, ea, ti):
+            cols, rows, _m, chart = fn({"project": p.name})
+            self.assertTrue(cols)
+            self.assertIn("data", chart)
