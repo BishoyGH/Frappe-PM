@@ -99,6 +99,7 @@ class TestAgile(FrappeTestCase):
         other.status = "In Review"
         with self.assertRaises(frappe.ValidationError):
             other.save()
+        other.reload()
         other.status = "In Progress"
         other.save()
 
