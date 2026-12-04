@@ -275,6 +275,13 @@
   },
   {
    "type": "Link",
+   "label": "PM Invoice",
+   "link_to": "PM Invoice",
+   "link_type": "DocType",
+   "hidden": 0
+  },
+  {
+   "type": "Link",
    "label": "PM Project Profitability",
    "link_to": "PM Project Profitability",
    "link_type": "Report",

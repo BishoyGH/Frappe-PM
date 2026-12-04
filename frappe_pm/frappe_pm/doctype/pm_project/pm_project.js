@@ -15,7 +15,22 @@ frappe.ui.form.on("PM Project", {
 		frm.trigger("render_hierarchy");
 		frm.trigger("render_rollup");
 		frm.add_custom_button(__("Clone Project"), () => frm.trigger("clone_dialog"), __("Actions"));
+		frm.add_custom_button(__("Invoice Billable Time"), () => frm.trigger("invoice_dialog"), __("Actions"));
 		frm.trigger("render_activity");
+	},
+	invoice_dialog(frm) {
+		frappe.prompt(
+			[
+				{ fieldname: "from_date", label: __("From Date"), fieldtype: "Date", reqd: 1, default: frappe.datetime.month_start() },
+				{ fieldname: "to_date", label: __("To Date"), fieldtype: "Date", reqd: 1, default: frappe.datetime.get_today() },
+			],
+			(v) =>
+				frappe
+					.xcall("frappe_pm.frappe_pm.doctype.pm_invoice.pm_invoice.create_invoice", { project: frm.doc.name, ...v })
+					.then((name) => frappe.set_route("Form", "PM Invoice", name)),
+			__("Invoice Billable Time"),
+			__("Create Draft Invoice")
+		);
 	},
 	render_favourite(frm) {
 		frappe.xcall("frappe_pm.frappe_pm.doctype.pm_project.pm_project.my_favourites").then((favs) => {

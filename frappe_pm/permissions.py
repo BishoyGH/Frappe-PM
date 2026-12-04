@@ -89,6 +89,7 @@ PROJECT_LINKED = (
     "PM Announcement",
     "PM Project Budget",
     "PM Expense Claim",
+    "PM Invoice",
     "PM Resource Allocation",
 )
 
