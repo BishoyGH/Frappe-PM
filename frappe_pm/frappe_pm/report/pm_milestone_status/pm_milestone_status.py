@@ -32,12 +32,26 @@ def execute(filters=None):
     counts = dict.fromkeys(states, 0)
     for r in rows:
         r["state"] = milestone_state(r.status, r.due_date, r.completed_on)
-        r["days_to_due"] = None if r.status == "Completed" or not r.due_date else date_diff(r.due_date, nowdate())
+        r["days_to_due"] = (
+            None if r.status == "Completed" or not r.due_date else date_diff(r.due_date, nowdate())
+        )
         counts[r["state"]] += 1
     columns = [
-        {"label": _("Milestone"), "fieldname": "name", "fieldtype": "Link", "options": "PM Milestone", "width": 120},
+        {
+            "label": _("Milestone"),
+            "fieldname": "name",
+            "fieldtype": "Link",
+            "options": "PM Milestone",
+            "width": 120,
+        },
         {"label": _("Title"), "fieldname": "milestone_name", "fieldtype": "Data", "width": 220},
-        {"label": _("Project"), "fieldname": "project", "fieldtype": "Link", "options": "PM Project", "width": 140},
+        {
+            "label": _("Project"),
+            "fieldname": "project",
+            "fieldtype": "Link",
+            "options": "PM Project",
+            "width": 140,
+        },
         {"label": _("Due Date"), "fieldname": "due_date", "fieldtype": "Date", "width": 100},
         {"label": _("Completed On"), "fieldname": "completed_on", "fieldtype": "Date", "width": 110},
         {"label": _("Status"), "fieldname": "state", "fieldtype": "Data", "width": 100},

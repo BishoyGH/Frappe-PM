@@ -18,7 +18,11 @@ def planned_percent(start, end, today=None):
 
 def execute(filters=None):
     filters = frappe._dict(filters or {})
-    flt_ = {"name": filters.project} if filters.get("project") else {"status": ["in", ["Planning", "Active", "On Hold"]]}
+    flt_ = (
+        {"name": filters.project}
+        if filters.get("project")
+        else {"status": ["in", ["Planning", "Active", "On Hold"]]}
+    )
     rows = frappe.get_list(
         "PM Project",
         filters=flt_,
@@ -32,7 +36,13 @@ def execute(filters=None):
         r["schedule"] = "Ahead" if r["variance"] > 5 else "Behind" if r["variance"] < -5 else "On Track"
     rows.sort(key=lambda r: r["variance"])
     columns = [
-        {"label": _("Project"), "fieldname": "name", "fieldtype": "Link", "options": "PM Project", "width": 140},
+        {
+            "label": _("Project"),
+            "fieldname": "name",
+            "fieldtype": "Link",
+            "options": "PM Project",
+            "width": 140,
+        },
         {"label": _("Name"), "fieldname": "project_name", "fieldtype": "Data", "width": 200},
         {"label": _("Start"), "fieldname": "start_date", "fieldtype": "Date", "width": 100},
         {"label": _("End"), "fieldname": "end_date", "fieldtype": "Date", "width": 100},

@@ -1355,18 +1355,33 @@ class TestMilestoneProgressRiskReports(FrappeTestCase):
 
         p = make_project(project_name="Report Project")
         frappe.get_doc(
-            {"doctype": "PM Milestone", "milestone_name": "Alpha", "project": p.name, "due_date": "2020-01-01"}
+            {
+                "doctype": "PM Milestone",
+                "milestone_name": "Alpha",
+                "project": p.name,
+                "due_date": "2020-01-01",
+            }
         ).insert()
         frappe.get_doc(
-            {"doctype": "PM Risk", "title": "Vendor", "project": p.name, "probability": "High", "impact": "High"}
+            {
+                "doctype": "PM Risk",
+                "title": "Vendor",
+                "project": p.name,
+                "probability": "High",
+                "impact": "High",
+            }
         ).insert()
-        frappe.get_doc({"doctype": "PM Issue", "title": "Bug", "project": p.name, "priority": "Urgent"}).insert()
+        frappe.get_doc(
+            {"doctype": "PM Issue", "title": "Bug", "project": p.name, "priority": "Urgent"}
+        ).insert()
         _c, rows, _m, _ch = ms({"project": p.name})
         self.assertEqual(rows[0]["state"], "Overdue")
         rows = pr({"project": p.name})[1]
         self.assertEqual(rows[0]["name"], p.name)
         r = ri({"project": p.name})[1][0]
-        self.assertEqual((r["open_risks"], r["high_risks"], r["open_issues"], r["urgent_issues"]), (1, 1, 1, 1))
+        self.assertEqual(
+            (r["open_risks"], r["high_risks"], r["open_issues"], r["urgent_issues"]), (1, 1, 1, 1)
+        )
 
     def test_schedule_report_email(self):
         from frappe_pm.api import schedule_report_email
