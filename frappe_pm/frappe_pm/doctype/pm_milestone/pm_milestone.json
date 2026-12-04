@@ -83,7 +83,7 @@
    "fieldname": "billing_amount",
    "fieldtype": "Currency",
    "label": "Billing Amount",
-   "description": "Amount invoiced when this milestone completes (Milestone billing projects)"
+   "description": "Invoiced when this milestone completes"
   },
   {
    "fieldname": "billing_status",
