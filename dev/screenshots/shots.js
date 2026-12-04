@@ -303,5 +303,21 @@ async function login(page, usr, pwd) {
   } catch (e) {
     console.log("program rollup screenshots failed:", String(e).slice(0, 400));
   }
+  // milestone, progress and risk reports (features 257, 258, 262, 266)
+  try {
+    await shot("47-milestone-status-report", "/app/query-report/PM Milestone Status");
+    await shot("48-project-progress-report", "/app/query-report/PM Project Progress");
+    await shot("49-risk-issue-summary-report", "/app/query-report/PM Risk Issue Summary");
+    await page.evaluate(async () => {
+      await frappe.call({ method: "frappe_pm.api.schedule_report_email", args: { report: "PM Milestone Status", recipients: "team@example.com", frequency: "Weekly" } });
+    });
+    const aer = await page.evaluate(async () => {
+      const r = await fetch('/api/resource/Auto Email Report?fields=["name"]&limit_page_length=1');
+      return (await r.json()).data[0].name;
+    });
+    await shot("50-scheduled-report-email", `/app/auto-email-report/${aer}`);
+  } catch (e) {
+    console.log("report screenshots failed:", String(e).slice(0, 400));
+  }
   await browser.close();
 })();

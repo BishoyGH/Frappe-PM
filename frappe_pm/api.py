@@ -297,3 +297,44 @@ def install_default_templates():
     created = create_default_templates()
     frappe.db.commit()
     return {"created": created}
+
+
+SCHEDULABLE_REPORTS = [
+    "PM Milestone Status",
+    "PM Project Progress",
+    "PM Risk Issue Summary",
+    "PM Task Status Distribution",
+    "PM Budget Variance",
+    "PM Overdue Tasks",
+]
+
+
+@frappe.whitelist()
+def schedule_report_email(report, recipients, frequency="Weekly", project=None, fmt="HTML"):
+    """Email a PM report on a schedule using Frappe's Auto Email Report (needs the PM Admin or Project Manager role)."""
+    import json
+
+    if not frappe.has_permission("Auto Email Report", "create"):
+        frappe.only_for(["PM Admin", "Project Manager", "System Manager"])
+    if report not in SCHEDULABLE_REPORTS:
+        frappe.throw(_("{0} cannot be scheduled").format(report))
+    if frequency not in ("Daily", "Weekly", "Monthly"):
+        frappe.throw(_("Frequency must be Daily, Weekly or Monthly"))
+    if isinstance(recipients, (list, tuple)):
+        recipients = ",".join(recipients)
+    doc = frappe.get_doc(
+        {
+            "doctype": "Auto Email Report",
+            "report": report,
+            "report_type": "Script Report",
+            "user": frappe.session.user,
+            "enabled": 1,
+            "email_to": recipients.replace(",", "\n"),
+            "frequency": frequency,
+            "format": fmt,
+            "filters": json.dumps({"project": project} if project else {}),
+            "description": _("Scheduled {0} for Frappe PM").format(report),
+        }
+    )
+    doc.insert()
+    return doc.name
