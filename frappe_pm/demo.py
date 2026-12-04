@@ -161,8 +161,32 @@ def seed():
     seed_permissions(project.name)
     seed_archived_project()
     seed_change_request_and_holidays(project.name)
+    seed_task_links(project.name)
     frappe.db.commit()
     return {"project": project.name, "sprint": sprint.name}
+
+
+def seed_task_links(project):
+    """A blocked task with linked tasks, for the task depth screenshot."""
+    base = frappe.get_doc(
+        {
+            "doctype": "PM Task",
+            "subject": "Finalise brand guidelines",
+            "project": project,
+            "status": "In Progress",
+        }
+    ).insert()
+    other = frappe.get_doc({"doctype": "PM Task", "subject": "Logo exploration", "project": project}).insert()
+    frappe.get_doc(
+        {
+            "doctype": "PM Task",
+            "subject": "Design landing page hero",
+            "project": project,
+            "status": "Open",
+            "depends_on": [{"depends_on_task": base.name}],
+            "task_links": [{"link_type": "Relates To", "linked_task": other.name}],
+        }
+    ).insert()
 
 
 def seed_change_request_and_holidays(project):

@@ -255,5 +255,20 @@ async function login(page, usr, pwd) {
   } catch (e) {
     console.log("change request screenshots failed:", String(e).slice(0, 400));
   }
+  // task depth: blocked-by banner, linked tasks, move to project (features 39, 47, 52, 63)
+  try {
+    const t = await page.evaluate(async () => {
+      const r = await fetch('/api/resource/PM Task?filters=[["subject","=","Design landing page hero"]]');
+      return (await r.json()).data[0].name;
+    });
+    await shot("41-task-blocking-links", `/app/pm-task/${t}`);
+    await page.click('.menu-btn-group button, .standard-actions .menu-btn-group-label').catch(() => {});
+    await page.waitForTimeout(500);
+    await page.getByText("Move to Project").first().click().catch((e) => console.log("menu click failed", String(e).slice(0, 150)));
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: `${out}/42-task-move-project.png` });
+  } catch (e) {
+    console.log("task depth screenshots failed:", String(e).slice(0, 400));
+  }
   await browser.close();
 })();

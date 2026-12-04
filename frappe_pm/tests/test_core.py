@@ -1209,3 +1209,50 @@ class TestDefaultTemplates(FrappeTestCase):
         frappe.delete_doc("PM Project Template", "Marketing Campaign", force=True)
         self.assertEqual(install_default_templates()["created"], ["Marketing Campaign"])
         self.assertEqual(len(frappe.get_doc("PM Project Template", "Marketing Campaign").tasks), 5)
+
+
+class TestTaskDepth(FrappeTestCase):
+    def test_reopen_needs_reason(self):
+        p = make_project()
+        t = make_task(p.name)
+        t.status = "Completed"
+        t.save()
+        t.status = "Open"
+        with self.assertRaises(frappe.ValidationError):
+            t.save()
+        t.reopen_reason = "Missed a case"
+        t.save()
+        self.assertEqual(t.status, "Open")
+
+    def test_auto_close_parent(self):
+        p = make_project()
+        parent = make_task(p.name, subject="Parent", is_group=1)
+        a = make_task(p.name, subject="A", parent_pm_task=parent.name)
+        b = make_task(p.name, subject="B", parent_pm_task=parent.name)
+        for t in (a, b):
+            t.reload()
+            t.status = "Completed"
+            t.save()
+        self.assertEqual(frappe.db.get_value("PM Task", parent.name, "status"), "Completed")
+
+    def test_move_to_project(self):
+        from frappe_pm.frappe_pm.doctype.pm_task.pm_task import move_to_project
+
+        p1, p2 = make_project(project_name="From"), make_project(project_name="To")
+        parent = make_task(p1.name, subject="Parent", is_group=1)
+        child = make_task(p1.name, subject="Child", parent_pm_task=parent.name)
+        res = move_to_project(parent.name, p2.name)
+        self.assertEqual(res["moved"], 2)
+        self.assertEqual(frappe.db.get_value("PM Task", child.name, "project"), p2.name)
+
+    def test_blocking_info_and_links(self):
+        from frappe_pm.frappe_pm.doctype.pm_task.pm_task import blocking_info
+
+        p = make_project()
+        a = make_task(p.name, subject="A")
+        b = make_task(p.name, subject="B", depends_on=[{"depends_on_task": a.name}])
+        self.assertEqual(blocking_info(b.name)["blocked_by"][0]["name"], a.name)
+        self.assertEqual(blocking_info(a.name)["blocking"][0]["name"], b.name)
+        b.append("task_links", {"link_type": "Relates To", "linked_task": b.name})
+        with self.assertRaises(frappe.ValidationError):
+            b.save()

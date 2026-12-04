@@ -1,9 +1,44 @@
 frappe.ui.form.on("PM Task", {
+	status(frm) {
+		if (frm.is_new() || !["Open", "In Progress"].includes(frm.__last_saved_status === undefined ? "" : frm.doc.status)) return;
+		if (["Completed", "Cancelled"].includes(frm.__last_saved_status) && !frm.doc.reopen_reason) {
+			frm.scroll_to_field("reopen_reason");
+			frappe.show_alert({ message: __("Enter a Reopen Reason before saving"), indicator: "orange" });
+		}
+	},
+	onload_post_render(frm) {
+		frm.__last_saved_status = frm.doc.status;
+	},
+	after_save(frm) {
+		frm.__last_saved_status = frm.doc.status;
+	},
 	refresh(frm) {
 		if (frm.is_new()) return;
 		const priority = frm.doc.priority;
 		const colors = { Low: "gray", Medium: "blue", High: "orange", Urgent: "red" };
 		if (priority) frm.page.set_indicator(__("{0} priority", [__(priority)]), colors[priority] || "gray");
+		frappe.call("frappe_pm.frappe_pm.doctype.pm_task.pm_task.blocking_info", { task: frm.doc.name }).then((r) => {
+			const { blocked_by, blocking } = r.message;
+			const link = (t) => `<a href="/app/pm-task/${t.name}">${frappe.utils.escape_html(t.subject)}</a>`;
+			if (blocked_by.length)
+				frm.dashboard.add_comment(__("Blocked by: {0}", [blocked_by.map(link).join(", ")]), "red", true);
+			if (blocking.length)
+				frm.dashboard.add_comment(__("Blocking: {0}", [blocking.map(link).join(", ")]), "orange", true);
+		});
+		frm.add_custom_button(__("Move to Project"), () => {
+			frappe.prompt(
+				{ fieldname: "project", fieldtype: "Link", options: "PM Project", label: __("Project"), reqd: 1 },
+				(v) =>
+					frappe
+						.call("frappe_pm.frappe_pm.doctype.pm_task.pm_task.move_to_project", { task: frm.doc.name, project: v.project })
+						.then((r) => {
+							frappe.show_alert({ message: __("Moved {0} task(s) to {1}", [r.message.moved, v.project]), indicator: "green" });
+							frm.reload_doc();
+						}),
+				__("Move Task to Project"),
+				__("Move")
+			);
+		}, __("Menu"));
 		frappe.call("frappe_pm.notifications.watching", { doctype: frm.doctype, name: frm.doc.name }).then((r) => {
 			const watching = r.message;
 			frm.add_custom_button(watching ? __("Watching") : __("Watch"), () => {

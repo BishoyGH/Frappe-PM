@@ -11,6 +11,7 @@
   "task_type",
   "status",
   "priority",
+  "reopen_reason",
   "col1",
   "parent_pm_task",
   "is_group",
@@ -44,6 +45,8 @@
   "checklist",
   "sb_dep",
   "depends_on",
+  "sb_links",
+  "task_links",
   "sb_rec",
   "is_recurring",
   "recurrence",
@@ -102,6 +105,12 @@
    "default": "Medium",
    "in_list_view": 1,
    "in_standard_filter": 1
+  },
+  {
+   "fieldname": "reopen_reason",
+   "fieldtype": "Small Text",
+   "label": "Reopen Reason",
+   "depends_on": "eval:!doc.__islocal&&doc.status!='Completed'&&doc.status!='Cancelled'"
   },
   {
    "fieldname": "col1",
@@ -295,6 +304,18 @@
    "fieldtype": "Table",
    "label": "Depends On",
    "options": "PM Task Dependency"
+  },
+  {
+   "fieldname": "sb_links",
+   "fieldtype": "Section Break",
+   "label": "Linked Tasks",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "task_links",
+   "fieldtype": "Table",
+   "label": "Linked Tasks",
+   "options": "PM Task Link"
   },
   {
    "fieldname": "sb_rec",
