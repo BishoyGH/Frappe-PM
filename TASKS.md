@@ -1,5 +1,7 @@
 # Frappe PM: Progress Tracker
 
+> **Frozen.** Direction replaced by [PLAN.md](PLAN.md) (2026-12-13). Do not update.
+
 Source of truth for what is built. Feature numbers match [FEATURES.md](FEATURES.md). Update this file in every feature PR.
 
 ## Summary
@@ -387,7 +389,7 @@ _4 done, 0 partial, 13 open of 17_
 - [ ] **292** Frappe CRM integration (deal to project) `P3`
 - [ ] **293** iCal export feed `P2`
 - [x] **294** Email in/out via Frappe Email Account `MVP` (#6 (native))
-- [ ] **295** CSV/Excel import and migration from Jira, Trello, Asana `P3`
+- [ ] **295** CSV/Excel import and migration from other tools `P3`
 - [x] **296** Webhook outbound events `MVP` (#6 (native))
 - [x] **297** REST API tokens (native API key/secret) `MVP` (#6 (native))
 - [ ] **298** OpenAPI/Swagger documentation `P3`

@@ -1,5 +1,7 @@
 # Frappe PM: Feature List (Draft for Approval)
 
+> **Frozen.** Direction replaced by [PLAN.md](PLAN.md) (2026-12-13). Do not update.
+
 Repo state: `BishoyGH/Frappe-PM` is empty (no commits, no branches), so this is a greenfield Frappe app.
 
 Tiers: **MVP** = ships in the first release of the single PR; **P2** = included in the PR if time allows, else fast follow; **P3** = later/optional.
@@ -382,7 +384,7 @@ Total features: **382** (MVP 148, P2 118, P3 116)
 | 292 | Frappe CRM integration (deal to project) | P3 |
 | 293 | iCal export feed | P2 |
 | 294 | Email in/out via Frappe Email Account | MVP |
-| 295 | CSV/Excel import and migration from Jira, Trello, Asana | P3 |
+| 295 | CSV/Excel import and migration from other tools | P3 |
 | 296 | Webhook outbound events | MVP |
 | 297 | REST API tokens (native API key/secret) | MVP |
 | 298 | OpenAPI/Swagger documentation | P3 |
