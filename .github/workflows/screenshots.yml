@@ -1,6 +1,17 @@
 name: Screenshots
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
+    paths:
+      - 'frappe_pm/**/*.js'
+      - 'frappe_pm/**/*.css'
+      - 'frappe_pm/**/*.html'
+      - 'frappe_pm/**/workspace/**'
+      - 'frappe_pm/**/page/**'
+      - 'frappe_pm/**/doctype/**/*.json'
+      - 'frappe_pm/hooks.py'
+      - 'dev/screenshots*'
+      - '.github/workflows/screenshots.yml'
   workflow_dispatch:
 concurrency:
   group: shots-${{ github.ref }}
@@ -11,7 +22,7 @@ jobs:
   shots:
     name: App screenshots (Frappe version-15)
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 20
     env:
       FRAPPE: version-15
     services:
