@@ -1,0 +1,10 @@
+{
+ "doctype": "Page",
+ "name": "agile-backlog",
+ "page_name": "agile-backlog",
+ "title": "Backlog",
+ "module": "Frappe PM",
+ "standard": "Yes",
+ "system_page": 0,
+ "roles": [{"role": "Projects Manager"}, {"role": "Projects User"}]
+}
