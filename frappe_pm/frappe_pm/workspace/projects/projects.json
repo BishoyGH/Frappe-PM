@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\": \"h1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Projects</span>\", \"col\": 12}}, {\"id\": \"s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Projects\", \"col\": 3}}, {\"id\": \"s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Tasks\", \"col\": 3}}]",
+ "content": "[{\"id\": \"h1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Projects</span>\", \"col\": 12}}, {\"id\": \"s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Projects\", \"col\": 3}}, {\"id\": \"s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Tasks\", \"col\": 3}}, {\"id\": \"s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Backlog\", \"col\": 3}}]",
  "doctype": "Workspace",
  "for_user": "",
  "hide_custom": 0,
@@ -15,7 +15,8 @@
  "sequence_id": 0,
  "shortcuts": [
   {"label": "Projects", "type": "DocType", "link_to": "Project", "doc_view": "List"},
-  {"label": "Tasks", "type": "DocType", "link_to": "Task", "doc_view": "List"}
+  {"label": "Tasks", "type": "DocType", "link_to": "Task", "doc_view": "List"},
+  {"label": "Backlog", "type": "Page", "link_to": "agile-backlog"}
  ],
  "title": "Projects"
 }
