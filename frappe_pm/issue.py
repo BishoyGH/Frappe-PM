@@ -5,8 +5,19 @@ from frappe import _
 from frappe.utils import flt, get_datetime, now_datetime
 
 DETAIL_FIELDS = [
-    "name", "subject", "description", "status", "priority", "project", "parent_task",
-    "pm_issue_type", "pm_story_points", "pm_sprint", "pm_epic", "_assign", "actual_time",
+    "name",
+    "subject",
+    "description",
+    "status",
+    "priority",
+    "project",
+    "parent_task",
+    "pm_issue_type",
+    "pm_story_points",
+    "pm_sprint",
+    "pm_epic",
+    "_assign",
+    "actual_time",
 ]
 
 
@@ -65,7 +76,16 @@ def get_issue(task):
 @frappe.whitelist()
 def update_issue(task, field, value):
     _check(task, "write")
-    if field not in ("subject", "description", "status", "priority", "pm_issue_type", "pm_story_points", "pm_sprint", "pm_epic"):
+    if field not in (
+        "subject",
+        "description",
+        "status",
+        "priority",
+        "pm_issue_type",
+        "pm_story_points",
+        "pm_sprint",
+        "pm_epic",
+    ):
         frappe.throw(_("Field {0} cannot be edited here").format(field))
     doc = frappe.get_doc("Task", task)
     doc.set(field, value or None)
@@ -85,9 +105,16 @@ def add_comment(task, content):
 def add_subtask(task, subject):
     _check(task, "write")
     parent = frappe.db.get_value("Task", task, ["project", "pm_sprint"], as_dict=True)
+    frappe.db.set_value("Task", task, "is_group", 1)
     doc = frappe.get_doc(
-        {"doctype": "Task", "subject": subject, "parent_task": task, "project": parent.project,
-         "pm_sprint": parent.pm_sprint, "pm_issue_type": "Task"}
+        {
+            "doctype": "Task",
+            "subject": subject,
+            "parent_task": task,
+            "project": parent.project,
+            "pm_sprint": parent.pm_sprint,
+            "pm_issue_type": "Task",
+        }
     )
     doc.insert()
     return doc.name
@@ -105,8 +132,13 @@ def log_work(task, hours, description=None):
         {
             "doctype": "Timesheet",
             "time_logs": [
-                {"task": task, "project": project, "hours": hours,
-                 "from_time": get_datetime(now_datetime()), "description": description}
+                {
+                    "task": task,
+                    "project": project,
+                    "hours": hours,
+                    "from_time": get_datetime(now_datetime()),
+                    "description": description,
+                }
             ],
         }
     )
