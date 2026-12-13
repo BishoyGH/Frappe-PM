@@ -26,6 +26,9 @@ def after_install():
                 ignore_permissions=True
             )
     create_client_file_field()
+    from frappe_pm.native import create_native_fields
+
+    create_native_fields()
     create_default_boards()
     create_task_workflow()
     create_timesheet_workflow()
