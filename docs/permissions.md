@@ -6,6 +6,8 @@ Notification preferences are personal: everyone except System Manager and PM Adm
 
 | DocType | System Manager | PM Admin | Project Manager | Team Member | PM Viewer | PM Client |
 |---|---|---|---|---|---|---|
+| Agile Epic | RWCD | - | - | - | - | - |
+| Agile Sprint | RWCD | - | - | - | - | - |
 | PM Activity Type | RWCD | RWCD | RWCD | RWC | R | - |
 | PM Announcement | RWCD | RWCD | RWCD | RWC | R | - |
 | PM Automation Rule | RWCD | RWCD | RWCD | RWC | R | - |

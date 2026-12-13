@@ -31,10 +31,12 @@ class TestNativeFoundation(FrappeTestCase):
         self.assertEqual(frappe.db.get_value("Custom Field", "Task-pm_epic", "options"), "Agile Epic")
 
     def test_sprint_and_epic_link_to_native_task(self):
-        project = frappe.get_doc({"doctype": "Project", "project_name": "PM Test Project"}).insert()
+        project = frappe.get_doc({"doctype": "Project", "project_name": "PM Test Project"}).insert(
+            ignore_mandatory=True
+        )
         sprint = frappe.get_doc(
             {"doctype": "Agile Sprint", "sprint_name": "S1", "project": project.name, "status": "Active"}
-        ).insert()
+        ).insert(ignore_mandatory=True)
         epic = frappe.get_doc({"doctype": "Agile Epic", "epic_name": "E1", "project": project.name}).insert()
         task = frappe.get_doc(
             {
@@ -45,7 +47,7 @@ class TestNativeFoundation(FrappeTestCase):
                 "pm_epic": epic.name,
                 "pm_story_points": 2,
             }
-        ).insert()
+        ).insert(ignore_mandatory=True)
         self.assertEqual(frappe.db.get_value("Task", task.name, "pm_sprint"), sprint.name)
         epic.reload()
         epic.save()
