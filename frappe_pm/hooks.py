@@ -14,6 +14,7 @@ add_to_apps_screen = [
     }
 ]
 
+app_include_js = "/assets/frappe_pm/js/quick_create.js"
 after_install = "frappe_pm.install.after_install"
 
 fixtures = [
