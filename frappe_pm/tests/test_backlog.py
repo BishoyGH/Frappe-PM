@@ -8,9 +8,9 @@ from frappe_pm.native import create_native_fields
 class TestBacklog(FrappeTestCase):
     def setUp(self):
         create_native_fields()
-        self.project = frappe.get_doc({"doctype": "Project", "project_name": "Backlog Test"}).insert(
-            ignore_mandatory=True
-        )
+        self.project = frappe.get_doc(
+            {"doctype": "Project", "project_name": f"Backlog Test {frappe.generate_hash(length=6)}"}
+        ).insert(ignore_mandatory=True)
         self.s1 = self._sprint("S1", "Planned")
         self.s2 = self._sprint("S2", "Planned")
         self.t = [self._task(f"T{i}", i) for i in (1, 2, 3)]
