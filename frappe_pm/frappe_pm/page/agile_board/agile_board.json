@@ -1,0 +1,10 @@
+{
+ "doctype": "Page",
+ "name": "agile-board",
+ "page_name": "agile-board",
+ "title": "Board",
+ "module": "Frappe PM",
+ "standard": "Yes",
+ "system_page": 0,
+ "roles": [{"role": "Projects Manager"}, {"role": "Projects User"}]
+}
