@@ -1,8 +1,13 @@
 name: Tests
 on:
   pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE', '.gitignore']
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE', '.gitignore']
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
 concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: true
@@ -24,11 +29,12 @@ jobs:
   site:
     name: Site tests (Frappe ${{ matrix.frappe }})
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        frappe: [version-15, version-16]
+        # PRs: v15 only. Full matrix on main, nightly and manual runs.
+        frappe: ${{ fromJSON(github.event_name == 'pull_request' && '["version-15"]' || '["version-15","version-16"]') }}
     services:
       mariadb:
         image: mariadb:10.6
