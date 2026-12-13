@@ -11,17 +11,35 @@ class TestBoard(FrappeTestCase):
         self.project = frappe.get_doc(
             {"doctype": "Project", "project_name": f"Board Test {frappe.generate_hash(length=6)}"}
         ).insert(ignore_mandatory=True)
-        self.sprint = frappe.get_doc(
-            {"doctype": "Agile Sprint", "sprint_name": "S1", "project": self.project.name, "status": "Active"}
-        ).insert(ignore_mandatory=True).name
+        self.sprint = (
+            frappe.get_doc(
+                {
+                    "doctype": "Agile Sprint",
+                    "sprint_name": "S1",
+                    "project": self.project.name,
+                    "status": "Active",
+                }
+            )
+            .insert(ignore_mandatory=True)
+            .name
+        )
         self.in_sprint = self._task("A", self.sprint, "Bug")
         self.other = self._task("B", None, "Story")
 
     def _task(self, subject, sprint, kind):
-        return frappe.get_doc(
-            {"doctype": "Task", "subject": subject, "project": self.project.name,
-             "pm_sprint": sprint, "pm_issue_type": kind}
-        ).insert(ignore_mandatory=True).name
+        return (
+            frappe.get_doc(
+                {
+                    "doctype": "Task",
+                    "subject": subject,
+                    "project": self.project.name,
+                    "pm_sprint": sprint,
+                    "pm_issue_type": kind,
+                }
+            )
+            .insert(ignore_mandatory=True)
+            .name
+        )
 
     def names(self, **kw):
         data = board.get_board(self.project.name, **kw)
