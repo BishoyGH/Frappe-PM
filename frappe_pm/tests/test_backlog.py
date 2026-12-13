@@ -16,14 +16,32 @@ class TestBacklog(FrappeTestCase):
         self.t = [self._task(f"T{i}", i) for i in (1, 2, 3)]
 
     def _sprint(self, name, status):
-        return frappe.get_doc(
-            {"doctype": "Agile Sprint", "sprint_name": name, "project": self.project.name, "status": status}
-        ).insert(ignore_mandatory=True).name
+        return (
+            frappe.get_doc(
+                {
+                    "doctype": "Agile Sprint",
+                    "sprint_name": name,
+                    "project": self.project.name,
+                    "status": status,
+                }
+            )
+            .insert(ignore_mandatory=True)
+            .name
+        )
 
     def _task(self, subject, points):
-        return frappe.get_doc(
-            {"doctype": "Task", "subject": subject, "project": self.project.name, "pm_story_points": points}
-        ).insert(ignore_mandatory=True).name
+        return (
+            frappe.get_doc(
+                {
+                    "doctype": "Task",
+                    "subject": subject,
+                    "project": self.project.name,
+                    "pm_story_points": points,
+                }
+            )
+            .insert(ignore_mandatory=True)
+            .name
+        )
 
     def test_move_rank_and_totals(self):
         backlog.move_task(self.t[0], self.s1)

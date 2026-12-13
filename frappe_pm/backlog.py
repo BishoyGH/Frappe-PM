@@ -5,7 +5,17 @@ from frappe import _
 from frappe.utils import flt
 
 DONE = ("Completed", "Cancelled")
-FIELDS = ["name", "subject", "status", "priority", "pm_issue_type", "pm_story_points", "pm_sprint", "pm_epic", "pm_rank"]
+FIELDS = [
+    "name",
+    "subject",
+    "status",
+    "priority",
+    "pm_issue_type",
+    "pm_story_points",
+    "pm_sprint",
+    "pm_epic",
+    "pm_rank",
+]
 
 
 def _check(project, perm="write"):
@@ -53,7 +63,10 @@ def move_task(task, sprint=None, before=None):
 
 def reorder(project, task, before=None):
     ids = frappe.get_all(
-        "Task", filters={"project": project, "name": ["!=", task]}, order_by="pm_rank asc, creation asc", pluck="name"
+        "Task",
+        filters={"project": project, "name": ["!=", task]},
+        order_by="pm_rank asc, creation asc",
+        pluck="name",
     )
     ids.insert(ids.index(before) if before in ids else len(ids), task)
     for i, name in enumerate(ids, 1):
