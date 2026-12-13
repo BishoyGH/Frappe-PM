@@ -66,16 +66,18 @@ CUSTOM_FIELDS = {
         {
             "fieldname": "pm_sprint",
             "label": "Sprint",
-            "fieldtype": "Data",
+            "fieldtype": "Link",
+            "options": "Agile Sprint",
             "insert_after": "pm_col",
-            "description": "Placeholder, becomes a link when Sprint is added",
+            "in_standard_filter": 1,
         },
         {
             "fieldname": "pm_epic",
             "label": "Epic",
-            "fieldtype": "Data",
+            "fieldtype": "Link",
+            "options": "Agile Epic",
             "insert_after": "pm_sprint",
-            "description": "Placeholder, becomes a link when Epic is added",
+            "in_standard_filter": 1,
         },
     ],
 }
@@ -84,6 +86,8 @@ CUSTOM_FIELDS = {
 def create_native_fields():
     """Idempotent. Skipped when ERPNext is not installed on the site."""
     if not (frappe.db.exists("DocType", "Project") and frappe.db.exists("DocType", "Task")):
+        return False
+    if not (frappe.db.exists("DocType", "Agile Sprint") and frappe.db.exists("DocType", "Agile Epic")):
         return False
     create_custom_fields(CUSTOM_FIELDS, update=True)
     return True

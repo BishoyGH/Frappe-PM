@@ -12,6 +12,8 @@ for p in glob.glob(os.path.join(root, "frappe_pm", "frappe_pm", "doctype", "*", 
     docs[d["name"]] = d
 STD = {
     "User",
+    "Project",
+    "Task",
     "Currency",
     "Holiday List",
     "Role",
