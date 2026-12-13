@@ -99,4 +99,4 @@ Portfolio/program management, budgeting and invoicing, resource planning, risk a
 - A feature not in section 4 is rejected unless Bishoy adds it here first.
 - Each PR updates the checkbox list below.
 
-- [x] 0 Plan  - [x] 1 Foundation  - [x] 2 Sprint+Epic  - [x] 3 Backlog  - [ ] 4 Board  - [ ] 5 Issue UX  - [ ] 6 Search  - [ ] 7 Reports  - [ ] 8 Roadmap  - [ ] 9 Cleanup  - [ ] 10 Release/docs
+- [x] 0 Plan  - [x] 1 Foundation  - [x] 2 Sprint+Epic  - [x] 3 Backlog  - [x] 4 Board  - [ ] 5 Issue UX  - [ ] 6 Search  - [ ] 7 Reports  - [ ] 8 Roadmap  - [ ] 9 Cleanup  - [ ] 10 Release/docs
