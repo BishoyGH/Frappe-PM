@@ -1,0 +1,18 @@
+{
+ "doctype": "Report",
+ "name": "Agile Workload",
+ "report_name": "Agile Workload",
+ "ref_doctype": "Task",
+ "module": "Frappe PM",
+ "report_type": "Script Report",
+ "is_standard": "Yes",
+ "json": "{}",
+ "roles": [
+  {
+   "role": "Projects Manager"
+  },
+  {
+   "role": "Projects User"
+  }
+ ]
+}

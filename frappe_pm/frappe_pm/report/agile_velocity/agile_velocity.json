@@ -1,0 +1,18 @@
+{
+ "doctype": "Report",
+ "name": "Agile Velocity",
+ "report_name": "Agile Velocity",
+ "ref_doctype": "Agile Sprint",
+ "module": "Frappe PM",
+ "report_type": "Script Report",
+ "is_standard": "Yes",
+ "json": "{}",
+ "roles": [
+  {
+   "role": "Projects Manager"
+  },
+  {
+   "role": "Projects User"
+  }
+ ]
+}
