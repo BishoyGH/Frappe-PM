@@ -1,0 +1,10 @@
+{
+ "doctype": "Page",
+ "name": "agile-issue",
+ "page_name": "agile-issue",
+ "title": "Issue",
+ "module": "Frappe PM",
+ "standard": "Yes",
+ "system_page": 0,
+ "roles": [{"role": "Projects Manager"}, {"role": "Projects User"}]
+}

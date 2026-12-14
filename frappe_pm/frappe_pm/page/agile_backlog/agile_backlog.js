@@ -15,12 +15,13 @@ frappe.pages["agile-backlog"].on_page_load = function (wrapper) {
 			load();
 		},
 	});
+	page.add_inner_button(__("Create"), () => frappe_pm.quick_create({ project, on_create: load }));
 	page.set_primary_action(__("New Sprint"), () => project && frappe.new_doc("Agile Sprint", { project }), "add");
 
 	const call = (m, args) => frappe.call({ method: api + m, args }).then((r) => r.message);
 	const pts = (n) => `<span class="indicator-pill gray">${flt(n)} ${__("pts")}</span>`;
 	const row = (t) => `<div class="list-row" data-task="${frappe.utils.escape_html(t.name)}" style="cursor:grab;display:flex;gap:12px;padding:8px 12px;border-bottom:1px solid var(--border-color)">
-		<span class="text-muted">${t.name}</span><a href="/app/task/${t.name}" style="flex:1">${frappe.utils.escape_html(t.subject)}</a>
+		<span class="text-muted">${t.name}</span><a href="/app/agile-issue/${t.name}" style="flex:1">${frappe.utils.escape_html(t.subject)}</a>
 		<span class="text-muted">${t.pm_issue_type || ""}</span>${t.pm_story_points ? pts(t.pm_story_points) : ""}</div>`;
 
 	function section(id, title, points, tasks, actions) {

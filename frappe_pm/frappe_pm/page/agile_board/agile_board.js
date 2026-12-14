@@ -12,6 +12,7 @@ frappe.pages["agile-board"].on_page_load = function (wrapper) {
 	add("sprint", __("Sprint"), "Select");
 	add("assignee", __("Assignee"), "Link", "User");
 	add("epic", __("Epic"), "Link", "Agile Epic");
+	page.set_primary_action(__("Create"), () => frappe_pm.quick_create({ project: f.project.get_value(), sprint: f.sprint.get_value() !== "all" ? f.sprint.get_value() : null, on_create: () => load() }), "add");
 	add("issue_type", __("Type"), "Select", "\nTask\nStory\nBug\nEpic");
 
 	function load(projectChanged) {
@@ -30,7 +31,7 @@ frappe.pages["agile-board"].on_page_load = function (wrapper) {
 	}
 
 	const card = (t) => `<div class="frappe-card" data-task="${esc(t.name)}" style="padding:10px;margin-bottom:8px;cursor:grab">
-		<a href="/app/task/${esc(t.name)}">${esc(t.subject)}</a>
+		<a href="/app/agile-issue/${esc(t.name)}">${esc(t.subject)}</a>
 		<div class="text-muted small" style="margin-top:6px;display:flex;gap:8px">
 			<span>${esc(t.name)}</span><span>${esc(t.pm_issue_type || "")}</span>
 			${t.pm_story_points ? `<span class="indicator-pill gray">${flt(t.pm_story_points)}</span>` : ""}
