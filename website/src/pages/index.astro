@@ -1,0 +1,102 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const repo = 'https://github.com/BishoyGH/Frappe-PM';
+const steps = [
+  { id: 'backlog', title: 'Backlog', img: 'backlog.png', text: 'Every task of a project, ranked. Drag to reorder or drop into a sprint, and watch story point totals update.' },
+  { id: 'sprint', title: 'Sprint planning', img: 'sprint-planning.png', text: 'Set a goal and dates, pull work in, then start the sprint. When you complete it, unfinished tasks move to the next sprint or back to the backlog.' },
+  { id: 'board', title: 'Board', img: 'board.png', text: 'One column per task status for the active sprint. Drag a card to change its status. Filter by assignee, epic or type.' },
+  { id: 'issue', title: 'Issue view', img: 'issue.png', text: 'The native Task form with story points, sprint, epic, sub-tasks, comments and a Log work button that creates a native Timesheet.' },
+  { id: 'search', title: 'Search', img: 'search.png', text: 'A quick text box and presets: My open, Recently created, Unassigned. Save a filter to reuse it.' },
+  { id: 'reports', title: 'Reports', img: 'reports.png', text: 'Sprint burndown, sprint report, velocity, created vs resolved, and workload by user.' },
+  { id: 'roadmap', title: 'Roadmap', img: 'roadmap.png', text: 'Epics on a timeline. Epic progress is done points over total points.' },
+];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Frappe PM: agile project management for ERPNext</title>
+  <meta name="description" content="Backlog, sprints, board, epics, roadmap and reports, built on native ERPNext Project and Task." />
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href={`${base}/`}>Frappe PM</a>
+    <nav>
+      <a href="#install">Install</a>
+      {steps.slice(0, 4).map((s) => <a href={`#${s.id}`}>{s.title}</a>)}
+      <a class="btn small" href={repo}>GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Agile project management, inside ERPNext</h1>
+      <p>Plan a backlog, run sprints, work on a board, track epics and bugs. Everything lives in native ERPNext <code>Project</code> and <code>Task</code>. The app only adds Sprint, Epic and a few custom fields.</p>
+      <p class="cta"><a class="btn" href="#install">Get started</a> <a class="btn ghost" href={repo}>View source</a></p>
+      <img class="shot" src={`${base}/screens/board.png`} alt="The Frappe PM board" />
+    </section>
+
+    <section id="why" class="grid3">
+      <div><h3>Native data</h3><p>No parallel copies. ERPNext reports, timesheets and permissions just work.</p></div>
+      <div><h3>Simple</h3><p>One workspace, one Create button, two clicks to a new issue.</p></div>
+      <div><h3>Familiar UI</h3><p>Built on the Frappe Desk look, so it feels like the rest of ERPNext.</p></div>
+    </section>
+
+    <section id="install">
+      <h2>Install</h2>
+      <p>Requires a bench with ERPNext.</p>
+      <pre><code>bench get-app {repo}
+bench --site your.site install-app frappe_pm</code></pre>
+      <p>Sites with the older parallel PM doctypes are migrated into native Project and Task by <code>bench migrate</code>. Users need the native role Projects User or Projects Manager.</p>
+    </section>
+
+    <section id="tour">
+      <h2>Walkthrough</h2>
+      {steps.map((s, i) => (
+        <article id={s.id} class="step">
+          <div class="text"><span class="num">{i + 1}</span><h3>{s.title}</h3><p>{s.text}</p></div>
+          <img class="shot" loading="lazy" src={`${base}/screens/${s.img}`} alt={`${s.title} screen`} />
+        </article>
+      ))}
+    </section>
+  </main>
+
+  <footer>
+    <p>MIT licensed. <a href={repo}>Source</a> · <a href={`${repo}/blob/main/docs/user-manual.md`}>User manual</a> · <a href={`${repo}/blob/main/CHANGELOG.md`}>Changelog</a></p>
+  </footer>
+
+  <style is:global>
+    :root { --ink:#171717; --sub:#525252; --line:#e5e5e5; --bg:#fafafa; --blue:#2490ef; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:#fff; line-height:1.6; }
+    a { color:var(--blue); text-decoration:none; }
+    code,pre { font-family:ui-monospace,Menlo,monospace; font-size:.9em; }
+    pre { background:#171717; color:#f5f5f5; padding:16px 20px; border-radius:10px; overflow:auto; }
+    .top { position:sticky; top:0; z-index:5; display:flex; justify-content:space-between; align-items:center; padding:12px 24px; background:rgba(255,255,255,.9); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+    .brand { font-weight:700; color:var(--ink); }
+    nav { display:flex; gap:18px; align-items:center; font-size:14px; }
+    nav a { color:var(--sub); }
+    main, footer { max-width:1040px; margin:0 auto; padding:0 24px; }
+    section { padding:48px 0; }
+    .hero { text-align:center; padding-top:72px; }
+    h1 { font-size:clamp(2rem,5vw,3.2rem); line-height:1.15; margin:0 0 16px; letter-spacing:-.02em; }
+    h2 { font-size:1.8rem; letter-spacing:-.01em; }
+    .hero p { max-width:680px; margin:0 auto 16px; color:var(--sub); font-size:1.1rem; }
+    .btn { display:inline-block; background:var(--ink); color:#fff; padding:10px 20px; border-radius:8px; font-weight:600; }
+    .btn.ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
+    .btn.small { padding:6px 14px; font-size:13px; color:#fff; }
+    .cta { margin:24px 0 40px; }
+    .shot { width:100%; border:1px solid var(--line); border-radius:12px; box-shadow:0 8px 30px rgba(0,0,0,.08); background:var(--bg); min-height:120px; }
+    .grid3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:24px; }
+    .grid3 div { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:20px; }
+    .grid3 h3 { margin:0 0 6px; }
+    .step { display:grid; gap:20px; padding:32px 0; border-top:1px solid var(--line); }
+    .step h3 { font-size:1.4rem; margin:6px 0; }
+    .step p { color:var(--sub); margin:0; max-width:640px; }
+    .num { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--blue); color:#fff; font-size:14px; font-weight:600; }
+    footer { padding-top:24px; padding-bottom:48px; color:var(--sub); border-top:1px solid var(--line); font-size:14px; }
+    @media (max-width:700px) { nav a:not(.btn) { display:none; } }
+  </style>
+</body>
+</html>
