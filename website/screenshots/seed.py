@@ -1,10 +1,9 @@
 # Run with: bench --site SITE console < seed.py   (demo data for site screenshots)
 import frappe
+from frappe.desk.page.setup_wizard.setup_wizard import setup_complete
 from frappe.utils import add_days, today
 
 frappe.set_user("Administrator")
-from frappe.desk.page.setup_wizard.setup_wizard import setup_complete
-
 frappe.flags.in_test = True  # run the wizard synchronously
 setup_complete(
     {
