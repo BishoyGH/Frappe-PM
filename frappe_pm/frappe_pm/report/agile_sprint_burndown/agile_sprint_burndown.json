@@ -1,0 +1,18 @@
+{
+ "doctype": "Report",
+ "name": "Agile Sprint Burndown",
+ "report_name": "Agile Sprint Burndown",
+ "ref_doctype": "Agile Sprint",
+ "module": "Frappe PM",
+ "report_type": "Script Report",
+ "is_standard": "Yes",
+ "json": "{}",
+ "roles": [
+  {
+   "role": "Projects Manager"
+  },
+  {
+   "role": "Projects User"
+  }
+ ]
+}

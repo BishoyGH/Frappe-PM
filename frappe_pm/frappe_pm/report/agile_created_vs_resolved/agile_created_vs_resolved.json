@@ -1,0 +1,18 @@
+{
+ "doctype": "Report",
+ "name": "Agile Created vs Resolved",
+ "report_name": "Agile Created vs Resolved",
+ "ref_doctype": "Task",
+ "module": "Frappe PM",
+ "report_type": "Script Report",
+ "is_standard": "Yes",
+ "json": "{}",
+ "roles": [
+  {
+   "role": "Projects Manager"
+  },
+  {
+   "role": "Projects User"
+  }
+ ]
+}
