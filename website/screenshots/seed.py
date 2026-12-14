@@ -8,8 +8,24 @@ frappe.db.sql("update `tabInstalled Application` set is_setup_complete=1")
 frappe.db.set_single_value("System Settings", "enable_onboarding", 0)
 frappe.db.set_single_value("Website Settings", "disable_signup", 1) if False else None
 
+if not frappe.db.exists("Company", "Demo Co"):
+    frappe.get_doc(
+        {
+            "doctype": "Company",
+            "company_name": "Demo Co",
+            "abbr": "DC",
+            "default_currency": "USD",
+            "country": "United States",
+        }
+    ).insert()
 proj = frappe.get_doc(
-    {"doctype": "Project", "project_name": "Mobile App", "pm_key": "MOB", "pm_lead": "Administrator"}
+    {
+        "doctype": "Project",
+        "company": "Demo Co",
+        "project_name": "Mobile App",
+        "pm_key": "MOB",
+        "pm_lead": "Administrator",
+    }
 ).insert()
 epics = {}
 for i, n in enumerate(["Onboarding", "Payments", "Notifications"]):
