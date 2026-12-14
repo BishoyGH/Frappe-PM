@@ -18,6 +18,7 @@
   {"label": "Tasks", "type": "DocType", "link_to": "Task", "doc_view": "List"},
   {"label": "Backlog", "type": "Page", "link_to": "agile-backlog"},
   {"label": "Board", "type": "Page", "link_to": "agile-board"},
+  {"label": "Roadmap", "type": "Page", "link_to": "agile-roadmap"},
   {"label": "Search", "type": "Page", "link_to": "agile-search"}
  ],
  "title": "Projects"
