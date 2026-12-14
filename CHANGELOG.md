@@ -4,6 +4,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
 ### Changed
 - Replanned as simple agile project management on native ERPNext Project and Task. Added Agile Sprint and Agile Epic, backlog, board, issue quick-create, search, roadmap and five reports.
 
