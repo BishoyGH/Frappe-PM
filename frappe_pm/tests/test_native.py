@@ -65,3 +65,79 @@ class TestRetirePatch(FrappeTestCase):
         retire_parallel_pm.execute()
         retire_parallel_pm.execute()
         self.assertTrue(frappe.db.exists("DocType", "Agile Sprint"))
+
+
+class TestRetireMigration(FrappeTestCase):
+    """Seed old-style PM rows (rows are mocked, the old tables no longer exist) and migrate them."""
+
+    def test_old_data_lands_in_native_doctypes(self):
+        from unittest import mock
+
+        from frappe_pm.patches import retire_parallel_pm as patch
+
+        create_native_fields()
+        old = {
+            "PM Project": [
+                frappe._dict(
+                    name="PM-P1",
+                    project_name="Legacy Project",
+                    status="Open",
+                    project_manager="Administrator",
+                    start_date="2026-01-01",
+                    end_date="2026-06-30",
+                )
+            ],
+            "PM Sprint": [
+                frappe._dict(
+                    name="PM-S1",
+                    sprint_name="Legacy Sprint",
+                    project="PM-P1",
+                    status="Active",
+                    goal="Ship",
+                    start_date="2026-01-01",
+                    end_date="2026-01-14",
+                )
+            ],
+            "PM Epic": [
+                frappe._dict(
+                    name="PM-E1", epic_name="Legacy Epic", project="PM-P1", status="Done", color="blue"
+                )
+            ],
+            "PM Task": [
+                frappe._dict(
+                    name="PM-T1",
+                    subject="Legacy bug",
+                    project="PM-P1",
+                    task_type="Bug",
+                    status="In Review",
+                    priority="Critical",
+                    sprint="PM-S1",
+                    epic="PM-E1",
+                    start_date=None,
+                    due_date=None,
+                    estimated_hours=3,
+                    story_points=5,
+                    backlog_rank=2,
+                    description="d",
+                )
+            ],
+        }
+        with mock.patch.object(patch, "_rows", lambda dt, fields: old.get(dt, [])):
+            patch._migrate()
+
+        project = frappe.db.get_value("Project", {"project_name": "Legacy Project"})
+        self.assertTrue(project)
+        sprint = frappe.db.get_value("Agile Sprint", {"sprint_name": "Legacy Sprint", "project": project})
+        epic = frappe.db.get_value("Agile Epic", {"epic_name": "Legacy Epic", "project": project})
+        self.assertTrue(sprint and epic)
+        task = frappe.db.get_value(
+            "Task",
+            {"subject": "Legacy bug", "project": project},
+            ["status", "priority", "pm_issue_type", "pm_story_points", "pm_sprint", "pm_epic"],
+            as_dict=True,
+        )
+        self.assertEqual(task.status, "Pending Review")
+        self.assertEqual(task.priority, "Urgent")
+        self.assertEqual(task.pm_issue_type, "Bug")
+        self.assertEqual(task.pm_story_points, 5)
+        self.assertEqual((task.pm_sprint, task.pm_epic), (sprint, epic))
