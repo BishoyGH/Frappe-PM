@@ -56,3 +56,12 @@ class TestNativeFoundation(FrappeTestCase):
             frappe.get_doc(
                 {"doctype": "Agile Sprint", "sprint_name": "S2", "project": project.name, "status": "Active"}
             ).insert()
+
+
+class TestRetirePatch(FrappeTestCase):
+    def test_patch_is_idempotent_on_clean_site(self):
+        from frappe_pm.patches import retire_parallel_pm
+
+        retire_parallel_pm.execute()
+        retire_parallel_pm.execute()
+        self.assertTrue(frappe.db.exists("DocType", "Agile Sprint"))

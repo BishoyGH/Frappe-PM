@@ -14,18 +14,6 @@ concurrency:
 permissions:
   contents: read
 jobs:
-  unit:
-    name: Unit tests (no site)
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: python -m unittest frappe_pm.tests.test_graph -v
-        env:
-          PYTHONPATH: .
   site:
     name: Site tests (Frappe ${{ matrix.frappe }})
     runs-on: ubuntu-latest
