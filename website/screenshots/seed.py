@@ -1,15 +1,40 @@
-# Run with: bench --site SITE console < seed.py   (demo data for site screenshots)
+# Demo data for site screenshots. Run from sites/: ../env/bin/python seed.py SITE
+import sys
+
 import frappe
+from frappe.desk.page.setup_wizard.setup_wizard import setup_complete
 from frappe.utils import add_days, today
 
+frappe.init(site=sys.argv[1])
+frappe.connect()
 frappe.set_user("Administrator")
-frappe.db.set_single_value("System Settings", "setup_complete", 1)
-frappe.db.sql("update `tabInstalled Application` set is_setup_complete=1")
-frappe.db.set_single_value("System Settings", "enable_onboarding", 0)
-frappe.db.set_single_value("Website Settings", "disable_signup", 1) if False else None
-
+frappe.flags.in_test = True  # run the wizard synchronously
+setup_complete(
+    {
+        "language": "English",
+        "country": "United States",
+        "timezone": "America/New_York",
+        "currency": "USD",
+        "full_name": "Admin",
+        "email": "admin@example.com",
+        "company_name": "Demo Co",
+        "company_abbr": "DC",
+        "domains": ["Services"],
+        "chart_of_accounts": "Standard",
+        "fy_start_date": add_days(today(), -200),
+        "fy_end_date": add_days(today(), 165),
+    }
+)
+frappe.flags.in_test = False
+frappe.db.commit()
 proj = frappe.get_doc(
-    {"doctype": "Project", "project_name": "Mobile App", "pm_key": "MOB", "pm_lead": "Administrator"}
+    {
+        "doctype": "Project",
+        "company": "Demo Co",
+        "project_name": "Mobile App",
+        "pm_key": "MOB",
+        "pm_lead": "Administrator",
+    }
 ).insert()
 epics = {}
 for i, n in enumerate(["Onboarding", "Payments", "Notifications"]):
