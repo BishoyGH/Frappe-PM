@@ -3,21 +3,27 @@ import frappe
 from frappe.utils import add_days, today
 
 frappe.set_user("Administrator")
-frappe.db.set_single_value("System Settings", "setup_complete", 1)
-frappe.db.sql("update `tabInstalled Application` set is_setup_complete=1")
-frappe.db.set_single_value("System Settings", "enable_onboarding", 0)
-frappe.db.set_single_value("Website Settings", "disable_signup", 1) if False else None
+from frappe.desk.page.setup_wizard.setup_wizard import setup_complete
 
-if not frappe.db.exists("Company", "Demo Co"):
-    frappe.get_doc(
-        {
-            "doctype": "Company",
-            "company_name": "Demo Co",
-            "abbr": "DC",
-            "default_currency": "USD",
-            "country": "United States",
-        }
-    ).insert()
+frappe.flags.in_test = True  # run the wizard synchronously
+setup_complete(
+    {
+        "language": "English",
+        "country": "United States",
+        "timezone": "America/New_York",
+        "currency": "USD",
+        "full_name": "Admin",
+        "email": "admin@example.com",
+        "company_name": "Demo Co",
+        "company_abbr": "DC",
+        "domains": ["Services"],
+        "chart_of_accounts": "Standard",
+        "fy_start_date": add_days(today(), -200),
+        "fy_end_date": add_days(today(), 165),
+    }
+)
+frappe.flags.in_test = False
+frappe.db.commit()
 proj = frappe.get_doc(
     {
         "doctype": "Project",
