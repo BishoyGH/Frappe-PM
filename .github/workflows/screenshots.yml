@@ -1,0 +1,80 @@
+name: Site screenshots
+# On demand only. Installs the app on ERPNext with demo data, drives it with Playwright
+# and commits the images used by the website to website/public/screens.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mariadb:
+        image: mariadb:10.6
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports: [3306:3306]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=10
+      redis:
+        image: redis:7
+        ports: [6379:6379]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: frappe_pm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install system packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libcups2-dev redis-tools mariadb-client libmariadb-dev
+      - run: pip install frappe-bench
+      - name: Bench and site
+        run: |
+          printf '[client]\nskip-ssl\n' > ~/.my.cnf
+          mariadb --skip-ssl --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL character_set_server='utf8mb4'; SET GLOBAL collation_server='utf8mb4_unicode_ci'"
+          bench init --skip-redis-config-generation --frappe-branch version-15 --python "$(which python)" ~/frappe-bench
+          cd ~/frappe-bench
+          bench set-config -g db_host 127.0.0.1
+          bench set-config -g redis_cache redis://127.0.0.1:6379
+          bench set-config -g redis_queue redis://127.0.0.1:6379
+          bench set-config -g redis_socketio redis://127.0.0.1:6379
+          bench get-app erpnext --branch version-15
+          bench get-app frappe_pm "$GITHUB_WORKSPACE/frappe_pm"
+          bench new-site demo.test --db-root-password root --admin-password admin --mariadb-user-host-login-scope='%' --install-app erpnext
+          bench --site demo.test install-app frappe_pm
+          bench --site demo.test console < "$GITHUB_WORKSPACE/frappe_pm/website/screenshots/seed.py" | tee /tmp/seed.log
+          bench use demo.test
+          bench build --app frappe_pm
+      - name: Start server
+        run: |
+          cd ~/frappe-bench
+          nohup bench --site demo.test serve --port 8000 > /tmp/serve.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf localhost:8000/api/method/ping && break; sleep 2; done
+      - name: Screenshots
+        run: |
+          mkdir -p /tmp/shots shot && cd shot
+          npm init -y >/dev/null && npm i playwright >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          PROJECT=$(grep -o 'PROJECT .*' /tmp/seed.log | cut -d' ' -f2-)
+          cp "$GITHUB_WORKSPACE/frappe_pm/website/screenshots/shoot.mjs" .
+          node shoot.mjs http://localhost:8000 /tmp/shots "$PROJECT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-screenshots
+          path: /tmp/shots
+      - name: Commit images
+        run: |
+          cp /tmp/shots/*.png frappe_pm/website/public/screens/
+          cd frappe_pm
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add website/public/screens
+          git commit -m "Update site screenshots" || exit 0
+          git push
