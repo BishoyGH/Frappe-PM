@@ -1,0 +1,10 @@
+{
+ "doctype": "Page",
+ "name": "agile-search",
+ "page_name": "agile-search",
+ "title": "Search issues",
+ "module": "Frappe PM",
+ "standard": "Yes",
+ "system_page": 0,
+ "roles": [{"role": "Projects Manager"}, {"role": "Projects User"}]
+}

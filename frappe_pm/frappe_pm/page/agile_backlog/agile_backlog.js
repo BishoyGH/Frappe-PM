@@ -15,6 +15,7 @@ frappe.pages["agile-backlog"].on_page_load = function (wrapper) {
 			load();
 		},
 	});
+	page.add_inner_button(__("Search issues"), () => { frappe.route_options = { project }; frappe.set_route("agile-search"); });
 	page.add_inner_button(__("Create"), () => frappe_pm.quick_create({ project, on_create: load }));
 	page.set_primary_action(__("New Sprint"), () => project && frappe.new_doc("Agile Sprint", { project }), "add");
 

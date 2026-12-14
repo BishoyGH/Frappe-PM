@@ -12,6 +12,7 @@ frappe.pages["agile-board"].on_page_load = function (wrapper) {
 	add("sprint", __("Sprint"), "Select");
 	add("assignee", __("Assignee"), "Link", "User");
 	add("epic", __("Epic"), "Link", "Agile Epic");
+	page.add_inner_button(__("Search issues"), () => { frappe.route_options = { project: f.project.get_value() }; frappe.set_route("agile-search"); });
 	page.set_primary_action(__("Create"), () => frappe_pm.quick_create({ project: f.project.get_value(), sprint: f.sprint.get_value() !== "all" ? f.sprint.get_value() : null, on_create: () => load() }), "add");
 	add("issue_type", __("Type"), "Select", "\nTask\nStory\nBug\nEpic");
 
