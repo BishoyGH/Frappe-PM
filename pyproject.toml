@@ -1,7 +1,7 @@
 [project]
 name = "frappe_pm"
 authors = [{ name = "Frappe PM Contributors", email = "noreply@example.com" }]
-description = "Project management for Frappe: projects, tasks, agile boards, time tracking, resources, budgets and reporting."
+description = "Simple agile project management (backlog, sprints, board, epics, reports) on native ERPNext."
 requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]
@@ -25,3 +25,11 @@ ignore = ["E501", "E731"]
 [tool.ruff.format]
 quote-style = "double"
 docstring-code-format = true
+
+[tool.vulture]
+paths = ["frappe_pm"]
+min_confidence = 60
+ignore_decorators = ["@frappe.whitelist*"]
+# Frappe entry points are called by the framework, not by our code.
+ignore_names = ["setUp", "tearDown", "validate", "app_*", "add_to_apps_screen", "after_install", "PRESETS", "Agile*"]
+exclude = ["hooks.py"]
