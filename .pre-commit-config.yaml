@@ -11,7 +11,7 @@ repos:
     hooks:
       - id: prettier
         types_or: [javascript, css, json, yaml, markdown]
-        exclude: ^(frappe_pm/frappe_pm/.*\.json|docs/permissions\.md|CHANGELOG\.md)$
+        exclude: ^(frappe_pm/frappe_pm/.*\.json|CHANGELOG\.md)$
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
     hooks:
@@ -19,11 +19,3 @@ repos:
       - id: trailing-whitespace
       - id: check-yaml
       - id: check-merge-conflict
-  - repo: local
-    hooks:
-      - id: doctype-sync
-        name: DocType JSON in sync with dev/specs
-        entry: bash -c 'python dev/dtgen.py && python dev/validate_doctypes.py && python dev/gen_docs.py'
-        language: system
-        pass_filenames: false
-        files: ^(dev/|frappe_pm/frappe_pm/doctype/)

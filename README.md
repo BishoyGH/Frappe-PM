@@ -1,8 +1,8 @@
 # Frappe PM
 
-Project management for the Frappe framework: projects, tasks, agile sprints and boards, time tracking, resources, budgets, reporting, portal and API.
+Simple agile project management inside ERPNext: backlog, sprints, board, epics, roadmap and five reports. Everything is stored in native ERPNext `Project` and `Task`; the app only adds Sprint, Epic and a few custom fields.
 
-The full planned scope (382 features, tiered MVP/P2/P3) is in [FEATURES.md](FEATURES.md); build status per feature is in [TASKS.md](TASKS.md).
+Direction and roadmap: [PLAN.md](PLAN.md). How to use it: [docs/user-manual.md](docs/user-manual.md).
 
 ## Install
 
@@ -11,29 +11,11 @@ bench get-app https://github.com/BishoyGH/Frappe-PM
 bench --site your.site install-app frappe_pm
 ```
 
+Requires ERPNext. Existing sites with the old parallel PM doctypes are migrated into native Project and Task by `bench migrate`.
+
 ## Development
 
-DocTypes are generated from compact specs in `dev/specs/`:
-
-```bash
-python dev/dtgen.py            # regenerate DocType JSON (never overwrites controllers)
-python dev/validate_doctypes.py
-ruff check . && ruff format --check .
-bench --site your.site run-tests --app frappe_pm
-```
-
-CI (GitHub Actions) runs lint, DocType sync/validation, pure-Python unit tests and a site test matrix on Frappe v15 and v16, in parallel, with pip/yarn/bench caching and cancel-in-progress concurrency.
-
-## Documentation
-
-- [User manual](docs/user-manual.md)
-- [Admin guide](docs/admin-guide.md)
-- [Changelog](CHANGELOG.md)
-- [Permission matrix](docs/permissions.md)
-- [REST API](docs/api.md)
-- [Contributing](CONTRIBUTING.md)
-
-Seed translations (Arabic, Spanish, French, German) for the Desk scripts and client portal are in `frappe_pm/translations/`; native review is welcome.
+See [CONTRIBUTING.md](CONTRIBUTING.md). CI runs ruff, an unused-code check and site tests on every code PR.
 
 ## License
 
